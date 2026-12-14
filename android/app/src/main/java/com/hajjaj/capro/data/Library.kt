@@ -149,6 +149,13 @@ class Library(private val context: Context) {
         }
     }
 
+    suspend fun setPageOrder(id: String, ids: List<String>) {
+        change(id) { doc ->
+            val byId = doc.pages.associateBy { it.id }
+            doc.copy(pages = ids.mapNotNull { byId[it] } + doc.pages.filter { it.id !in ids })
+        }
+    }
+
     suspend fun rename(id: String, title: String) {
         val clean = title.trim()
         if (clean.isNotEmpty()) change(id) { it.copy(title = clean) }

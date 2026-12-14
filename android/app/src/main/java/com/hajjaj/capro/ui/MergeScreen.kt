@@ -16,6 +16,8 @@ import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
+import androidx.compose.foundation.lazy.rememberLazyListState
+import androidx.compose.material.icons.outlined.DragHandle
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.ArrowDownward
@@ -124,10 +126,19 @@ fun MergeScreen() {
                     modifier = Modifier.fillMaxWidth().padding(top = 80.dp),
                 )
             } else {
-                LazyColumn(Modifier.weight(1f), contentPadding = PaddingValues(vertical = 12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                val listState = rememberLazyListState()
+                val drag = rememberDragState(listState) { from, to -> items.add(to, items.removeAt(from)) }
+                Text("اضغط مطولا على الصفحة واسحبها لتغيير الترتيب", fontSize = 12.sp, color = Brand.Muted, modifier = Modifier.padding(top = 12.dp))
+                LazyColumn(
+                    Modifier.weight(1f).dragContainer(drag),
+                    state = listState,
+                    contentPadding = PaddingValues(vertical = 12.dp),
+                    verticalArrangement = Arrangement.spacedBy(8.dp),
+                ) {
                     itemsIndexed(items, key = { _, it -> it.id }) { i, item ->
                         Row(
                             Modifier
+                                .dragItem(drag, i)
                                 .fillMaxWidth()
                                 .card(16)
                                 .padding(10.dp),
@@ -139,9 +150,8 @@ fun MergeScreen() {
                                 Text(item.label, maxLines = 1, overflow = TextOverflow.Ellipsis)
                                 Text("صفحة ${i + 1}", fontSize = 12.sp, color = Brand.Muted)
                             }
-                            IconButton({ items.add(i - 1, items.removeAt(i)) }, enabled = i > 0) { Icon(Icons.Outlined.ArrowUpward, "نقل للأعلى") }
-                            IconButton({ items.add(i + 1, items.removeAt(i)) }, enabled = i < items.lastIndex) { Icon(Icons.Outlined.ArrowDownward, "نقل للأسفل") }
                             IconButton({ items.removeAt(i) }) { Icon(Icons.Outlined.Close, "إزالة") }
+                            Icon(Icons.Outlined.DragHandle, null, tint = Brand.Muted)
                         }
                     }
                 }

@@ -75,17 +75,29 @@ def splash():
     return space(filt(buf, "low", 9000), 0.22)
 
 
-# الغالق: نقرة ميكانيكية قصيرة ونظيفة
+# الغالق: صوت كاميرا حقيقية بنقرتين، شيك ثم شوك
 def shutter():
-    n = int(SR * 0.16)
+    d = 0.26
+    n = int(SR * d)
     rng = np.random.default_rng(7)
-    noise = rng.standard_normal(n)
-    first = filt(noise, "band", [2500, 9000]) * env(n, 0.0005, 0.012)
-    second = np.zeros(n)
-    place(second, filt(rng.standard_normal(int(SR * 0.05)), "band", [1500, 6000]) * env(int(SR * 0.05), 0.0005, 0.01), 0.055)
-    body = np.sin(2 * np.pi * 180 * t(0.16)) * env(n, 0.001, 0.02) * 0.6
-    return first + 0.7 * second + body
+    out = np.zeros(n)
 
+    def click(at, lo, hi, ring_f, ring_decay, gain, body_f):
+        k = int(SR * 0.06)
+        x = np.arange(k) / SR
+        burst = filt(rng.standard_normal(k), "band", [lo, hi]) * np.exp(-x / 0.0035)
+        ring = np.sin(2 * np.pi * ring_f * x) * np.exp(-x / ring_decay) * 0.5
+        body = np.sin(2 * np.pi * body_f * x) * np.exp(-x / 0.012) * 0.7
+        place(out, gain * (burst + ring + body), at)
+
+    # شيك: فتح الغالق، أحد ومعدني
+    click(0.0, 2500, 9000, 4200, 0.010, 1.0, 320)
+    # خشخشة خفيفة بين النقرتين
+    k = int(SR * 0.07)
+    place(out, 0.06 * filt(rng.standard_normal(k), "band", [1200, 5000]) * np.hanning(k), 0.012)
+    # شوك: رجوع الغالق، أعمق
+    click(0.085, 1200, 6000, 2600, 0.016, 0.85, 190)
+    return out
 
 # الحفظ والنجاح: ثلاث نغمات سريعة صاعدة
 def success():

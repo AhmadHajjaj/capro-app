@@ -32,6 +32,9 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.itemsIndexed
+import androidx.compose.foundation.lazy.rememberLazyListState
+import androidx.compose.material.icons.outlined.DragHandle
+import androidx.compose.material.icons.outlined.SaveAlt
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.pager.HorizontalPager
 import androidx.compose.foundation.pager.rememberPagerState
@@ -96,6 +99,7 @@ import androidx.compose.ui.window.DialogProperties
 import com.hajjaj.capro.LocalApp
 import com.hajjaj.capro.Screen
 import com.hajjaj.capro.core.Imaging
+import com.hajjaj.capro.core.Gallery
 import com.hajjaj.capro.core.Pdf
 import com.hajjaj.capro.core.Sound
 import com.hajjaj.capro.core.Sounds
@@ -144,6 +148,27 @@ fun EditorScreen(docId: String) {
     var deleting by remember { mutableStateOf(false) }
     var cropping by remember { mutableStateOf(false) }
 
+    // حفظ الصفحة الحالية في معرض الصور
+    val askStorage = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { ok ->
+        if (ok) app.scope.launch {
+            val saved = withContext(Dispatchers.IO) { Gallery.save(context, app.library.storage.file(page.output), doc.title) }
+            app.message = if (saved) "تم حفظ الصورة في معرض الصور" else "تعذر حفظ الصورة"
+        }
+    }
+    fun saveToGallery() {
+        if (android.os.Build.VERSION.SDK_INT < 29 &&
+            androidx.core.content.ContextCompat.checkSelfPermission(context, android.Manifest.permission.WRITE_EXTERNAL_STORAGE) != android.content.pm.PackageManager.PERMISSION_GRANTED
+        ) {
+            askStorage.launch(android.Manifest.permission.WRITE_EXTERNAL_STORAGE)
+            return
+        }
+        app.scope.launch {
+            val saved = withContext(Dispatchers.IO) { Gallery.save(context, app.library.storage.file(page.output), doc.title) }
+            if (saved) Sounds.play(Sound.Success)
+            app.message = if (saved) "تم حفظ الصورة في معرض الصور" else "تعذر حفظ الصورة"
+        }
+    }
+
     // كل تعديل يُطبّق على نسخة ثم يُحفظ
     fun edit(change: (ScanPage) -> ScanPage) {
         val next = change(page)
@@ -176,6 +201,7 @@ fun EditorScreen(docId: String) {
                 if (ok != null) app.open(Screen.Text(doc.id))
             }
         })
+        add(Tool(Icons.Outlined.SaveAlt, "حفظ كصورة") { saveToGallery() })
         add(Tool(Icons.Outlined.AddPhotoAlternate, "إضافة صفحة") { adding = true })
         add(Tool(Icons.Outlined.ViewAgenda, "الصفحات") { showPages = true })
         if (page.stamps.isNotEmpty()) {
@@ -402,21 +428,30 @@ private fun SidePanel(page: ScanPage, tools: List<Tool>, onFilter: (PageFilter) 
 @Composable
 private fun PagesSheet(doc: ScanDoc, onDismiss: () -> Unit) {
     val app = LocalApp.current
-    val pages = app.library.doc(doc.id)?.pages.orEmpty()
+    // نسخة محلية تتحرك مع الإصبع، وتنحفظ لما تترك
+    val pages = remember { mutableStateListOf<ScanPage>().apply { addAll(app.library.doc(doc.id)?.pages.orEmpty()) } }
+    val listState = rememberLazyListState()
+    val drag = rememberDragState(
+        listState,
+        onEnd = { app.scope.launch { app.library.setPageOrder(doc.id, pages.map { it.id }) } },
+    ) { from, to -> pages.add(to, pages.removeAt(from)) }
 
     ModalBottomSheet(onDismissRequest = onDismiss, containerColor = Brand.Surface) {
-        LazyColumn(Modifier.padding(horizontal = 16.dp), contentPadding = PaddingValues(bottom = 24.dp)) {
+        Text("اضغط مطولا على الصفحة واسحبها لتغيير الترتيب", fontSize = 12.sp, color = Brand.Muted, modifier = Modifier.padding(horizontal = 20.dp, vertical = 4.dp))
+        LazyColumn(
+            Modifier.padding(horizontal = 16.dp).dragContainer(drag),
+            state = listState,
+            contentPadding = PaddingValues(bottom = 24.dp),
+        ) {
             itemsIndexed(pages, key = { _, p -> p.id }) { i, p ->
-                Row(Modifier.fillMaxWidth().padding(vertical = 6.dp), verticalAlignment = Alignment.CenterVertically) {
+                Row(
+                    Modifier.dragItem(drag, i).fillMaxWidth().background(Brand.Surface).padding(vertical = 6.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
                     Thumb(app.library.storage.file(p.output), Modifier.size(44.dp, 58.dp).clip(RoundedCornerShape(6.dp)), maxSide = 160)
                     Spacer(Modifier.width(14.dp))
                     Text("صفحة ${i + 1}", Modifier.weight(1f))
-                    IconButton({ app.scope.launch { app.library.movePage(doc.id, i, i - 1) } }, enabled = i > 0) {
-                        Icon(Icons.Outlined.ArrowUpward, "نقل للأعلى")
-                    }
-                    IconButton({ app.scope.launch { app.library.movePage(doc.id, i, i + 1) } }, enabled = i < pages.lastIndex) {
-                        Icon(Icons.Outlined.ArrowDownward, "نقل للأسفل")
-                    }
+                    Icon(Icons.Outlined.DragHandle, null, tint = Brand.Muted)
                 }
                 HorizontalDivider(color = Brand.Line)
             }

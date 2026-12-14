@@ -143,14 +143,6 @@ fun SettingsScreen() {
 
         }
 
-        // ملاحظة الخصوصية مثبتة في أسفل الصفحة
-        Text(
-            "ملاحظة: كل المعالجة تتم على جهازك، ولا يتم رفع أي مستند إلى أي خادم.",
-            fontSize = 12.sp,
-            color = Brand.Muted,
-            textAlign = TextAlign.Center,
-            modifier = Modifier.fillMaxWidth().padding(horizontal = 24.dp, vertical = 12.dp),
-        )
       }
     }
 }
