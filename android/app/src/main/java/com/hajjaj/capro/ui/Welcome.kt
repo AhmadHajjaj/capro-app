@@ -92,7 +92,7 @@ fun WelcomeScreen(onDone: () -> Unit) {
                     ) { Icon(item.icon, null, tint = Brand.Ink, modifier = Modifier.size(44.dp)) }
                 }
                 Spacer(Modifier.height(36.dp))
-                Text(item.title, fontSize = 26.sp, fontWeight = FontWeight.Bold, color = Brand.Text)
+                Text(item.title, fontSize = 26.sp, fontFamily = Alexandria, fontWeight = FontWeight.Bold, color = Brand.Text)
                 Spacer(Modifier.height(12.dp))
                 Text(
                     item.body,
@@ -131,7 +131,7 @@ fun WelcomeScreen(onDone: () -> Unit) {
         ) {
             if (last) Icon(Icons.Outlined.AutoAwesome, null, Modifier.size(20.dp))
             if (last) Spacer(Modifier.width(8.dp))
-            Text(if (last) "ابدأ الآن" else "التالي", fontWeight = FontWeight.Bold, fontSize = 17.sp)
+            Text(if (last) "ابدأ الآن" else "التالي", fontFamily = Alexandria, fontWeight = FontWeight.SemiBold, fontSize = 17.sp)
         }
     }
 }

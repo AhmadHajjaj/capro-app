@@ -69,7 +69,7 @@ fun SplashScreen(onDone: () -> Unit) {
         launch { delay(850); Sounds.play(Sound.Splash) }
         launch {
             delay(1250)
-            flash.animateTo(1f, spring(dampingRatio = 0.45f, stiffness = Spring.StiffnessLow))
+            flash.animateTo(1f, spring(dampingRatio = 0.7f, stiffness = Spring.StiffnessLow))
         }
         launch { name.animateTo(1f, tween(700, delayMillis = 1000, easing = FastOutSlowInEasing)) }
         launch { line.animateTo(1f, tween(700, delayMillis = 1800, easing = FastOutSlowInEasing)) }
@@ -87,7 +87,7 @@ fun SplashScreen(onDone: () -> Unit) {
         Canvas(Modifier.fillMaxSize().graphicsLayer { alpha = glow.value }) {
             val c = Offset(size.width / 2, size.height * 0.45f)
             val r = size.minDimension * 0.62f
-            drawCircle(Brush.radialGradient(listOf(LensBlue.copy(alpha = 0.16f), Color.Transparent), c, r), r, c)
+            drawCircle(Brush.radialGradient(listOf(LensBlue.copy(alpha = 0.06f), Color.Transparent), c, r), r, c)
         }
 
         Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center) {
@@ -133,6 +133,7 @@ fun SplashScreen(onDone: () -> Unit) {
                 "الماسح الذكي للمستندات العربية",
                 color = Color(0xFFAEB6C6),
                 fontSize = 16.sp,
+                fontFamily = Alexandria,
                 fontWeight = FontWeight.Medium,
                 modifier = Modifier.graphicsLayer {
                     alpha = line.value
@@ -149,8 +150,7 @@ private fun DrawScope.drawRing(c: Offset, r: Float, u: Float, p: Float) {
     val tl = Offset(c.x - r, c.y - r)
     val sz = Size(r * 2, r * 2)
     val sweep = 360f * p
-    drawArc(LensBlue.copy(alpha = 0.28f), -45f, sweep, false, tl, sz, style = Stroke(16f * u, cap = StrokeCap.Round))
-    drawArc(LensBlue.copy(alpha = 0.45f), -45f, sweep, false, tl, sz, style = Stroke(9f * u, cap = StrokeCap.Round))
+        drawArc(LensBlue.copy(alpha = 0.16f), -45f, sweep, false, tl, sz, style = Stroke(9f * u, cap = StrokeCap.Round))
     drawArc(
         Brush.sweepGradient(listOf(LensBlue, LensDeep, LensBlue), c),
         -45f, sweep, false, tl, sz, style = Stroke(5f * u, cap = StrokeCap.Round),
@@ -163,21 +163,21 @@ private fun DrawScope.drawFlare(at: Offset, u: Float, p: Float) {
     translate(at.x, at.y) {
         drawCircle(
             Brush.radialGradient(
-                0f to Color.White.copy(alpha = 0.95f),
-                0.25f to Color(0xFFBFE9FF).copy(alpha = 0.55f),
+                0f to Color.White.copy(alpha = 0.85f),
+                0.22f to Color(0xFFD6F0FF).copy(alpha = 0.32f),
                 1f to LensBlue.copy(alpha = 0f),
                 center = Offset.Zero,
-                radius = 46f * u * k,
+                radius = 34f * u * k,
             ),
-            46f * u * k,
+            34f * u * k,
             Offset.Zero,
         )
         rotate((1f - k) * 45f, Offset.Zero) {
-            for ((ang, ln, w) in listOf(Triple(0f, 52f, 2.6f), Triple(90f, 52f, 2.6f), Triple(45f, 26f, 1.6f), Triple(135f, 26f, 1.6f))) {
+            for ((ang, ln, w) in listOf(Triple(0f, 44f, 2.2f), Triple(90f, 44f, 2.2f), Triple(45f, 20f, 1.3f), Triple(135f, 20f, 1.3f))) {
                 rotate(ang, Offset.Zero) {
                     val l = ln * u * k
                     val h = w * u
-                    drawPath(Path().apply { moveTo(-l, 0f); lineTo(0f, -h); lineTo(l, 0f); lineTo(0f, h); close() }, Color.White.copy(alpha = 0.95f))
+                    drawPath(Path().apply { moveTo(-l, 0f); lineTo(0f, -h); lineTo(l, 0f); lineTo(0f, h); close() }, Color.White.copy(alpha = 0.9f))
                 }
             }
         }

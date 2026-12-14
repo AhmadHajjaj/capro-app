@@ -29,7 +29,6 @@ import androidx.fragment.app.FragmentActivity
 import com.hajjaj.capro.core.Sounds
 import android.graphics.Color as AColor
 import androidx.activity.SystemBarStyle
-import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.runtime.SideEffect
 import com.hajjaj.capro.ui.AppRoot
 import com.hajjaj.capro.ui.Brand
@@ -64,13 +63,8 @@ class MainActivity : FragmentActivity() {
                 LocalApp provides app,
                 LocalLayoutDirection provides LayoutDirection.Rtl,
             ) {
-                // المظهر حسب الاختيار أو حسب الجهاز
-                val systemDark = isSystemInDarkTheme()
-                val dark = when (app.theme) {
-                    ThemeMode.System -> systemDark
-                    ThemeMode.Light -> false
-                    ThemeMode.Dark -> true
-                }
+                // المظهر حسب اختيار المستخدم
+                val dark = app.theme == ThemeMode.Dark
                 Brand.dark = dark
                 SideEffect {
                     val bars = if (dark) SystemBarStyle.dark(AColor.TRANSPARENT) else SystemBarStyle.light(AColor.TRANSPARENT, AColor.TRANSPARENT)

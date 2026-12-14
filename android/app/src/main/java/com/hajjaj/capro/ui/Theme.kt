@@ -11,6 +11,9 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Typography
+import androidx.compose.ui.text.font.Font
+import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.material3.Text
 import androidx.compose.material3.darkColorScheme
 import androidx.compose.material3.lightColorScheme
@@ -46,17 +49,36 @@ object Brand {
     // الحبر ثابت: لون الكتابة فوق الأزرق
     val Ink = Color(0xFF0F1115)
     // أزرق العدسة من الأيقونة
-    val Lens get() = if (dark) Color(0xFF38BDF8) else Color(0xFF0EA5E9)
+    val Lens get() = if (dark) Color(0xFF38BDF8) else Color(0xFF0B8CC7)
     val Bg get() = if (dark) Ink else Color(0xFFF4F5F8)
     val Surface get() = if (dark) Color(0xFF121722) else Color(0xFFFFFFFF)
     val Raised get() = if (dark) Color(0xFF1A2030) else Color(0xFFEDEFF4)
     val Line get() = if (dark) Color(0xFF222936) else Color(0xFFDCE0E8)
     // لون التمييز: أزرق العدسة
-    val Accent get() = if (dark) Color(0xFF38BDF8) else Color(0xFF0EA5E9)
+    val Accent get() = if (dark) Color(0xFF3AA9DF) else Color(0xFF0B8CC7)
     val Teal get() = if (dark) Color(0xFF3CC9B8) else Color(0xFF1F9E8F)
     val Text get() = if (dark) Color(0xFFF3F5F9) else Color(0xFF131824)
     val Muted get() = if (dark) Color(0xFFAEB6C6) else Color(0xFF5C6577)
     val Danger get() = if (dark) Color(0xFFFF6B6B) else Color(0xFFD64242)
+}
+
+// خط الإسكندرية للعناوين
+val Alexandria = FontFamily(
+    Font(R.font.alexandria_medium, FontWeight.Medium),
+    Font(R.font.alexandria_semibold, FontWeight.SemiBold),
+    Font(R.font.alexandria_bold, FontWeight.Bold),
+)
+
+private val CaproType = Typography().let { t ->
+    t.copy(
+        displayLarge = t.displayLarge.copy(fontFamily = Alexandria),
+        displayMedium = t.displayMedium.copy(fontFamily = Alexandria),
+        displaySmall = t.displaySmall.copy(fontFamily = Alexandria),
+        headlineLarge = t.headlineLarge.copy(fontFamily = Alexandria),
+        headlineMedium = t.headlineMedium.copy(fontFamily = Alexandria),
+        headlineSmall = t.headlineSmall.copy(fontFamily = Alexandria),
+        titleLarge = t.titleLarge.copy(fontFamily = Alexandria, fontWeight = FontWeight.SemiBold),
+    )
 }
 
 @Composable
@@ -98,6 +120,7 @@ fun CaproTheme(content: @Composable () -> Unit) {
         )
     MaterialTheme(
         colorScheme = scheme,
+        typography = CaproType,
         content = content,
     )
 }
@@ -117,6 +140,7 @@ fun CaproWordmark(size: TextUnit = 22.sp) {
                 withStyle(SpanStyle(color = Brand.Lens, fontWeight = FontWeight.Bold)) { append("Pro") }
             },
             fontSize = size,
+            fontFamily = Alexandria,
         )
     }
 }

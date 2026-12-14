@@ -79,12 +79,12 @@ def svg(bg=True, barrel=True, ring=True, text=True, flare=True, mono=False, view
     <stop offset="0" stop-color="{BLUE}"/><stop offset="1" stop-color="{BLUE_DEEP}"/>
   </linearGradient>
   <radialGradient id="flare" cx="50%" cy="50%" r="50%">
-    <stop offset="0" stop-color="#FFFFFF" stop-opacity="0.95"/>
-    <stop offset="0.25" stop-color="#BFE9FF" stop-opacity="0.55"/>
+    <stop offset="0" stop-color="#FFFFFF" stop-opacity="0.85"/>
+    <stop offset="0.22" stop-color="#D6F0FF" stop-opacity="0.32"/>
     <stop offset="1" stop-color="{BLUE}" stop-opacity="0"/>
   </radialGradient>
-  <filter id="glow" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="6"/></filter>
-  <filter id="soft" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="4"/></filter>
+  <filter id="glow" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="4"/></filter>
+  <filter id="soft" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="3"/></filter>
   <clipPath id="sq"><path d="{squircle()}"/></clipPath>
 </defs>""")
     if mono:
@@ -107,20 +107,19 @@ def svg(bg=True, barrel=True, ring=True, text=True, flare=True, mono=False, view
         o.append(f'<circle cx="{C}" cy="{C}" r="148" fill="url(#glass)"/>')
         # انعكاس الزجاج
         o.append(f'<path d="M150,190 A120,120 0 0 1 290,118" fill="none" stroke="#FFFFFF" stroke-opacity="0.07" stroke-width="14" stroke-linecap="round"/>')
-        o.append(f'<circle cx="330" cy="330" r="34" fill="{BLUE}" opacity="0.05" filter="url(#glow)"/>')
     if ring:
-        o.append(f'<circle cx="{C}" cy="{C}" r="{RING}" fill="none" stroke="{BLUE}" stroke-width="10" opacity="0.55" filter="url(#glow)"/>')
+        o.append(f'<circle cx="{C}" cy="{C}" r="{RING}" fill="none" stroke="{BLUE}" stroke-width="8" opacity="0.22" filter="url(#glow)"/>')
         o.append(f'<circle cx="{C}" cy="{C}" r="{RING}" fill="none" stroke="url(#blue)" stroke-width="5"/>')
     if text:
-        o.append(f'<path d="{pro}" fill="{BLUE}" opacity="0.6" filter="url(#soft)"/>')
+        o.append(f'<path d="{pro}" fill="{BLUE}" opacity="0.18" filter="url(#soft)"/>')
         o.append(f'<path d="{ca}" fill="#FFFFFF"/>')
         o.append(f'<path d="{pro}" fill="{BLUE}"/>')
     if flare:
         o.append(f'<g transform="translate({fx:.1f},{fy:.1f})">')
-        o.append('<circle r="46" fill="url(#flare)"/>')
+        o.append('<circle r="34" fill="url(#flare)"/>')
         # أشعة متقاطعة رفيعة
-        for ang, ln, w in ((0, 52, 2.6), (90, 52, 2.6), (45, 26, 1.6), (135, 26, 1.6)):
-            o.append(f'<path d="M{-ln},0 L0,{-w} L{ln},0 L0,{w} Z" fill="#FFFFFF" opacity="0.95" transform="rotate({ang})"/>')
+        for ang, ln, w in ((0, 44, 2.2), (90, 44, 2.2), (45, 20, 1.3), (135, 20, 1.3)):
+            o.append(f'<path d="M{-ln},0 L0,{-w} L{ln},0 L0,{w} Z" fill="#FFFFFF" opacity="0.9" transform="rotate({ang})"/>')
         o.append('<circle r="5.5" fill="#FFFFFF"/>')
         o.append("</g>")
     o.append("</svg>")

@@ -187,7 +187,7 @@ fun HomeScreen() {
                     }
 
                     if (docs.isNotEmpty()) {
-                        Text(if (q.isEmpty()) "آخر المستندات" else "نتائج البحث", color = Brand.Muted, fontWeight = FontWeight.SemiBold)
+                        Text(if (q.isEmpty()) "آخر المستندات" else "نتائج البحث", color = Brand.Muted, fontFamily = Alexandria, fontWeight = FontWeight.SemiBold)
                     }
                 }
             }
@@ -408,7 +408,7 @@ fun ShareSheet(doc: ScanDoc, onDismiss: () -> Unit) {
                 .padding(bottom = 28.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
-            Text("مشاركة PDF", fontSize = 20.sp, fontWeight = FontWeight.Bold)
+            Text("مشاركة PDF", fontSize = 20.sp, fontFamily = Alexandria, fontWeight = FontWeight.SemiBold)
             Text("جودة الملف", color = Brand.Muted, fontWeight = FontWeight.SemiBold)
             PdfQuality.entries.forEach { q ->
                 val on = app.pdfQuality == q

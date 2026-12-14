@@ -45,9 +45,8 @@ sealed interface Screen {
 
 // المظهر
 enum class ThemeMode(val label: String) {
-    System("تلقائي"),
-    Light("فاتح"),
     Dark("داكن"),
+    Light("فاتح"),
 }
 
 // حالة التطبيق المشتركة
@@ -74,7 +73,7 @@ class AppState(context: Context) {
     var sounds by mutableStateOf(prefs.getBoolean("sounds", true))
         private set
 
-    var theme by mutableStateOf(enumOr(prefs.getString("theme", null), ThemeMode.System))
+    var theme by mutableStateOf(enumOr(prefs.getString("theme", null), ThemeMode.Dark))
         private set
     var pdfQuality by mutableStateOf(enumOr(prefs.getString("pdfQuality", null), PdfQuality.Medium))
         private set

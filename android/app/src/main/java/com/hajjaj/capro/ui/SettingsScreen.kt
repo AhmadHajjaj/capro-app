@@ -1,14 +1,9 @@
 package com.hajjaj.capro.ui
 
-import androidx.activity.compose.rememberLauncherForActivityResult
-import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
-import androidx.compose.material.icons.outlined.CloudDownload
-import androidx.compose.material.icons.outlined.CloudUpload
 import androidx.compose.material.icons.outlined.ManageSearch
-import androidx.compose.material3.HorizontalDivider
 import androidx.compose.ui.platform.LocalContext
 import com.hajjaj.capro.ThemeMode
 import androidx.activity.compose.LocalActivity
@@ -70,36 +65,6 @@ fun SettingsScreen() {
     val app = LocalApp.current
     val activity = LocalActivity.current as? FragmentActivity
     val scope = rememberCoroutineScope()
-    val context = LocalContext.current
-
-    val exporter = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("application/zip")) { uri ->
-        if (uri == null) return@rememberLauncherForActivityResult
-        app.scope.launch {
-            val ok = app.run("جار تصدير النسخة") {
-                context.contentResolver.openOutputStream(uri)?.use { app.library.exportBackup(it) } ?: error("no stream")
-            }
-            if (ok != null) {
-                Sounds.play(Sound.Success)
-                app.message = "تم حفظ النسخة الاحتياطية"
-            }
-        }
-    }
-    val importer = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
-        if (uri == null) return@rememberLauncherForActivityResult
-        app.scope.launch {
-            val n = app.run("جار الاستعادة") {
-                context.contentResolver.openInputStream(uri)?.use { app.library.importBackup(it) } ?: error("no stream")
-            }
-            when {
-                n == null -> app.message = "الملف ليس نسخة احتياطية من كابرو"
-                n == 0 -> app.message = "كل المستندات موجودة مسبقا"
-                else -> {
-                    Sounds.play(Sound.Success)
-                    app.message = "تمت استعادة $n مستند"
-                }
-            }
-        }
-    }
 
     Scaffold(
         containerColor = Brand.Bg,
@@ -189,17 +154,6 @@ fun SettingsScreen() {
                 )
             }
 
-            Label("النسخ الاحتياطي")
-            Column(Modifier.fillMaxWidth().card()) {
-                BackupRow(Icons.Outlined.CloudUpload, "تصدير نسخة احتياطية", "ملف واحد يضم كل المستندات") {
-                    if (app.library.docs.isEmpty()) app.message = "لا توجد مستندات للتصدير" else exporter.launch("CAPro-${backupDate()}.zip")
-                }
-                HorizontalDivider(color = Brand.Line)
-                BackupRow(Icons.Outlined.CloudDownload, "استعادة نسخة احتياطية", "تضاف المستندات دون حذف الموجود") {
-                    importer.launch(arrayOf("application/zip", "application/octet-stream", "application/x-zip-compressed"))
-                }
-            }
-
             Label("الصوت")
             Row(
                 Modifier
@@ -246,29 +200,9 @@ fun SettingsScreen() {
     }
 }
 
-private fun backupDate() = java.text.SimpleDateFormat("yyyy-MM-dd", java.util.Locale.ENGLISH).format(java.util.Date())
-
-@Composable
-private fun BackupRow(icon: androidx.compose.ui.graphics.vector.ImageVector, title: String, hint: String, onClick: () -> Unit) {
-    Row(
-        Modifier
-            .fillMaxWidth()
-            .clickable(onClick = onClick)
-            .padding(16.dp),
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        Icon(icon, null, tint = Brand.Accent)
-        Spacer(Modifier.width(14.dp))
-        Column(Modifier.weight(1f)) {
-            Text(title, fontWeight = FontWeight.SemiBold)
-            Text(hint, fontSize = 13.sp, color = Brand.Muted)
-        }
-    }
-}
-
 @Composable
 private fun Label(text: String) {
-    Text(text, color = Brand.Muted, fontWeight = FontWeight.SemiBold, modifier = Modifier.padding(top = 14.dp, start = 4.dp))
+    Text(text, color = Brand.Muted, fontFamily = Alexandria, fontWeight = FontWeight.SemiBold, modifier = Modifier.padding(top = 14.dp, start = 4.dp))
 }
 
 @Composable

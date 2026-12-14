@@ -13,11 +13,6 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
-import java.io.InputStream
-import java.io.OutputStream
-import java.util.zip.ZipEntry
-import java.util.zip.ZipInputStream
-import java.util.zip.ZipOutputStream
 import java.io.File
 import java.text.SimpleDateFormat
 import java.util.Date
@@ -246,59 +241,7 @@ class Library(private val context: Context) {
         }
     }
 
-    // نسخة احتياطية: ملف مضغوط فيه الفهرس وكل الصفحات
-    suspend fun exportBackup(out: OutputStream) = withContext(Dispatchers.IO) {
-        val current = docs
-        ZipOutputStream(out.buffered()).use { zip ->
-            zip.putNextEntry(ZipEntry(BACKUP_INDEX))
-            zip.write(org.json.JSONArray(current.map { it.toJson() }).toString().toByteArray())
-            zip.closeEntry()
-            current.forEach { doc ->
-                storage.folder(doc.id).listFiles()?.forEach { f ->
-                    zip.putNextEntry(ZipEntry("docs/${doc.id}/${f.name}"))
-                    f.inputStream().use { it.copyTo(zip) }
-                    zip.closeEntry()
-                }
-            }
-        }
-    }
-
-    // الاستعادة تضيف المستندات الناقصة فقط ولا تمس الموجود
-    suspend fun importBackup(input: InputStream): Int {
-        val temp = File(context.cacheDir, "restore").apply { deleteRecursively(); mkdirs() }
-        try {
-            val restored = withContext(Dispatchers.IO) {
-                val base = temp.canonicalPath + File.separator
-                ZipInputStream(input.buffered()).use { zip ->
-                    while (true) {
-                        val e = zip.nextEntry ?: break
-                        val target = File(temp, e.name)
-                        // حماية من مسارات خارج المجلد
-                        if (!target.canonicalPath.startsWith(base) || e.isDirectory) continue
-                        target.parentFile?.mkdirs()
-                        target.outputStream().use { zip.copyTo(it) }
-                    }
-                }
-                val index = File(temp, BACKUP_INDEX)
-                if (!index.exists()) throw IllegalArgumentException("not a backup")
-                val have = docs.map { it.id }.toSet()
-                org.json.JSONArray(index.readText()).objects().map { it.toDoc() }
-                    .filter { it.id !in have && it.id.matches(Regex("[A-Za-z0-9-]+")) }
-                    .filter { d ->
-                        val from = File(temp, "docs/${d.id}")
-                        from.exists() && from.copyRecursively(storage.folder(d.id), overwrite = true)
-                    }
-            }
-            if (restored.isNotEmpty()) commit((restored + docs).sortedByDescending { it.createdAt })
-            return restored.size
-        } finally {
-            withContext(Dispatchers.IO) { temp.deleteRecursively() }
-        }
-    }
-
     companion object {
-        const val BACKUP_INDEX = "capro-backup.json"
-
         fun stamp(): String = SimpleDateFormat("yyyy-MM-dd HH:mm", Locale.ENGLISH).format(Date())
         fun titleFor(mode: ScanMode) = "${mode.label} ${stamp()}"
     }
