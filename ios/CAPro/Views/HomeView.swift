@@ -70,13 +70,13 @@ struct HomeView: View {
             Button("إلغاء", role: .cancel) {}
         }
         .confirmationDialog(
-            "حذف «\(deleting?.title ?? "")»؟",
+            "حذف \(deleting?.title ?? "")",
             isPresented: Binding(get: { deleting != nil }, set: { if !$0 { deleting = nil } }),
             titleVisibility: .visible
         ) {
             Button("حذف", role: .destructive) { if let doc = deleting { library.delete(doc.id) } }
         } message: {
-            Text("ما تقدر ترجعه بعد الحذف.")
+            Text("لا يمكن استعادته بعد الحذف")
         }
     }
 
@@ -99,8 +99,8 @@ struct HomeView: View {
     private var empty: some View {
         VStack(spacing: 14) {
             CaproMark(size: 72)
-            Text(query.isEmpty ? "ابدأ بأول مستند" : "ما لقينا شي").font(.title3.bold())
-            Text(query.isEmpty ? "اضغط مسح وصوّر أي ورقة، والباقي علينا" : "جرّب كلمة ثانية")
+            Text(query.isEmpty ? "لا توجد مستندات بعد" : "لا توجد نتائج").font(.title3.bold())
+            Text(query.isEmpty ? "اضغط على زر المسح لتصوير مستندك الأول" : "جرب كلمة بحث أخرى")
                 .foregroundStyle(Color.muted)
                 .multilineTextAlignment(.center)
             if query.isEmpty {

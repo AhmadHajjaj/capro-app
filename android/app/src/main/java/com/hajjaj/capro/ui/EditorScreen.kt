@@ -144,7 +144,7 @@ fun EditorScreen(docId: String) {
     // كل تعديل يُطبّق على نسخة ثم يُحفظ
     fun edit(change: (ScanPage) -> ScanPage) {
         val next = change(page)
-        app.scope.launch { app.run("نطبّق التعديل…") { app.library.update(doc.id, next) } }
+        app.scope.launch { app.run("جار تطبيق التعديل") { app.library.update(doc.id, next) } }
     }
 
     // الختم: صورة من الجهاز
@@ -155,7 +155,7 @@ fun EditorScreen(docId: String) {
         }
     }
 
-    val addFromFiles = rememberImporter { uris -> app.scope.launch { app.run("نضيف الصفحات…") { app.library.addPages(doc.id, uris, app.filter) } } }
+    val addFromFiles = rememberImporter { uris -> app.scope.launch { app.run("جار إضافة الصفحات") { app.library.addPages(doc.id, uris, app.filter) } } }
 
     val tools = buildList {
         add(Tool(Icons.Outlined.Crop, "قص") { cropping = true })
@@ -164,7 +164,7 @@ fun EditorScreen(docId: String) {
         add(Tool(Icons.Outlined.Verified, "ختم") { sealPicker.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly)) })
         add(Tool(Icons.Outlined.TextSnippet, "قراءة النص") {
             app.scope.launch {
-                val ok = app.run("نقرأ النص…") {
+                val ok = app.run("جار قراءة النص") {
                     val parts = withContext(Dispatchers.Default) {
                         doc.pages.map { TextReader.read(app.app, app.library.storage.file(it.output)) }.filter { it.isNotBlank() }
                     }
@@ -248,7 +248,7 @@ fun EditorScreen(docId: String) {
             onCancel = { cropping = false },
             onDone = { out ->
                 cropping = false
-                app.scope.launch { app.run("نقص الصفحة…") { app.library.replaceOriginal(doc.id, page, out) } }
+                app.scope.launch { app.run("جار قص الصفحة") { app.library.replaceOriginal(doc.id, page, out) } }
             },
         )
     }
@@ -263,7 +263,7 @@ fun EditorScreen(docId: String) {
     pending?.let { mark ->
         ModalBottomSheet(onDismissRequest = { pending = null }, containerColor = Brand.Surface) {
             Column(Modifier.padding(bottom = 24.dp)) {
-                Text("مكانه في الصفحة", fontWeight = FontWeight.Bold, modifier = Modifier.padding(horizontal = 24.dp, vertical = 8.dp))
+                Text("اختر الموضع في الصفحة", fontWeight = FontWeight.Bold, modifier = Modifier.padding(horizontal = 24.dp, vertical = 8.dp))
                 StampSpot.entries.forEach { spot ->
                     MenuRow(Icons.Outlined.Place, spot.label) {
                         pending = null
@@ -297,8 +297,8 @@ fun EditorScreen(docId: String) {
     if (deleting) {
         val last = doc.pages.size == 1
         Confirm(
-            if (last) "حذف المستند؟" else "حذف الصفحة ${index + 1}؟",
-            if (last) "هذي آخر صفحة، بينحذف المستند كامل." else "ما تقدر ترجعها بعد الحذف.",
+            if (last) "حذف المستند" else "حذف الصفحة ${index + 1}",
+            if (last) "هذه آخر صفحة وسيحذف المستند بالكامل" else "لا يمكن استعادتها بعد الحذف",
             onDismiss = { deleting = false },
         ) {
             Sounds.play(Sound.Delete)
@@ -399,10 +399,10 @@ private fun PagesSheet(doc: ScanDoc, onDismiss: () -> Unit) {
                     Spacer(Modifier.width(14.dp))
                     Text("صفحة ${i + 1}", Modifier.weight(1f))
                     IconButton({ app.scope.launch { app.library.movePage(doc.id, i, i - 1) } }, enabled = i > 0) {
-                        Icon(Icons.Outlined.ArrowUpward, "للأعلى")
+                        Icon(Icons.Outlined.ArrowUpward, "نقل للأعلى")
                     }
                     IconButton({ app.scope.launch { app.library.movePage(doc.id, i, i + 1) } }, enabled = i < pages.lastIndex) {
-                        Icon(Icons.Outlined.ArrowDownward, "للأسفل")
+                        Icon(Icons.Outlined.ArrowDownward, "نقل للأسفل")
                     }
                 }
                 HorizontalDivider(color = Brand.Line)
@@ -422,7 +422,7 @@ private fun SignDialog(onDismiss: () -> Unit, onDone: (Bitmap) -> Unit) {
         Surface(Modifier.fillMaxSize(), color = Brand.Ink) {
             Column(Modifier.systemBarsPadding().padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
-                    Text("وقّع هنا", fontSize = 20.sp, fontWeight = FontWeight.Bold, modifier = Modifier.weight(1f))
+                    Text("التوقيع", fontSize = 20.sp, fontWeight = FontWeight.Bold, modifier = Modifier.weight(1f))
                     TextButton({ strokes.clear() }) { Text("مسح") }
                     TextButton(onDismiss) { Text("إلغاء") }
                 }
@@ -454,7 +454,7 @@ private fun SignDialog(onDismiss: () -> Unit, onDone: (Bitmap) -> Unit) {
                         }
                     }
                 }
-                Text("التوقيع يُحفظ على جهازك فقط", color = Brand.Muted, fontSize = 13.sp, modifier = Modifier.align(Alignment.CenterHorizontally))
+                Text("يحفظ التوقيع على جهازك فقط", color = Brand.Muted, fontSize = 13.sp, modifier = Modifier.align(Alignment.CenterHorizontally))
                 Button(
                     onClick = { exportSignature(strokes, ink)?.let(onDone) },
                     modifier = Modifier.fillMaxWidth().height(52.dp),

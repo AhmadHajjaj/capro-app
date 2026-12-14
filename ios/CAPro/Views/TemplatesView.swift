@@ -84,7 +84,7 @@ struct TemplateFillView: View {
 
                         VStack(alignment: .leading, spacing: 2) {
                             Text(slot.label).fontWeight(.semibold)
-                            Text(ready ? "جاهز · اضغط للاستبدال" : slot.mode.hint)
+                            Text(ready ? "جاهز اضغط للاستبدال" : slot.mode.hint)
                                 .font(.footnote)
                                 .foregroundStyle(ready ? Color.teal : Color.muted)
                         }
@@ -134,8 +134,8 @@ struct TemplateFillView: View {
             guard let i = importingSlot, case .success(let urls) = result else { return }
             fill(i, with: urls.map(PageSource.file))
         }
-        .alert("باقي \(template.slots.count - done) من المستندات", isPresented: $confirmPartial) {
-            Button("احفظ بالموجود", action: finish)
+        .alert("متبقٍ \(template.slots.count - done) من المستندات", isPresented: $confirmPartial) {
+            Button("حفظ المتوفر", action: finish)
             Button("رجوع", role: .cancel) {}
         }
     }
@@ -146,7 +146,7 @@ struct TemplateFillView: View {
         let filter = settings.filter
 
         Task {
-            await flow.run("نجهّز «\(slot.label)»…") {
+            await flow.run("جار تجهيز \(slot.label)") {
                 var originals = try library.expand(sources, into: draft)
                 if slot.mode.onA4 {
                     originals = [try await Imaging.composeA4(Array(originals.prefix(slot.mode.maxPages)), in: draft)]
@@ -164,7 +164,7 @@ struct TemplateFillView: View {
     private func finish() {
         let files = template.slots.indices.flatMap { filled[$0] ?? [] }.map(Storage.shared.url)
         Task {
-            await flow.run("نجمع الملف…") {
+            await flow.run("جار تجميع الملف") {
                 let doc = try library.merge(files, title: "\(template.title) \(Library.stamp())", kind: .template)
                 Storage.shared.removeFolder(draft)
                 filled = [:]

@@ -78,6 +78,7 @@ import androidx.core.content.ContextCompat
 import androidx.lifecycle.LifecycleOwner
 import com.hajjaj.capro.LocalApp
 import com.hajjaj.capro.Screen
+import com.hajjaj.capro.core.Crop
 import com.hajjaj.capro.core.Imaging
 import com.hajjaj.capro.core.Sound
 import com.hajjaj.capro.core.Sounds
@@ -171,7 +172,7 @@ fun CameraScreen(addTo: String?) {
         runCatching {
             provider.unbindAll()
             provider.bindToLifecycle(owner, CameraSelector.DEFAULT_BACK_CAMERA, view, capture)
-        }.onFailure { app.message = "ما قدرنا نفتح الكاميرا" }
+        }.onFailure { app.message = "تعذر تشغيل الكاميرا" }
     }
     DisposableEffect(Unit) {
         onDispose { runCatching { ProcessCameraProvider.getInstance(context).get().unbindAll() } }
@@ -198,7 +199,7 @@ fun CameraScreen(addTo: String?) {
         app.back()
         app.scope.launch {
             if (addTo != null) {
-                if (app.run("نضيف الصفحات…") { app.library.addPages(addTo, list, app.filter) } != null) Sounds.play(Sound.Success)
+                if (app.run("جار إضافة الصفحات") { app.library.addPages(addTo, list, app.filter) } != null) Sounds.play(Sound.Success)
             } else {
                 app.finish(list, scanMode)
             }
@@ -213,14 +214,14 @@ fun CameraScreen(addTo: String?) {
         }
         val files = r.template.slots.indices.flatMap { r.filled[it].orEmpty() }.map { app.library.storage.file(it) }
         if (files.isEmpty()) {
-            app.message = "ما صوّرت أي مستند"
+            app.message = "لم يتم تصوير أي مستند"
             run = null
             return
         }
         run = null
         app.back()
         app.scope.launch {
-            val doc = app.run("نجمع الملف…") { app.library.merge(files, "${r.template.title} ${Library.stamp()}", DocKind.Template) }
+            val doc = app.run("جار تجميع الملف") { app.library.merge(files, "${r.template.title} ${Library.stamp()}", DocKind.Template) }
             app.library.storage.removeFolder(r.draft)
             if (doc != null) {
                 Sounds.play(Sound.Success)
@@ -235,7 +236,7 @@ fun CameraScreen(addTo: String?) {
         val filter = app.filter
         busy = true
         app.scope.launch {
-            val outputs = app.run("نجهّز «${s.label}»…") {
+            val outputs = app.run("جار تجهيز ${s.label}") {
                 withContext(Dispatchers.Default) {
                     var originals = app.library.expand(uris(files), r.draft)
                     if (s.mode.onA4) originals = listOf(Imaging.composeA4(app.library.storage, originals.take(s.mode.maxPages), r.draft))
@@ -270,13 +271,21 @@ fun CameraScreen(addTo: String?) {
             object : ImageCapture.OnImageSavedCallback {
                 override fun onImageSaved(output: ImageCapture.OutputFileResults) {
                     busy = false
-                    // الدفعة بدون قص، والباقي يمر على شاشة القص
-                    if (batch && run == null && scanMode == ScanMode.Document) handle(file) else cropping = file
+                    // الدفعة تنضبط تلقائياً، والباقي يمر على شاشة القص بالحواف المكتشفة
+                    if (batch && run == null && scanMode == ScanMode.Document) {
+                        app.scope.launch {
+                            val out = withContext(Dispatchers.Default) { runCatching { Crop.auto(file) }.getOrDefault(file) }
+                            if (out != file) file.delete()
+                            handle(out)
+                        }
+                    } else {
+                        cropping = file
+                    }
                 }
 
                 override fun onError(e: ImageCaptureException) {
                     busy = false
-                    app.message = "ما قدرنا نصوّر، حاول مرة ثانية"
+                    app.message = "تعذر التصوير يرجى المحاولة مرة أخرى"
                 }
             },
         )
@@ -285,13 +294,13 @@ fun CameraScreen(addTo: String?) {
     // الاستيراد من الكاميرا
     val pickPhotos = rememberLauncherForActivityResult(ActivityResultContracts.PickMultipleVisualMedia()) { uris ->
         if (uris.isNotEmpty()) app.scope.launch {
-            val n = app.run("نستورد…") { app.library.importFiles(uris) }
-            if (n != null && n > 0) { Sounds.play(Sound.Success); app.message = "انحفظت في «صوري»"; app.back() }
+            val n = app.run("جار الاستيراد") { app.library.importFiles(uris) }
+            if (n != null && n > 0) { Sounds.play(Sound.Success); app.message = "تم الحفظ في مجلد صوري"; app.back() }
         }
     }
     val pickFiles = rememberImporter { uris ->
         if (uris.isNotEmpty()) app.scope.launch {
-            val n = app.run("نستورد…") { app.library.importFiles(uris) }
+            val n = app.run("جار الاستيراد") { app.library.importFiles(uris) }
             if (n != null && n > 0) { Sounds.play(Sound.Success); app.message = "تم الاستيراد"; app.back() }
         }
     }
@@ -327,7 +336,7 @@ fun CameraScreen(addTo: String?) {
                     AndroidView({ preview }, Modifier.fillMaxSize())
                 } else {
                     Text(
-                        "نحتاج إذن الكاميرا عشان نصوّر",
+                        "يلزم السماح باستخدام الكاميرا للتصوير",
                         color = Brand.Muted,
                         textAlign = TextAlign.Center,
                         modifier = Modifier.align(Alignment.Center).padding(32.dp).clickable { askCamera.launch(Manifest.permission.CAMERA) },
@@ -337,9 +346,9 @@ fun CameraScreen(addTo: String?) {
                 // إرشاد: القالب أو وجه البطاقة
                 val hint = when {
                     current != null && slot != null ->
-                        "${slot.label} · ${current.slot + 1} من ${current.template.slots.size}" +
-                            if (needed == 2) (if (shots.isEmpty()) " · الوجه الأمامي" else " · الوجه الخلفي") else ""
-                    scanMode == ScanMode.IdCard -> if (shots.isEmpty()) "صوّر الوجه الأمامي للهوية" else "الحين الوجه الخلفي"
+                        "${slot.label}  ${current.slot + 1} من ${current.template.slots.size}" +
+                            if (needed == 2) (if (shots.isEmpty()) " الوجه الأمامي" else " الوجه الخلفي") else ""
+                    scanMode == ScanMode.IdCard -> if (shots.isEmpty()) "صوّر الوجه الأمامي للهوية" else "صوّر الوجه الخلفي للهوية"
                     else -> null
                 }
                 if (hint != null) {
@@ -354,7 +363,7 @@ fun CameraScreen(addTo: String?) {
                         Text(hint, color = Color.White, fontSize = 14.sp, fontWeight = FontWeight.SemiBold)
                         if (current != null) {
                             Spacer(Modifier.width(10.dp))
-                            Text("تخطي", color = Brand.Gold, fontSize = 14.sp, fontWeight = FontWeight.Bold,
+                            Text("تخطٍ", color = Brand.Gold, fontSize = 14.sp, fontWeight = FontWeight.Bold,
                                 modifier = Modifier.clickable { shots.clear(); advance(current) })
                         }
                     }
@@ -461,7 +470,7 @@ fun CameraScreen(addTo: String?) {
                             onClick = { finishNormal(shots.toList()); shots.clear() },
                             shape = RoundedCornerShape(14.dp),
                             colors = ButtonDefaults.buttonColors(containerColor = Brand.Gold, contentColor = Brand.Ink),
-                        ) { Text("تم (${shots.size})", fontWeight = FontWeight.Bold) }
+                        ) { Text("تم ${shots.size}", fontWeight = FontWeight.Bold) }
                     }
                 }
             }

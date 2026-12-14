@@ -14,7 +14,7 @@ struct SettingsView: View {
             } header: {
                 Text("الخصوصية")
             } footer: {
-                Text("كل المعالجة على جهازك، ولا نرفع أي مستند لأي خادم.")
+                Text("تتم المعالجة بالكامل على جهازك ولا يرفع أي مستند إلى أي خادم")
             }
 
             Section("الفلتر الافتراضي") {
@@ -25,7 +25,7 @@ struct SettingsView: View {
 
             if !TextReader.supportsArabic {
                 Section {
-                    Label("قراءة النص العربي تحتاج تحديث نظام جهازك", systemImage: "exclamationmark.triangle")
+                    Label("قراءة النص العربي تتطلب تحديث نظام الجهاز", systemImage: "exclamationmark.triangle")
                         .foregroundStyle(Color.gold)
                 }
             }
@@ -34,7 +34,7 @@ struct SettingsView: View {
                 VStack(spacing: 10) {
                     CaproMark(size: 64)
                     CaproWordmark(size: 26)
-                    Text("كابرو · الماسح الذكي للمستندات العربية").foregroundStyle(Color.muted)
+                    Text("كابرو الماسح الذكي للمستندات العربية").foregroundStyle(Color.muted)
                     Text("الإصدار \(Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? "1.0")")
                         .font(.footnote)
                         .foregroundStyle(Color.muted)
@@ -55,7 +55,7 @@ struct SettingsView: View {
             return
         }
         guard AppLock.available else {
-            flow.message = "جهازك ما يدعم القفل"
+            flow.message = "هذا الجهاز لا يدعم القفل"
             return
         }
         Task { if await AppLock.unlock() { settings.lock = true } }

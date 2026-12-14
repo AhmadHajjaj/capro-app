@@ -102,8 +102,8 @@ fun HomeScreen() {
 
     val importer = rememberImporter { uris ->
         if (uris.isNotEmpty()) app.scope.launch {
-            val n = app.run("نستورد…") { app.library.importFiles(uris) }
-            if (n != null && n > 0) { Sounds.play(Sound.Success); app.message = "انحفظ كل ملف في مجلده" }
+            val n = app.run("جار الاستيراد") { app.library.importFiles(uris) }
+            if (n != null && n > 0) { Sounds.play(Sound.Success); app.message = "تم حفظ كل ملف في مجلده" }
         }
     }
 
@@ -237,7 +237,7 @@ fun FolderScreen(folder: DocFolder) {
     val docs = app.library.inFolder(folder)
 
     val importer = rememberImporter { uris ->
-        if (uris.isNotEmpty()) app.scope.launch { app.run("نستورد…") { app.library.importFiles(uris) } }
+        if (uris.isNotEmpty()) app.scope.launch { app.run("جار الاستيراد") { app.library.importFiles(uris) } }
     }
 
     Scaffold(
@@ -254,7 +254,7 @@ fun FolderScreen(folder: DocFolder) {
         if (docs.isEmpty()) {
             Box(Modifier.padding(pad).fillMaxSize(), contentAlignment = Alignment.Center) {
                 Text(
-                    if (folder == DocFolder.Images) "الصور اللي تستوردها تنحفظ هنا" else "المستندات الممسوحة وملفات PDF تنحفظ هنا",
+                    if (folder == DocFolder.Images) "تحفظ الصور المستوردة في هذا المجلد" else "تحفظ المستندات الممسوحة وملفات PDF في هذا المجلد",
                     color = Brand.Muted,
                     textAlign = TextAlign.Center,
                     modifier = Modifier.padding(32.dp),
@@ -322,9 +322,9 @@ private fun Empty(searching: Boolean) {
     ) {
         CaproMark(72.dp)
         Spacer(Modifier.height(6.dp))
-        Text(if (searching) "ما لقينا شي" else "ابدأ بأول مستند", fontSize = 18.sp, fontWeight = FontWeight.Bold)
+        Text(if (searching) "لا توجد نتائج" else "لا توجد مستندات بعد", fontSize = 18.sp, fontWeight = FontWeight.Bold)
         Text(
-            if (searching) "جرّب كلمة ثانية" else "اضغط «مسح» وصوّر أي ورقة، والباقي علينا",
+            if (searching) "جرب كلمة بحث أخرى" else "اضغط على زر المسح لتصوير مستندك الأول",
             color = Brand.Muted,
             textAlign = TextAlign.Center,
         )
@@ -360,7 +360,7 @@ fun DocMenu(doc: ScanDoc, onDismiss: () -> Unit) {
     }
 
     if (deleting) {
-        Confirm("حذف «${doc.title}»؟", "ما تقدر ترجعه بعد الحذف.", onDismiss = { deleting = false; onDismiss() }) {
+        Confirm("حذف ${doc.title}", "لا يمكن استعادته بعد الحذف", onDismiss = { deleting = false; onDismiss() }) {
             Sounds.play(Sound.Delete)
             app.scope.launch { app.library.delete(doc.id) }
         }
@@ -372,7 +372,7 @@ suspend fun shareDoc(app: com.hajjaj.capro.AppState, context: android.content.Co
     if (doc.folder == DocFolder.Images) {
         Pdf.shareImages(context, doc.pages.map { app.library.storage.file(it.output) })
     } else {
-        val file = app.run("نجهّز الملف…") { withContext(Dispatchers.IO) { Pdf.make(app.library.storage, doc) } }
+        val file = app.run("جار تجهيز الملف") { withContext(Dispatchers.IO) { Pdf.make(app.library.storage, doc) } }
         if (file != null) Pdf.share(context, file)
     }
 }

@@ -54,9 +54,9 @@ data class ScanDoc(
 
 // أوضاع المسح
 enum class ScanMode(val label: String, val hint: String, val maxPages: Int) {
-    Document("مستند", "صفحة أو أكثر مع قص تلقائي", 50),
-    IdCard("هوية", "الوجهين في صفحة وحدة", 2),
-    Text("قراءة نص", "صوّر ثم انسخ النص", 1);
+    Document("مستند", "صفحة أو أكثر مع ضبط تلقائي", 50),
+    IdCard("هوية", "الوجهان في صفحة واحدة", 2),
+    Text("قراءة نص", "استخراج النص من الصورة", 1);
 
     val onA4: Boolean get() = this == IdCard
 }

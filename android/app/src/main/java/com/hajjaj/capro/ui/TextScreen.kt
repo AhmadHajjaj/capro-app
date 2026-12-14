@@ -90,7 +90,7 @@ fun TextScreen(docId: String) {
         ) {
             if (nothing) {
                 Text(
-                    "ما لقينا نص واضح. جرّب فلتر «أبيض وأسود» وصوّر بإضاءة أقوى.",
+                    "لم يتم العثور على نص واضح جرب فلتر أبيض وأسود مع إضاءة أفضل",
                     color = Brand.Muted,
                     textAlign = TextAlign.Center,
                     modifier = Modifier.padding(32.dp).align(Alignment.Center),

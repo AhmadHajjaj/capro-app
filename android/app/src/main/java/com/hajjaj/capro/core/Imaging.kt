@@ -40,7 +40,7 @@ object Imaging {
         if (Build.VERSION.SDK_INT >= 28) {
             modern(ImageDecoder.createSource(resolver, uri), maxSide)
         } else {
-            legacy({ resolver.openInputStream(uri) ?: error("ما قدرنا نفتح الصورة") }, maxSide)
+            legacy({ resolver.openInputStream(uri) ?: error("تعذر فتح الصورة") }, maxSide)
         }
 
     // أندرويد 9 وطالع

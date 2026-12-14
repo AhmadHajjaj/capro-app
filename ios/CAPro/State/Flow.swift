@@ -27,7 +27,7 @@ final class Flow: ObservableObject {
         do {
             try await work()
         } catch {
-            message = "صار خطأ، حاول مرة ثانية"
+            message = "حدث خطأ يرجى المحاولة مرة أخرى"
         }
     }
 
@@ -36,17 +36,17 @@ final class Flow: ObservableObject {
         guard !sources.isEmpty else { return }
 
         if mode == .idCard, sources.count < 2 {
-            message = "صوّرنا وجه واحد فقط، تقدر تضيف الثاني لاحقاً"
+            message = "تم تصوير وجه واحد فقط من الهوية"
         }
 
         var created: ScanDoc?
-        await run("نجهّز المستند…") {
+        await run("جار تجهيز المستند") {
             created = try await library.create(sources, mode: mode, filter: settings.filter)
         }
         guard let doc = created else { return }
 
         if mode == .text {
-            await run("نقرأ النص…") {
+            await run("جار قراءة النص") {
                 let text = try await TextReader.read(Storage.shared.url(doc.pages[0].output))
                 library.setText(text, for: doc.id)
             }

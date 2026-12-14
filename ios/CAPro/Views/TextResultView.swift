@@ -15,9 +15,9 @@ struct TextResultView: View {
         Group {
             if loaded && text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty && (library.doc(docID)?.text ?? "").isEmpty {
                 EmptyState(
-                    title: "ما لقينا نص واضح",
+                    title: "لم يتم العثور على نص واضح",
                     symbol: "text.magnifyingglass",
-                    message: "جرّب فلتر «أبيض وأسود» وصوّر بإضاءة أقوى."
+                    message: "جرب فلتر أبيض وأسود مع إضاءة أفضل"
                 )
             } else {
                 TextEditor(text: $text)

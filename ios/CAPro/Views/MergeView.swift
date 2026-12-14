@@ -34,7 +34,7 @@ struct MergeView: View {
             }
 
             if items.isEmpty {
-                Text("اختر مستندات أو ملفات PDF، رتّبها بالسحب، وادمجها في ملف واحد")
+                Text("اختر المستندات أو ملفات PDF ثم رتبها بالسحب وادمجها في ملف واحد")
                     .foregroundStyle(Color.muted)
                     .multilineTextAlignment(.center)
                     .frame(maxWidth: .infinity)
@@ -73,7 +73,7 @@ struct MergeView: View {
             DocPicker { docs in
                 for doc in docs {
                     for (i, page) in doc.pages.enumerated() {
-                        items.append(Item(url: Storage.shared.url(page.output), label: "\(doc.title) · \(i + 1)"))
+                        items.append(Item(url: Storage.shared.url(page.output), label: "\(doc.title) \(i + 1)"))
                     }
                 }
             }
@@ -86,7 +86,7 @@ struct MergeView: View {
 
     // الملفات الخارجية تتحول صفحات مؤقتة
     private func load(_ urls: [URL]) async {
-        await flow.run("نقرأ الملفات…") {
+        await flow.run("جار قراءة الملفات") {
             var added: [Item] = []
             for url in urls {
                 let scoped = url.startAccessingSecurityScopedResource()
@@ -101,7 +101,7 @@ struct MergeView: View {
                     guard let data = image.jpegData(compressionQuality: 0.9) else { continue }
                     let file = Storage.shared.temp("\(UUID().uuidString).jpg")
                     try data.write(to: file)
-                    added.append(Item(url: file, label: images.count > 1 ? "\(name) · \(i + 1)" : name))
+                    added.append(Item(url: file, label: images.count > 1 ? "\(name) \(i + 1)" : name))
                 }
             }
             items += added
@@ -111,7 +111,7 @@ struct MergeView: View {
     private func merge() {
         let name = title.trimmingCharacters(in: .whitespaces).isEmpty ? "ملف مدمج" : title
         Task {
-            await flow.run("ندمج الصفحات…") {
+            await flow.run("جار دمج الصفحات") {
                 let doc = try library.merge(items.map(\.url), title: name)
                 items.removeAll()
                 flow.opened = doc
@@ -139,7 +139,7 @@ private struct DocPicker: View {
             .environment(\.editMode, .constant(.active))
             .overlay {
                 if library.docs.isEmpty {
-                    EmptyState(title: "ما عندك مستندات بعد", symbol: "folder")
+                    EmptyState(title: "لا توجد مستندات بعد", symbol: "folder")
                 }
             }
             .navigationTitle("اختر المستندات")
@@ -147,7 +147,7 @@ private struct DocPicker: View {
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) { Button("إلغاء") { dismiss() } }
                 ToolbarItem(placement: .confirmationAction) {
-                    Button("إضافة (\(chosen.count))") {
+                    Button("إضافة \(chosen.count)") {
                         onPick(library.docs.filter { chosen.contains($0.id) })
                         dismiss()
                     }

@@ -15,7 +15,7 @@ struct SignView: View {
                 .clipShape(RoundedRectangle(cornerRadius: 20, style: .continuous))
                 .environment(\.layoutDirection, .leftToRight)
 
-            Text("التوقيع يُحفظ على جهازك فقط")
+            Text("يحفظ التوقيع على جهازك فقط")
                 .font(.footnote)
                 .foregroundStyle(Color.muted)
 
@@ -24,7 +24,7 @@ struct SignView: View {
         }
         .padding()
         .background(Color.ink)
-        .navigationTitle("وقّع هنا")
+        .navigationTitle("التوقيع")
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {
             ToolbarItem(placement: .cancellationAction) {

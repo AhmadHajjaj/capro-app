@@ -89,7 +89,7 @@ struct RootView: View {
             if let label = flow.busy { BusyOverlay(label: label) }
         }
         .alert(flow.message ?? "", isPresented: Binding(get: { flow.message != nil }, set: { if !$0 { flow.message = nil } })) {
-            Button("حسناً", role: .cancel) {}
+            Button("حسنا", role: .cancel) {}
         }
     }
 

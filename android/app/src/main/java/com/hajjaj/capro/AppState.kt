@@ -86,11 +86,11 @@ class AppState(context: Context) {
         } catch (e: CancellationException) {
             throw e
         } catch (e: OutOfMemoryError) {
-            message = "الصورة كبيرة على ذاكرة الجهاز، جرّب صفحات أقل"
+            message = "حجم الصورة أكبر من ذاكرة الجهاز المتاحة"
             null
         } catch (e: Exception) {
             Sounds.play(Sound.Error)
-            message = "صار خطأ، حاول مرة ثانية"
+            message = "حدث خطأ يرجى المحاولة مرة أخرى"
             null
         } finally {
             busy = null
@@ -100,13 +100,13 @@ class AppState(context: Context) {
     // بعد الماسح أو الاستيراد
     suspend fun finish(sources: List<Uri>, mode: ScanMode) {
         if (sources.isEmpty()) return
-        if (mode == ScanMode.IdCard && sources.size < 2) message = "صوّرنا وجه واحد فقط من الهوية"
+        if (mode == ScanMode.IdCard && sources.size < 2) message = "تم تصوير وجه واحد فقط من الهوية"
 
-        val doc = run("نجهّز المستند…") { library.create(sources, mode, filter) } ?: return
+        val doc = run("جار تجهيز المستند") { library.create(sources, mode, filter) } ?: return
         Sounds.play(Sound.Success)
 
         if (mode == ScanMode.Text) {
-            run("نقرأ النص…") {
+            run("جار قراءة النص") {
                 val file = library.storage.file(doc.pages.first().output)
                 val text = withContext(Dispatchers.Default) { TextReader.read(app, file) }
                 library.setText(doc.id, text)

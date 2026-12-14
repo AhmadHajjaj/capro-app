@@ -99,7 +99,7 @@ struct EditorView: View {
                 sealItem = nil
             }
         }
-        .confirmationDialog("مكانه في الصفحة", isPresented: Binding(get: { pending != nil }, set: { if !$0 { pending = nil } }), titleVisibility: .visible) {
+        .confirmationDialog("اختر الموضع في الصفحة", isPresented: Binding(get: { pending != nil }, set: { if !$0 { pending = nil } }), titleVisibility: .visible) {
             ForEach(StampSpot.allCases) { spot in
                 Button(spot.label) { placeMark(spot, on: page, in: doc) }
             }
@@ -126,10 +126,10 @@ struct EditorView: View {
             Button("حفظ") { library.rename(doc.id, to: newName) }
             Button("إلغاء", role: .cancel) {}
         }
-        .confirmationDialog(doc.pages.count == 1 ? "حذف المستند؟" : "حذف الصفحة \(i + 1)؟", isPresented: $deletingPage, titleVisibility: .visible) {
+        .confirmationDialog(doc.pages.count == 1 ? "حذف المستند" : "حذف الصفحة \(i + 1)", isPresented: $deletingPage, titleVisibility: .visible) {
             Button("حذف", role: .destructive) { deletePage(page, in: doc) }
         } message: {
-            Text(doc.pages.count == 1 ? "هذي آخر صفحة، بينحذف المستند كامل." : "ما تقدر ترجعها بعد الحذف.")
+            Text(doc.pages.count == 1 ? "هذه آخر صفحة وسيحذف المستند بالكامل" : "لا يمكن استعادتها بعد الحذف")
         }
     }
 
@@ -230,7 +230,7 @@ struct EditorView: View {
     private func edit(_ page: ScanPage, in doc: ScanDoc, _ change: (inout ScanPage) -> Void) {
         var copy = page
         change(&copy)
-        Task { await flow.run("نطبّق التعديل…") { try await library.update(copy, in: doc.id) } }
+        Task { await flow.run("جار تطبيق التعديل") { try await library.update(copy, in: doc.id) } }
     }
 
     private func placeMark(_ spot: StampSpot, on page: ScanPage, in doc: ScanDoc) {
@@ -240,13 +240,13 @@ struct EditorView: View {
             let file = try library.saveStamp(mark.image, in: doc.id)
             edit(page, in: doc) { $0.stamps.append(Stamp(file: file, spot: spot, scale: mark.scale)) }
         } catch {
-            flow.message = "ما قدرنا نحفظ التوقيع"
+            flow.message = "تعذر حفظ التوقيع"
         }
     }
 
     private func readText(_ doc: ScanDoc) {
         Task {
-            await flow.run("نقرأ النص…") {
+            await flow.run("جار قراءة النص") {
                 var parts: [String] = []
                 for page in doc.pages {
                     let text = try await TextReader.read(Storage.shared.url(page.output))
@@ -260,7 +260,7 @@ struct EditorView: View {
 
     private func add(_ sources: [PageSource], to doc: ScanDoc) {
         guard !sources.isEmpty else { return }
-        Task { await flow.run("نضيف الصفحات…") { try await library.addPages(sources, to: doc.id, filter: settings.filter) } }
+        Task { await flow.run("جار إضافة الصفحات") { try await library.addPages(sources, to: doc.id, filter: settings.filter) } }
     }
 
     private func deletePage(_ page: ScanPage, in doc: ScanDoc) {

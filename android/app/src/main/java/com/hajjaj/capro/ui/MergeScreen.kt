@@ -77,11 +77,11 @@ fun MergeScreen() {
     // الملفات الخارجية تتحول صفحات مؤقتة
     val importer = rememberImporter { uris: List<Uri> ->
         app.scope.launch {
-            val added = app.run("نقرأ الملفات…") {
+            val added = app.run("جار قراءة الملفات") {
                 withContext(Dispatchers.Default) {
                     val temp = UUID.randomUUID().toString()
                     app.library.expand(uris, temp).mapIndexed { i, rel ->
-                        MergeItem(app.library.storage.file(rel), "ملف · ${i + 1}")
+                        MergeItem(app.library.storage.file(rel), "ملف ${i + 1}")
                     }
                 }
             }
@@ -118,7 +118,7 @@ fun MergeScreen() {
 
             if (items.isEmpty()) {
                 Text(
-                    "اختر مستندات أو ملفات PDF، رتّبها، وادمجها في ملف واحد",
+                    "اختر المستندات أو ملفات PDF ثم رتبها وادمجها في ملف واحد",
                     color = Brand.Muted,
                     textAlign = TextAlign.Center,
                     modifier = Modifier.fillMaxWidth().padding(top = 80.dp),
@@ -139,8 +139,8 @@ fun MergeScreen() {
                                 Text(item.label, maxLines = 1, overflow = TextOverflow.Ellipsis)
                                 Text("صفحة ${i + 1}", fontSize = 12.sp, color = Brand.Muted)
                             }
-                            IconButton({ items.add(i - 1, items.removeAt(i)) }, enabled = i > 0) { Icon(Icons.Outlined.ArrowUpward, "للأعلى") }
-                            IconButton({ items.add(i + 1, items.removeAt(i)) }, enabled = i < items.lastIndex) { Icon(Icons.Outlined.ArrowDownward, "للأسفل") }
+                            IconButton({ items.add(i - 1, items.removeAt(i)) }, enabled = i > 0) { Icon(Icons.Outlined.ArrowUpward, "نقل للأعلى") }
+                            IconButton({ items.add(i + 1, items.removeAt(i)) }, enabled = i < items.lastIndex) { Icon(Icons.Outlined.ArrowDownward, "نقل للأسفل") }
                             IconButton({ items.removeAt(i) }) { Icon(Icons.Outlined.Close, "إزالة") }
                         }
                     }
@@ -153,7 +153,7 @@ fun MergeScreen() {
                         val name = title.trim().ifEmpty { "ملف مدمج" }
                         val files = items.map { it.file }
                         app.scope.launch {
-                            val doc = app.run("ندمج الصفحات…") { app.library.merge(files, name) }
+                            val doc = app.run("جار دمج الصفحات") { app.library.merge(files, name) }
                             if (doc != null) {
                                 Sounds.play(Sound.Success)
                                 items.clear()
@@ -193,7 +193,7 @@ private fun DocPicker(docs: List<ScanDoc>, onDismiss: () -> Unit, onPick: (List<
 
     ModalBottomSheet(onDismissRequest = onDismiss, containerColor = Brand.Surface) {
         if (docs.isEmpty()) {
-            Text("ما عندك مستندات بعد", color = Brand.Muted, modifier = Modifier.padding(32.dp).align(Alignment.CenterHorizontally))
+            Text("لا توجد مستندات بعد", color = Brand.Muted, modifier = Modifier.padding(32.dp).align(Alignment.CenterHorizontally))
             return@ModalBottomSheet
         }
         LazyColumn(Modifier.weight(1f, fill = false)) {
@@ -216,6 +216,6 @@ private fun DocPicker(docs: List<ScanDoc>, onDismiss: () -> Unit, onPick: (List<
             modifier = Modifier.fillMaxWidth().padding(16.dp).height(52.dp),
             shape = RoundedCornerShape(16.dp),
             colors = ButtonDefaults.buttonColors(containerColor = Brand.Gold, contentColor = Brand.Ink),
-        ) { Text("إضافة (${chosen.size})", fontWeight = FontWeight.Bold) }
+        ) { Text("إضافة ${chosen.size}", fontWeight = FontWeight.Bold) }
     }
 }

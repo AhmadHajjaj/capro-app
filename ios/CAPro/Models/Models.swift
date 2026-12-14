@@ -72,7 +72,7 @@ enum ScanMode: String, CaseIterable, Identifiable {
     var label: String {
         switch self {
         case .document: "مستند"
-        case .idCard: "بطاقة مدنية"
+        case .idCard: "هوية"
         case .passport: "جواز سفر"
         case .text: "قراءة نص"
         }
@@ -80,10 +80,10 @@ enum ScanMode: String, CaseIterable, Identifiable {
 
     var hint: String {
         switch self {
-        case .document: "صفحة أو أكثر مع قص تلقائي"
-        case .idCard: "الوجهين في صفحة وحدة"
+        case .document: "صفحة أو أكثر مع ضبط تلقائي"
+        case .idCard: "الوجهان في صفحة واحدة"
         case .passport: "صفحة البيانات بحجم A4"
-        case .text: "صوّر ثم انسخ النص"
+        case .text: "استخراج النص من الصورة"
         }
     }
 

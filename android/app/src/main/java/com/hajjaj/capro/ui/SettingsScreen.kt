@@ -85,7 +85,7 @@ fun SettingsScreen() {
                 Spacer(Modifier.width(14.dp))
                 Column(Modifier.weight(1f)) {
                     Text("قفل التطبيق", fontWeight = FontWeight.SemiBold)
-                    Text("البصمة أو الوجه أو رمز الجهاز", fontSize = 13.sp, color = Brand.Muted)
+                    Text("بالبصمة أو الوجه أو رمز الجهاز", fontSize = 13.sp, color = Brand.Muted)
                 }
                 Switch(
                     checked = app.lock,
@@ -93,7 +93,7 @@ fun SettingsScreen() {
                         if (!on) {
                             app.updateLock(false)
                         } else if (activity == null || !AppLock.available(activity)) {
-                            app.message = "جهازك ما يدعم القفل"
+                            app.message = "هذا الجهاز لا يدعم القفل"
                         } else {
                             // نتأكد من صاحب الجهاز قبل التفعيل
                             scope.launch { if (AppLock.unlock(activity)) app.updateLock(true) }
@@ -102,7 +102,7 @@ fun SettingsScreen() {
                     colors = SwitchDefaults.colors(checkedTrackColor = Brand.Gold, checkedThumbColor = Brand.Ink),
                 )
             }
-            Text("كل المعالجة على جهازك، ولا نرفع أي مستند لأي خادم.", fontSize = 13.sp, color = Brand.Muted)
+            Text("تتم المعالجة بالكامل على جهازك ولا يرفع أي مستند إلى أي خادم", fontSize = 13.sp, color = Brand.Muted)
 
             Label("الصوت")
             Row(
@@ -116,7 +116,7 @@ fun SettingsScreen() {
                 Spacer(Modifier.width(14.dp))
                 Column(Modifier.weight(1f)) {
                     Text("أصوات التطبيق", fontWeight = FontWeight.SemiBold)
-                    Text("تسكت تلقائياً إذا الجوال على الصامت", fontSize = 13.sp, color = Brand.Muted)
+                    Text("تتوقف تلقائيا في الوضع الصامت", fontSize = 13.sp, color = Brand.Muted)
                 }
                 Switch(
                     checked = app.sounds,
@@ -139,9 +139,9 @@ fun SettingsScreen() {
             ) {
                 CaproMark(64.dp)
                 CaproWordmark(26.sp)
-                Text("كابرو · الماسح الذكي للمستندات العربية", color = Brand.Muted)
+                Text("كابرو الماسح الذكي للمستندات العربية", color = Brand.Muted)
                 Spacer(Modifier.height(4.dp))
-                Text("الإصدار 1.3.0", fontSize = 13.sp, color = Brand.Muted)
+                Text("الإصدار 1.4.0", fontSize = 13.sp, color = Brand.Muted)
             }
         }
     }
