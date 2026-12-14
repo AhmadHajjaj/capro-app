@@ -83,10 +83,7 @@ fun SettingsScreen() {
             ) {
                 Icon(Icons.Outlined.Lock, null, tint = Brand.Gold)
                 Spacer(Modifier.width(14.dp))
-                Column(Modifier.weight(1f)) {
-                    Text("قفل التطبيق", fontWeight = FontWeight.SemiBold)
-                    Text("بالبصمة أو الوجه أو رمز الجهاز", fontSize = 13.sp, color = Brand.Muted)
-                }
+                Text("تفعيل البصمة", fontWeight = FontWeight.SemiBold, modifier = Modifier.weight(1f))
                 Switch(
                     checked = app.lock,
                     onCheckedChange = { on ->
@@ -102,7 +99,7 @@ fun SettingsScreen() {
                     colors = SwitchDefaults.colors(checkedTrackColor = Brand.Gold, checkedThumbColor = Brand.Ink),
                 )
             }
-            Text("تتم المعالجة بالكامل على جهازك ولا يرفع أي مستند إلى أي خادم", fontSize = 13.sp, color = Brand.Muted)
+            Text("ملاحظة: كل المعالجة تتم على جهازك، ولا يتم رفع أي مستند إلى أي خادم.", fontSize = 13.sp, color = Brand.Muted)
 
             Label("الصوت")
             Row(
@@ -141,7 +138,7 @@ fun SettingsScreen() {
                 CaproWordmark(26.sp)
                 Text("كابرو الماسح الذكي للمستندات العربية", color = Brand.Muted)
                 Spacer(Modifier.height(4.dp))
-                Text("الإصدار 1.4.0", fontSize = 13.sp, color = Brand.Muted)
+                Text("الإصدار 1.0.0", fontSize = 13.sp, color = Brand.Muted)
             }
         }
     }

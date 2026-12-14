@@ -9,12 +9,12 @@ struct SettingsView: View {
         Form {
             Section {
                 Toggle(isOn: Binding(get: { settings.lock }, set: setLock)) {
-                    Label("قفل التطبيق", systemImage: "lock")
+                    Label("تفعيل البصمة", systemImage: "faceid")
                 }
             } header: {
                 Text("الخصوصية")
             } footer: {
-                Text("تتم المعالجة بالكامل على جهازك ولا يرفع أي مستند إلى أي خادم")
+                Text("ملاحظة: كل المعالجة تتم على جهازك، ولا يتم رفع أي مستند إلى أي خادم.")
             }
 
             Section("الفلتر الافتراضي") {
