@@ -196,8 +196,14 @@ class ScreensTest {
                 CaproTheme { AppRoot(); com.hajjaj.capro.ui.ShareSheet(app.library.docs.first()) {} }
             }
         }
-        Thread.sleep(800); compose.waitForIdle(); compose.mainClock.advanceTimeBy(800); compose.waitForIdle()
+        compose.mainClock.advanceTimeBy(1500)
         com.github.takahirom.roborazzi.captureScreenRoboImage("../../docs/screens/16-share.png")
+    }
+
+    @Test
+    fun watermark() {
+        val bmp = com.hajjaj.capro.ui.watermarkBitmap(compose.activity, "نسخة للاطلاع فقط", 0x59C62828)
+        java.io.File("../../docs/screens/17-watermark-text.png").outputStream().use { bmp.compress(android.graphics.Bitmap.CompressFormat.PNG, 100, it) }
     }
 
     @Test

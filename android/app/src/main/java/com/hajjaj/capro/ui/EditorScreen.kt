@@ -103,6 +103,7 @@ import com.hajjaj.capro.core.Gallery
 import com.hajjaj.capro.core.Pdf
 import androidx.compose.material.icons.automirrored.outlined.Undo
 import androidx.compose.runtime.DisposableEffect
+import androidx.compose.material.icons.outlined.BrandingWatermark
 import com.hajjaj.capro.data.DocFolder
 import com.hajjaj.capro.core.Sound
 import com.hajjaj.capro.core.Sounds
@@ -145,6 +146,7 @@ fun EditorScreen(docId: String) {
     val page = doc.pages[index]
 
     var signing by remember { mutableStateOf(false) }
+    var watermarking by remember { mutableStateOf(false) }
     var pending by remember { mutableStateOf<PendingMark?>(null) }
     var placing by remember { mutableStateOf<Pair<String, Float>?>(null) }
     var arranging by remember { mutableStateOf(false) }
@@ -196,6 +198,7 @@ fun EditorScreen(docId: String) {
         add(Tool(Icons.Outlined.RotateRight, "تدوير") { edit { it.copy(turns = (it.turns + 1) % 4) } })
         add(Tool(Icons.Outlined.Draw, "توقيع") { signing = true })
         add(Tool(Icons.Outlined.Verified, "ختم") { sealPicker.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly)) })
+        add(Tool(Icons.Outlined.BrandingWatermark, "علامة مائية") { watermarking = true })
         add(Tool(Icons.Outlined.TextSnippet, "قراءة النص") {
             app.scope.launch {
                 val ok = app.run("جار قراءة النص") {
@@ -211,8 +214,8 @@ fun EditorScreen(docId: String) {
         add(Tool(Icons.Outlined.AddPhotoAlternate, "إضافة صفحة") { adding = true })
         add(Tool(Icons.Outlined.ViewAgenda, "الصفحات") { showPages = true })
         if (page.stamps.isNotEmpty()) {
-            add(Tool(Icons.Outlined.OpenWith, "تحريك التوقيع") { arranging = true })
-            add(Tool(Icons.Outlined.LayersClear, "إزالة التوقيع") { edit { it.copy(stamps = emptyList()) } })
+            add(Tool(Icons.Outlined.OpenWith, "تحريك العناصر") { arranging = true })
+            add(Tool(Icons.Outlined.LayersClear, "إزالة العناصر") { edit { it.copy(stamps = emptyList()) } })
         }
         add(Tool(Icons.Outlined.Delete, "حذف", danger = true) { deleting = true })
     }
@@ -302,6 +305,13 @@ fun EditorScreen(docId: String) {
                 app.scope.launch { app.run("جار قص الصفحة") { app.library.replaceOriginal(doc.id, page, out) } }
             },
         )
+    }
+
+    if (watermarking) {
+        WatermarkDialog(onDismiss = { watermarking = false }) { bmp ->
+            watermarking = false
+            pending = PendingMark(bmp, 0.6f)
+        }
     }
 
     if (signing) {
