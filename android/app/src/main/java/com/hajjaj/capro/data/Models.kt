@@ -55,11 +55,10 @@ data class ScanDoc(
 // أوضاع المسح
 enum class ScanMode(val label: String, val hint: String, val maxPages: Int) {
     Document("مستند", "صفحة أو أكثر مع قص تلقائي", 50),
-    IdCard("بطاقة مدنية", "الوجهين في صفحة وحدة", 2),
-    Passport("جواز سفر", "صفحة البيانات بحجم A4", 1),
+    IdCard("هوية", "الوجهين في صفحة وحدة", 2),
     Text("قراءة نص", "صوّر ثم انسخ النص", 1);
 
-    val onA4: Boolean get() = this == IdCard || this == Passport
+    val onA4: Boolean get() = this == IdCard
 }
 
 // JSON

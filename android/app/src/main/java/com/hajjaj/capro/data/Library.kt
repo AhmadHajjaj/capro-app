@@ -100,7 +100,6 @@ class Library(private val context: Context) {
 
         val kind = when (mode) {
             ScanMode.IdCard -> DocKind.IdCard
-            ScanMode.Passport -> DocKind.Passport
             else -> DocKind.Document
         }
         val doc = ScanDoc(id, titleFor(mode), System.currentTimeMillis(), pages, kind)

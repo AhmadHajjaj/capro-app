@@ -88,7 +88,7 @@ class AppState(context: Context) {
     // بعد الماسح أو الاستيراد
     suspend fun finish(sources: List<Uri>, mode: ScanMode) {
         if (sources.isEmpty()) return
-        if (mode == ScanMode.IdCard && sources.size < 2) message = "صوّرنا وجه واحد فقط، تقدر تضيف الثاني لاحقاً"
+        if (mode == ScanMode.IdCard && sources.size < 2) message = "صوّرنا وجه واحد فقط من الهوية"
 
         val doc = run("نجهّز المستند…") { library.create(sources, mode, filter) } ?: return
 

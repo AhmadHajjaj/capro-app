@@ -87,7 +87,6 @@ val ScanMode.icon: ImageVector
     get() = when (this) {
         ScanMode.Document -> Icons.Outlined.DocumentScanner
         ScanMode.IdCard -> Icons.Outlined.Badge
-        ScanMode.Passport -> Icons.Outlined.MenuBook
         ScanMode.Text -> Icons.Outlined.TextSnippet
     }
 

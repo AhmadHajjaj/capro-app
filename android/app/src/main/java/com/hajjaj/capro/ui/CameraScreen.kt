@@ -97,8 +97,7 @@ import java.util.UUID
 private enum class CamMode(val label: String, val scan: ScanMode?) {
     Templates("القوالب", null),
     Text("قراءة نص", ScanMode.Text),
-    Passport("جواز سفر", ScanMode.Passport),
-    IdCard("بطاقة مدنية", ScanMode.IdCard),
+    IdCard("هوية", ScanMode.IdCard),
     Document("مستند", ScanMode.Document),
 }
 
@@ -334,7 +333,7 @@ fun CameraScreen(addTo: String?) {
                     current != null && slot != null ->
                         "${slot.label} · ${current.slot + 1} من ${current.template.slots.size}" +
                             if (needed == 2) (if (shots.isEmpty()) " · الوجه الأمامي" else " · الوجه الخلفي") else ""
-                    scanMode == ScanMode.IdCard -> if (shots.isEmpty()) "صوّر الوجه الأمامي للبطاقة" else "الحين الوجه الخلفي"
+                    scanMode == ScanMode.IdCard -> if (shots.isEmpty()) "صوّر الوجه الأمامي للهوية" else "الحين الوجه الخلفي"
                     else -> null
                 }
                 if (hint != null) {

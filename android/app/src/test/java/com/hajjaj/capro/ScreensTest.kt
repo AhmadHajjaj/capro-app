@@ -71,9 +71,9 @@ class ScreensTest {
         val storage = Storage(ctx)
         val docs = listOf(
             Triple("عقد إيجار الشقة", 3, false),
-            Triple("بطاقة مدنية 2026-12-14 09:20", 1, true),
+            Triple("هوية 2026-12-14 09:20", 1, true),
             Triple("شهادة راتب", 1, false),
-            Triple("تجديد الإقامة 2026-12-13", 4, false),
+            Triple("معاملة حكومية 2026-12-13", 4, false),
             Triple("فاتورة الكهرباء", 2, false),
             Triple("كشف حساب", 2, false),
             Triple("صورة الهوية", 1, true),
@@ -124,6 +124,18 @@ class ScreensTest {
     @Test
     @Config(qualifiers = "w1280dp-h800dp-mdpi")
     fun tabletEditor() = shot("10-tablet-editor") { it.open(Screen.Editor("doc0")) }
+
+    @Test
+    fun splash() {
+        compose.mainClock.autoAdvance = false
+        compose.setContent {
+            CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Rtl) {
+                CaproTheme { com.hajjaj.capro.ui.SplashScreen {} }
+            }
+        }
+        compose.mainClock.advanceTimeBy(2800)
+        compose.onRoot().captureRoboImage("../../docs/screens/00-splash.png")
+    }
 
     @Test
     fun lock() {

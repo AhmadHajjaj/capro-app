@@ -114,7 +114,7 @@ fun SettingsScreen() {
                 CaproWordmark(26.sp)
                 Text("كابرو · الماسح الذكي للمستندات العربية", color = Brand.Muted)
                 Spacer(Modifier.height(4.dp))
-                Text("الإصدار 1.1.0", fontSize = 13.sp, color = Brand.Muted)
+                Text("الإصدار 1.2.0", fontSize = 13.sp, color = Brand.Muted)
             }
         }
     }

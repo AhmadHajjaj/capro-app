@@ -8,7 +8,16 @@ import android.os.Bundle
 import android.os.SystemClock
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
+import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.core.FastOutSlowInEasing
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.scaleIn
+import androidx.compose.animation.scaleOut
+import androidx.compose.animation.togetherWith
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -19,6 +28,7 @@ import androidx.fragment.app.FragmentActivity
 import com.hajjaj.capro.ui.AppRoot
 import com.hajjaj.capro.ui.CaproTheme
 import com.hajjaj.capro.ui.LockScreen
+import com.hajjaj.capro.ui.SplashScreen
 
 // FragmentActivity لأن نافذة البصمة تحتاجها
 class MainActivity : FragmentActivity() {
@@ -32,6 +42,8 @@ class MainActivity : FragmentActivity() {
 
         state = AppState(this)
         locked = state.lock
+        // شاشة البداية مرة وحدة عند الفتح
+        val fresh = savedInstanceState == null
 
         setContent {
             val app = remember { state }
@@ -40,7 +52,23 @@ class MainActivity : FragmentActivity() {
                 LocalLayoutDirection provides LayoutDirection.Rtl,
             ) {
                 CaproTheme {
-                    if (locked && app.lock) LockScreen { locked = false } else AppRoot()
+                    var splash by rememberSaveable { mutableStateOf(fresh) }
+
+                    // انتقال ناعم: الشعار يكبر ويختفي، والرئيسية تطلع
+                    AnimatedContent(
+                        targetState = splash,
+                        transitionSpec = {
+                            (fadeIn(tween(700, delayMillis = 150)) + scaleIn(tween(700, delayMillis = 150, easing = FastOutSlowInEasing), initialScale = 0.96f))
+                                .togetherWith(fadeOut(tween(450)) + scaleOut(tween(450, easing = FastOutSlowInEasing), targetScale = 1.08f))
+                        },
+                        label = "splash",
+                    ) { showing ->
+                        when {
+                            showing -> SplashScreen { splash = false }
+                            locked && app.lock -> LockScreen { locked = false }
+                            else -> AppRoot()
+                        }
+                    }
                 }
             }
         }

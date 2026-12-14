@@ -4,35 +4,34 @@ data class TemplateSlot(val label: String, val mode: ScanMode = ScanMode.Documen
 
 data class DocTemplate(val id: String, val title: String, val slots: List<TemplateSlot>)
 
-// القوالب
+// القوالب: أسماء عامة تنفع في أي مكان
 val templates = listOf(
     DocTemplate(
-        "civil-id", "تجديد البطاقة المدنية", listOf(
-            TemplateSlot("البطاقة المدنية الحالية", ScanMode.IdCard),
-            TemplateSlot("جواز السفر", ScanMode.Passport),
+        "gov", "معاملة حكومية", listOf(
+            TemplateSlot("الهوية", ScanMode.IdCard),
             TemplateSlot("صورة شخصية"),
-        )
-    ),
-    DocTemplate(
-        "residency", "تجديد الإقامة", listOf(
-            TemplateSlot("جواز السفر", ScanMode.Passport),
-            TemplateSlot("البطاقة المدنية", ScanMode.IdCard),
-            TemplateSlot("عقد العمل"),
-            TemplateSlot("شهادة راتب"),
+            TemplateSlot("مستند داعم"),
         )
     ),
     DocTemplate(
         "loan", "طلب تمويل", listOf(
-            TemplateSlot("البطاقة المدنية", ScanMode.IdCard),
+            TemplateSlot("الهوية", ScanMode.IdCard),
             TemplateSlot("شهادة راتب"),
             TemplateSlot("كشف حساب"),
         )
     ),
     DocTemplate(
+        "rent", "عقد إيجار", listOf(
+            TemplateSlot("هوية المستأجر", ScanMode.IdCard),
+            TemplateSlot("العقد"),
+            TemplateSlot("إيصال الدفع"),
+        )
+    ),
+    DocTemplate(
         "school", "تسجيل مدرسة", listOf(
             TemplateSlot("شهادة الميلاد"),
-            TemplateSlot("البطاقة المدنية للطالب", ScanMode.IdCard),
-            TemplateSlot("البطاقة المدنية لولي الأمر", ScanMode.IdCard),
+            TemplateSlot("هوية الطالب", ScanMode.IdCard),
+            TemplateSlot("هوية ولي الأمر", ScanMode.IdCard),
             TemplateSlot("آخر شهادة دراسية"),
         )
     ),
