@@ -171,6 +171,17 @@ class Library(private val context: Context) {
         render(id, page)
     }
 
+    // عنصر واحد على كل الصفحات بنفس المكان النسبي، وخطوة تراجع واحدة
+    suspend fun stampAll(id: String, current: ScanPage, stamp: Stamp) = edits.withLock {
+        val doc = doc(id) ?: return@withLock
+        snapshot(id)
+        val pages = doc.pages.map { if (it.id == current.id) current else it.copy(stamps = it.stamps + stamp) }
+        val rendered = withContext(Dispatchers.Default) {
+            pages.map { p -> p.copy(output = Imaging.render(storage, p, id)) }.associateBy { it.id }
+        }
+        change(id) { d -> d.copy(pages = d.pages.map { rendered[it.id] ?: it }) }
+    }
+
     private suspend fun render(id: String, page: ScanPage) {
         val output = withContext(Dispatchers.Default) { Imaging.render(storage, page, id) }
         change(id) { doc -> doc.copy(pages = doc.pages.map { if (it.id == page.id) page.copy(output = output) else it }) }

@@ -147,6 +147,8 @@ fun EditorScreen(docId: String) {
 
     var signing by remember { mutableStateOf(false) }
     var watermarking by remember { mutableStateOf(false) }
+    // العلامة الجديدة تنطبق على كل الصفحات
+    var stampAll by remember { mutableStateOf(false) }
     var pending by remember { mutableStateOf<PendingMark?>(null) }
     var placing by remember { mutableStateOf<Pair<String, Float>?>(null) }
     var arranging by remember { mutableStateOf(false) }
@@ -308,8 +310,9 @@ fun EditorScreen(docId: String) {
     }
 
     if (watermarking) {
-        WatermarkDialog(onDismiss = { watermarking = false }) { bmp ->
+        WatermarkDialog(doc.pages.size, onDismiss = { watermarking = false }) { bmp, all ->
             watermarking = false
+            stampAll = all
             pending = PendingMark(bmp, 0.6f)
         }
     }
@@ -334,11 +337,21 @@ fun EditorScreen(docId: String) {
         StampEditor(
             page = page,
             newMark = placing,
-            onCancel = { placing = null; arranging = false },
+            onCancel = { placing = null; arranging = false; stampAll = false },
             onDone = { stamps ->
+                val fresh = placing?.first?.let { f -> stamps.firstOrNull { it.file == f } }
                 placing = null
                 arranging = false
-                edit { it.copy(stamps = stamps) }
+                if (stampAll && fresh != null) {
+                    stampAll = false
+                    app.scope.launch {
+                        val ok = app.run("جار تطبيق العلامة على كل الصفحات") { app.library.stampAll(doc.id, page.copy(stamps = stamps), fresh) }
+                        if (ok != null) Sounds.play(Sound.Success)
+                    }
+                } else {
+                    stampAll = false
+                    edit { it.copy(stamps = stamps) }
+                }
             },
         )
     }

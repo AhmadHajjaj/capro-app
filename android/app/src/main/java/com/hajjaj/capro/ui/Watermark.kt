@@ -21,6 +21,8 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Slider
+import androidx.compose.material3.Switch
+import androidx.compose.material3.SwitchDefaults
 import androidx.compose.material3.SliderDefaults
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -65,11 +67,12 @@ private val inks = listOf(
 
 // العلامة المائية: نص يكتبه المستخدم بلون وشفافية، ثم يتحرك مثل التوقيع
 @Composable
-fun WatermarkDialog(onDismiss: () -> Unit, onDone: (Bitmap) -> Unit) {
+fun WatermarkDialog(pages: Int, onDismiss: () -> Unit, onDone: (Bitmap, Boolean) -> Unit) {
     val context = LocalContext.current
     var text by remember { mutableStateOf("") }
     var ink by remember { mutableIntStateOf(0) }
     var level by remember { mutableIntStateOf(35) }
+    var all by remember { mutableStateOf(false) }
     val opacity = level / 100f
     val color = inks[ink].first
 
@@ -120,11 +123,30 @@ fun WatermarkDialog(onDismiss: () -> Unit, onDone: (Bitmap) -> Unit) {
                     }
                 }
                 OpacityCounter(level) { level = it }
+                // خيار اختياري: نفس العلامة بنفس المكان على كل الصفحات
+                if (pages > 1) Row(
+                    Modifier
+                        .fillMaxWidth()
+                        .clip(RoundedCornerShape(14.dp))
+                        .clickable { all = !all }
+                        .padding(vertical = 4.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    Column(Modifier.weight(1f)) {
+                        Text("تطبيق على كل الصفحات", fontWeight = FontWeight.SemiBold)
+                        Text("$pages صفحات بنفس المكان والحجم", fontSize = 12.sp, color = Brand.Muted)
+                    }
+                    Switch(
+                        checked = all,
+                        onCheckedChange = { all = it },
+                        colors = SwitchDefaults.colors(checkedTrackColor = Brand.Accent, checkedThumbColor = Brand.Ink),
+                    )
+                }
             }
         },
         confirmButton = {
             TextButton(
-                onClick = { onDone(watermarkBitmap(context, text.trim(), color.copy(alpha = opacity).toArgb())) },
+                onClick = { onDone(watermarkBitmap(context, text.trim(), color.copy(alpha = opacity).toArgb()), all) },
                 enabled = text.isNotBlank(),
             ) { Text("إضافة") }
         },
