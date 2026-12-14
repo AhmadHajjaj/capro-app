@@ -15,6 +15,7 @@ struct CAProApp: App {
             LockGate {
                 RootView()
             }
+            .modifier(CaptureShield())
             .environmentObject(library)
             .environmentObject(settings)
             .environmentObject(flow)
@@ -61,5 +62,28 @@ struct LockGate<Content: View>: View {
                 break
             }
         }
+    }
+}
+
+// iOS ما يسمح بمنع لقطة الشاشة، فنخفي المحتوى أثناء التسجيل أو العرض على شاشة ثانية
+struct CaptureShield: ViewModifier {
+    @State private var captured = UIScreen.main.isCaptured
+
+    func body(content: Content) -> some View {
+        content
+            .overlay {
+                if captured {
+                    ZStack {
+                        Color.ink.ignoresSafeArea()
+                        VStack(spacing: 14) {
+                            CaproMark(size: 72)
+                            Text("المحتوى مخفي أثناء تسجيل الشاشة").foregroundStyle(Color.muted)
+                        }
+                    }
+                }
+            }
+            .onReceive(NotificationCenter.default.publisher(for: UIScreen.capturedDidChangeNotification)) { _ in
+                captured = UIScreen.main.isCaptured
+            }
     }
 }
