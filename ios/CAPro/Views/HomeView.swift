@@ -1,0 +1,143 @@
+import SwiftUI
+
+// المستندات
+struct HomeView: View {
+    @Environment(Library.self) private var library
+    @Environment(Flow.self) private var flow
+
+    @State private var query = ""
+    @State private var renaming: ScanDoc?
+    @State private var newName = ""
+    @State private var deleting: ScanDoc?
+
+    private var results: [ScanDoc] {
+        let q = query.trimmingCharacters(in: .whitespaces)
+        guard !q.isEmpty else { return library.docs }
+        return library.docs.filter { $0.title.localizedStandardContains(q) || ($0.text?.localizedStandardContains(q) ?? false) }
+    }
+
+    var body: some View {
+        ScrollView {
+            VStack(alignment: .leading, spacing: 20) {
+                ScrollView(.horizontal, showsIndicators: false) {
+                    HStack(spacing: 8) {
+                        ForEach(ScanMode.allCases) { mode in
+                            Chip(title: mode.label, symbol: mode.symbol) { flow.scan(mode) }
+                        }
+                        Chip(title: "استيراد", symbol: "square.and.arrow.down") { flow.importing = true }
+                    }
+                    .padding(.horizontal, 20)
+                }
+                .padding(.horizontal, -20)
+
+                if results.isEmpty {
+                    empty
+                } else {
+                    LazyVGrid(columns: [GridItem(.adaptive(minimum: 158, maximum: 240), spacing: 14)], spacing: 14) {
+                        ForEach(results) { doc in
+                            NavigationLink(value: doc.id) {
+                                DocCard(doc: doc)
+                            }
+                            .buttonStyle(.plain)
+                            .contextMenu { menu(for: doc) }
+                        }
+                    }
+                }
+            }
+            .padding(20)
+        }
+        .background(Color.ink)
+        .navigationBarTitleDisplayMode(.inline)
+        .toolbar {
+            ToolbarItem(placement: .topBarLeading) {
+                HStack(spacing: 10) {
+                    CaproMark(size: 32)
+                    CaproWordmark(size: 20)
+                }
+            }
+            ToolbarItem(placement: .topBarTrailing) {
+                ScanMenu {
+                    Image(systemName: "plus.viewfinder").font(.title3)
+                }
+                .accessibilityLabel("مسح جديد")
+            }
+        }
+        .searchable(text: $query, prompt: "ابحث في العناوين والنصوص")
+        .navigationDestination(for: UUID.self) { EditorView(docID: $0) }
+        .alert("اسم المستند", isPresented: Binding(get: { renaming != nil }, set: { if !$0 { renaming = nil } })) {
+            TextField("الاسم", text: $newName)
+            Button("حفظ") { if let doc = renaming { library.rename(doc.id, to: newName) } }
+            Button("إلغاء", role: .cancel) {}
+        }
+        .confirmationDialog(
+            "حذف «\(deleting?.title ?? "")»؟",
+            isPresented: Binding(get: { deleting != nil }, set: { if !$0 { deleting = nil } }),
+            titleVisibility: .visible
+        ) {
+            Button("حذف", role: .destructive) { if let doc = deleting { library.delete(doc.id) } }
+        } message: {
+            Text("ما تقدر ترجعه بعد الحذف.")
+        }
+    }
+
+    @ViewBuilder
+    private func menu(for doc: ScanDoc) -> some View {
+        ShareLink(item: PDFExport(doc: doc), preview: SharePreview(doc.title)) {
+            Label("مشاركة PDF", systemImage: "square.and.arrow.up")
+        }
+        Button {
+            newName = doc.title
+            renaming = doc
+        } label: {
+            Label("إعادة تسمية", systemImage: "pencil")
+        }
+        Button(role: .destructive) { deleting = doc } label: {
+            Label("حذف", systemImage: "trash")
+        }
+    }
+
+    private var empty: some View {
+        VStack(spacing: 14) {
+            CaproMark(size: 72)
+            Text(query.isEmpty ? "ابدأ بأول مستند" : "ما لقينا شي").font(.title3.bold())
+            Text(query.isEmpty ? "اضغط مسح وصوّر أي ورقة، والباقي علينا" : "جرّب كلمة ثانية")
+                .foregroundStyle(Color.muted)
+                .multilineTextAlignment(.center)
+            if query.isEmpty {
+                ScanMenu {
+                    Label("مسح جديد", systemImage: "doc.viewfinder")
+                        .font(.headline)
+                        .foregroundStyle(Color.ink)
+                        .padding(.horizontal, 28)
+                        .frame(minHeight: 52)
+                        .background(Color.gold, in: Capsule())
+                }
+                .padding(.top, 8)
+            }
+        }
+        .frame(maxWidth: .infinity)
+        .padding(.top, 80)
+    }
+}
+
+struct DocCard: View {
+    let doc: ScanDoc
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 0) {
+            Color.raised
+                .aspectRatio(3 / 4, contentMode: .fit)
+                .overlay(Thumb(rel: doc.cover).clipShape(RoundedRectangle(cornerRadius: 8)).padding(10))
+            VStack(alignment: .leading, spacing: 2) {
+                Text(doc.title).font(.subheadline.weight(.semibold)).lineLimit(1)
+                Text("\(doc.pages.count) \(doc.pages.count == 1 ? "صفحة" : "صفحات")")
+                    .font(.caption)
+                    .foregroundStyle(Color.muted)
+            }
+            .padding(12)
+        }
+        .clipShape(RoundedRectangle(cornerRadius: 20, style: .continuous))
+        .card()
+        .contentShape(Rectangle())
+    }
+}

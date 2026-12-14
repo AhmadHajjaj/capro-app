@@ -1,0 +1,181 @@
+package com.hajjaj.capro.ui
+
+import androidx.activity.compose.LocalActivity
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.outlined.Fingerprint
+import androidx.compose.material.icons.outlined.Lock
+import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.Icon
+import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Switch
+import androidx.compose.material3.SwitchDefaults
+import androidx.compose.material3.Text
+import androidx.compose.material3.TopAppBar
+import androidx.compose.material3.TopAppBarDefaults
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import androidx.fragment.app.FragmentActivity
+import com.hajjaj.capro.LocalApp
+import com.hajjaj.capro.core.AppLock
+import com.hajjaj.capro.data.PageFilter
+import kotlinx.coroutines.launch
+
+// الإعدادات
+@OptIn(ExperimentalMaterial3Api::class, ExperimentalLayoutApi::class)
+@Composable
+fun SettingsScreen() {
+    val app = LocalApp.current
+    val activity = LocalActivity.current as? FragmentActivity
+    val scope = rememberCoroutineScope()
+
+    Scaffold(
+        containerColor = Brand.Ink,
+        contentWindowInsets = WindowInsets(0, 0, 0, 0),
+        topBar = { TopAppBar(title = { Text("الإعدادات") }, colors = TopAppBarDefaults.topAppBarColors(containerColor = Brand.Ink)) },
+    ) { pad ->
+        Column(
+            Modifier
+                .padding(pad)
+                .fillMaxSize()
+                .verticalScroll(rememberScrollState())
+                .padding(16.dp)
+                .widthIn(max = 680.dp),
+            verticalArrangement = Arrangement.spacedBy(10.dp),
+        ) {
+            Label("الخصوصية")
+            Row(
+                Modifier
+                    .fillMaxWidth()
+                    .card()
+                    .padding(16.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Icon(Icons.Outlined.Lock, null, tint = Brand.Gold)
+                Spacer(Modifier.width(14.dp))
+                Column(Modifier.weight(1f)) {
+                    Text("قفل التطبيق", fontWeight = FontWeight.SemiBold)
+                    Text("البصمة أو الوجه أو رمز الجهاز", fontSize = 13.sp, color = Brand.Muted)
+                }
+                Switch(
+                    checked = app.lock,
+                    onCheckedChange = { on ->
+                        if (!on) {
+                            app.updateLock(false)
+                        } else if (activity == null || !AppLock.available(activity)) {
+                            app.message = "جهازك ما يدعم القفل"
+                        } else {
+                            // نتأكد من صاحب الجهاز قبل التفعيل
+                            scope.launch { if (AppLock.unlock(activity)) app.updateLock(true) }
+                        }
+                    },
+                    colors = SwitchDefaults.colors(checkedTrackColor = Brand.Gold, checkedThumbColor = Brand.Ink),
+                )
+            }
+            Text("كل المعالجة على جهازك، ولا نرفع أي مستند لأي خادم.", fontSize = 13.sp, color = Brand.Muted)
+
+            Label("الفلتر الافتراضي")
+            FlowRow(
+                Modifier
+                    .fillMaxWidth()
+                    .card()
+                    .padding(14.dp),
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+            ) {
+                PageFilter.entries.forEach { f -> Chip(f.label, selected = app.filter == f) { app.updateFilter(f) } }
+            }
+
+            Label("عن التطبيق")
+            Column(
+                Modifier
+                    .fillMaxWidth()
+                    .card()
+                    .padding(20.dp),
+                horizontalAlignment = Alignment.CenterHorizontally,
+                verticalArrangement = Arrangement.spacedBy(8.dp),
+            ) {
+                CaproMark(64.dp)
+                CaproWordmark(26.sp)
+                Text("كابرو · الماسح الذكي للمستندات العربية", color = Brand.Muted)
+                Spacer(Modifier.height(4.dp))
+                Text("الإصدار 1.0.0", fontSize = 13.sp, color = Brand.Muted)
+                Text("تطوير Ahmed A A Hajjaj", fontWeight = FontWeight.SemiBold)
+            }
+        }
+    }
+}
+
+@Composable
+private fun Label(text: String) {
+    Text(text, color = Brand.Muted, fontWeight = FontWeight.SemiBold, modifier = Modifier.padding(top = 14.dp, start = 4.dp))
+}
+
+@Composable
+fun LockScreen(onUnlock: () -> Unit) {
+    val activity = LocalActivity.current as? FragmentActivity
+    val scope = rememberCoroutineScope()
+    var trying by remember { mutableStateOf(false) }
+
+    fun unlock() {
+        if (trying || activity == null) return
+        trying = true
+        scope.launch {
+            val ok = AppLock.unlock(activity)
+            trying = false
+            if (ok) onUnlock()
+        }
+    }
+
+    LaunchedEffect(Unit) { unlock() }
+
+    Column(
+        Modifier.fillMaxSize(),
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.Center,
+    ) {
+        CaproMark(96.dp)
+        Spacer(Modifier.height(20.dp))
+        CaproWordmark(30.sp)
+        Spacer(Modifier.height(8.dp))
+        Text("مستنداتك مقفلة", color = Brand.Muted)
+        Spacer(Modifier.height(32.dp))
+        Button(
+            onClick = ::unlock,
+            enabled = !trying,
+            shape = RoundedCornerShape(16.dp),
+            colors = ButtonDefaults.buttonColors(containerColor = Brand.Gold, contentColor = Brand.Ink),
+            modifier = Modifier.height(52.dp).widthIn(min = 200.dp),
+        ) {
+            Icon(Icons.Outlined.Fingerprint, null)
+            Spacer(Modifier.width(8.dp))
+            Text("فتح", fontWeight = FontWeight.Bold)
+        }
+    }
+}

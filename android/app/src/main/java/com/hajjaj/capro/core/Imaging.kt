@@ -1,0 +1,164 @@
+package com.hajjaj.capro.core
+
+import android.content.ContentResolver
+import android.graphics.Bitmap
+import android.graphics.Canvas
+import android.graphics.Color
+import android.graphics.ColorMatrix
+import android.graphics.ColorMatrixColorFilter
+import android.graphics.ImageDecoder
+import android.graphics.Matrix
+import android.graphics.Paint
+import android.graphics.RectF
+import android.net.Uri
+import com.hajjaj.capro.data.PageFilter
+import com.hajjaj.capro.data.ScanPage
+import com.hajjaj.capro.data.StampSpot
+import com.hajjaj.capro.data.Storage
+import java.io.File
+import kotlin.math.max
+import kotlin.math.min
+import kotlin.math.roundToInt
+
+// معالجة الصور، تُستدعى من خيط خلفي
+object Imaging {
+    private const val MAX_SIDE = 2200
+
+    // فك الصورة بحجم معقول، مع احترام اتجاهها
+    fun decode(file: File, maxSide: Int = MAX_SIDE): Bitmap =
+        decode(ImageDecoder.createSource(file), maxSide)
+
+    fun decode(resolver: ContentResolver, uri: Uri, maxSide: Int = MAX_SIDE): Bitmap =
+        decode(ImageDecoder.createSource(resolver, uri), maxSide)
+
+    private fun decode(source: ImageDecoder.Source, maxSide: Int): Bitmap =
+        ImageDecoder.decodeBitmap(source) { decoder, info, _ ->
+            decoder.allocator = ImageDecoder.ALLOCATOR_SOFTWARE
+            decoder.isMutableRequired = true
+            val w = info.size.width
+            val h = info.size.height
+            val s = min(1f, maxSide.toFloat() / max(w, h))
+            if (s < 1f) decoder.setTargetSize((w * s).roundToInt(), (h * s).roundToInt())
+        }
+
+    // يرجّع مسار الناتج الجديد
+    fun render(storage: Storage, page: ScanPage, docId: String): String {
+        var bmp = decode(storage.file(page.original))
+
+        val turns = page.turns % 4
+        if (turns != 0) {
+            val m = Matrix().apply { postRotate(90f * turns) }
+            bmp = Bitmap.createBitmap(bmp, 0, 0, bmp.width, bmp.height, m, true)
+        }
+
+        bmp = apply(page.filter, bmp)
+
+        if (page.stamps.isNotEmpty()) {
+            if (!bmp.isMutable) bmp = bmp.copy(Bitmap.Config.ARGB_8888, true)
+            val canvas = Canvas(bmp)
+            val paint = Paint(Paint.FILTER_BITMAP_FLAG or Paint.ANTI_ALIAS_FLAG)
+            for (s in page.stamps) {
+                val mark = runCatching { decode(storage.file(s.file), 1400) }.getOrNull() ?: continue
+                val w = bmp.width * s.scale
+                val h = w * mark.height / max(mark.width, 1)
+                val margin = bmp.width * 0.05f
+                val y = bmp.height - h - margin * 1.4f
+                val x = when (s.spot) {
+                    StampSpot.BottomRight -> bmp.width - w - margin
+                    StampSpot.BottomCenter -> (bmp.width - w) / 2
+                    StampSpot.BottomLeft -> margin
+                }
+                canvas.drawBitmap(mark, null, RectF(x, y, x + w, y + h), paint)
+            }
+        }
+
+        return storage.writeJpeg(bmp, docId)
+    }
+
+    // الفلاتر
+    private fun apply(filter: PageFilter, src: Bitmap): Bitmap = when (filter) {
+        PageFilter.Original -> src
+        PageFilter.Enhanced -> flatten(src, gray = false, threshold = null)
+        PageFilter.Gray -> flatten(src, gray = true, threshold = null)
+        PageFilter.Mono -> flatten(src, gray = true, threshold = 172)
+        PageFilter.Vivid -> matrix(src, saturation = 1.45f, contrast = 1.18f)
+    }
+
+    // إزالة الظلال: كل بكسل يتقسم على خلفية مموّهة
+    private fun flatten(src: Bitmap, gray: Boolean, threshold: Int?): Bitmap {
+        val w = src.width
+        val h = src.height
+        val small = Bitmap.createScaledBitmap(src, max(1, w / 24), max(1, h / 24), true)
+        val bg = Bitmap.createScaledBitmap(small, w, h, true)
+
+        val px = IntArray(w * h)
+        val bgPx = IntArray(w * h)
+        src.getPixels(px, 0, w, 0, 0, w, h)
+        bg.getPixels(bgPx, 0, w, 0, 0, w, h)
+
+        for (i in px.indices) {
+            val c = px[i]
+            val b = bgPx[i]
+            var r = lift(Color.red(c), Color.red(b))
+            var g = lift(Color.green(c), Color.green(b))
+            var bl = lift(Color.blue(c), Color.blue(b))
+            if (gray) {
+                var y = (r * 0.299f + g * 0.587f + bl * 0.114f).roundToInt()
+                if (threshold != null) y = if (y < threshold) 0 else 255
+                r = y; g = y; bl = y
+            }
+            px[i] = Color.rgb(r, g, bl)
+        }
+
+        val out = Bitmap.createBitmap(w, h, Bitmap.Config.ARGB_8888)
+        out.setPixels(px, 0, w, 0, 0, w, h)
+        return out
+    }
+
+    // نرفع اللون نحو الأبيض حسب الخلفية، مع تباين خفيف
+    private fun lift(v: Int, bg: Int): Int {
+        val n = v * 255f / max(bg, 40)
+        val contrasted = (n - 128f) * 1.12f + 128f
+        return contrasted.roundToInt().coerceIn(0, 255)
+    }
+
+    private fun matrix(src: Bitmap, saturation: Float, contrast: Float): Bitmap {
+        val out = Bitmap.createBitmap(src.width, src.height, Bitmap.Config.ARGB_8888)
+        val t = (1f - contrast) * 128f
+        val cm = ColorMatrix().apply {
+            setSaturation(saturation)
+            postConcat(ColorMatrix(floatArrayOf(
+                contrast, 0f, 0f, 0f, t,
+                0f, contrast, 0f, 0f, t,
+                0f, 0f, contrast, 0f, t,
+                0f, 0f, 0f, 1f, 0f,
+            )))
+        }
+        Canvas(out).drawBitmap(src, 0f, 0f, Paint().apply { colorFilter = ColorMatrixColorFilter(cm) })
+        return out
+    }
+
+    // البطاقة أو الجواز على صفحة A4
+    fun composeA4(storage: Storage, sides: List<String>, docId: String): String {
+        val page = Bitmap.createBitmap(1654, 2339, Bitmap.Config.ARGB_8888)
+        val canvas = Canvas(page)
+        canvas.drawColor(Color.WHITE)
+        val paint = Paint(Paint.FILTER_BITMAP_FLAG or Paint.ANTI_ALIAS_FLAG)
+
+        val cardW = if (sides.size > 1) 1100f else 1300f
+        var top = 180f
+        for (rel in sides) {
+            var side = runCatching { decode(storage.file(rel)) }.getOrNull() ?: continue
+            // البطاقة دائماً أفقية
+            if (sides.size > 1 && side.height > side.width) {
+                side = Bitmap.createBitmap(side, 0, 0, side.width, side.height, Matrix().apply { postRotate(90f) }, true)
+            }
+            val h = cardW * side.height / side.width
+            val left = (page.width - cardW) / 2
+            canvas.drawBitmap(side, null, RectF(left, top, left + cardW, top + h), paint)
+            top += h + 140f
+        }
+
+        return storage.writeJpeg(page, docId, 92)
+    }
+}

@@ -1,0 +1,101 @@
+package com.hajjaj.capro
+
+import android.content.Context
+import android.net.Uri
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateListOf
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
+import androidx.compose.runtime.staticCompositionLocalOf
+import com.hajjaj.capro.core.TextReader
+import com.hajjaj.capro.data.Library
+import com.hajjaj.capro.data.PageFilter
+import com.hajjaj.capro.data.ScanMode
+import com.hajjaj.capro.data.enumOr
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.withContext
+
+enum class Section(val title: String) {
+    Docs("المستندات"),
+    Templates("القوالب"),
+    Merge("دمج PDF"),
+    Settings("الإعدادات"),
+}
+
+// الشاشات اللي تنفتح فوق الأقسام
+sealed interface Screen {
+    data class Editor(val docId: String) : Screen
+    data class Text(val docId: String) : Screen
+    data class Fill(val templateId: String) : Screen
+}
+
+// حالة التطبيق المشتركة
+class AppState(context: Context) {
+    val app: Context = context.applicationContext
+    val library = Library(app)
+
+    // نطاق يعيش مع التطبيق، حتى ما ينقطع الحفظ لما تتسكر الشاشة
+    val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
+    private val prefs = app.getSharedPreferences("settings", Context.MODE_PRIVATE)
+
+    var section by mutableStateOf(Section.Docs)
+    val stack = mutableStateListOf<Screen>()
+
+    var busy by mutableStateOf<String?>(null)
+        private set
+    var message by mutableStateOf<String?>(null)
+
+    var lock by mutableStateOf(prefs.getBoolean("lock", false))
+        private set
+    var filter by mutableStateOf(enumOr(prefs.getString("filter", null), PageFilter.Enhanced))
+        private set
+
+    fun updateLock(on: Boolean) {
+        lock = on
+        prefs.edit().putBoolean("lock", on).apply()
+    }
+
+    fun updateFilter(f: PageFilter) {
+        filter = f
+        prefs.edit().putString("filter", f.name).apply()
+    }
+
+    fun open(screen: Screen) = stack.add(screen)
+
+    fun back(): Boolean = stack.removeLastOrNull() != null
+
+    suspend fun <T> run(label: String, work: suspend () -> T): T? {
+        busy = label
+        return try {
+            work()
+        } catch (e: Exception) {
+            message = "صار خطأ، حاول مرة ثانية"
+            null
+        } finally {
+            busy = null
+        }
+    }
+
+    // بعد الماسح أو الاستيراد
+    suspend fun finish(sources: List<Uri>, mode: ScanMode) {
+        if (sources.isEmpty()) return
+        if (mode == ScanMode.IdCard && sources.size < 2) message = "صوّرنا وجه واحد فقط، تقدر تضيف الثاني لاحقاً"
+
+        val doc = run("نجهّز المستند…") { library.create(sources, mode, filter) } ?: return
+
+        if (mode == ScanMode.Text) {
+            run("نقرأ النص…") {
+                val file = library.storage.file(doc.pages.first().output)
+                val text = withContext(Dispatchers.Default) { TextReader.read(app, file) }
+                library.setText(doc.id, text)
+            }
+            open(Screen.Text(doc.id))
+        } else {
+            open(Screen.Editor(doc.id))
+        }
+    }
+}
+
+val LocalApp = staticCompositionLocalOf<AppState> { error("AppState missing") }
