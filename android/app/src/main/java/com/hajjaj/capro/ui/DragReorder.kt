@@ -2,6 +2,15 @@ package com.hajjaj.capro.ui
 
 import androidx.compose.foundation.gestures.detectDragGesturesAfterLongPress
 import androidx.compose.foundation.lazy.LazyListItemInfo
+import androidx.compose.foundation.gestures.scrollBy
+import androidx.compose.foundation.lazy.grid.LazyGridState
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.withFrameNanos
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Rect
+import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.layout.onGloballyPositioned
+import androidx.compose.ui.layout.positionInRoot
 import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -79,3 +88,99 @@ fun Modifier.dragItem(state: DragState, index: Int): Modifier =
             shadowElevation = 16f
         }
     } else this
+
+// الشبكة: تبديل صورتين بالسحب، مع نزول تلقائي للصور البعيدة
+class GridSwapState(val grid: LazyGridState) {
+    var onDrop: (Pair<Int, Int>?) -> Unit = {}
+    var from by mutableStateOf<Int?>(null)
+        private set
+    var target by mutableStateOf<Int?>(null)
+        private set
+    var pointer by mutableStateOf(Offset.Zero)
+        private set
+    var size by mutableStateOf(Size.Zero)
+        private set
+
+    // أماكن الصور على الشاشة نسبة للشبكة
+    val rects = HashMap<Int, Rect>()
+
+    private fun hit(at: Offset): Int? {
+        val visible = grid.layoutInfo.visibleItemsInfo.map { it.index }.toSet()
+        return rects.entries.firstOrNull { it.key in visible && it.value.contains(at) }?.key
+    }
+
+    fun start(at: Offset) {
+        val i = hit(at) ?: return
+        from = i
+        size = rects[i]?.size ?: Size.Zero
+        pointer = at
+        target = null
+    }
+
+    fun move(at: Offset) {
+        if (from == null) return
+        pointer = at
+        refresh()
+    }
+
+    fun refresh() {
+        val f = from ?: return
+        target = hit(pointer)?.takeIf { it != f }
+    }
+
+    // يرجع الزوج المطلوب تبديله
+    fun stop(): Pair<Int, Int>? {
+        val pair = from?.let { f -> target?.let { f to it } }
+        from = null
+        target = null
+        return pair
+    }
+}
+
+@Composable
+fun rememberGridSwapState(grid: LazyGridState, onSwap: (Int, Int) -> Unit): GridSwapState {
+    val swap by rememberUpdatedState(onSwap)
+    val state = remember(grid) { GridSwapState(grid) }
+    val dragging = state.from != null
+    // نزول وصعود تلقائي قرب الحواف
+    LaunchedEffect(dragging) {
+        if (!dragging) return@LaunchedEffect
+        while (state.from != null) {
+            val h = grid.layoutInfo.viewportSize.height.toFloat()
+            val edge = h * 0.15f
+            val y = state.pointer.y
+            val speed = when {
+                y < edge -> -(edge - y) / edge * 28f
+                y > h - edge -> (y - (h - edge)) / edge * 28f
+                else -> 0f
+            }
+            if (speed != 0f) {
+                grid.scrollBy(speed)
+                state.refresh()
+            }
+            withFrameNanos { }
+        }
+    }
+    return remember(state) {
+        state.also { it.onDrop = { p -> p?.let { (a, b) -> swap(a, b) } } }
+    }
+}
+
+fun Modifier.gridSwapContainer(state: GridSwapState): Modifier = pointerInput(state) {
+    detectDragGesturesAfterLongPress(
+        onDragStart = { state.start(it) },
+        onDrag = { change, _ ->
+            change.consume()
+            state.move(change.position)
+        },
+        onDragEnd = { state.onDrop(state.stop()) },
+        onDragCancel = { state.stop() },
+    )
+}
+
+// تسجيل مكان كل صورة نسبة للشبكة
+fun Modifier.gridSwapItem(state: GridSwapState, index: Int, gridOrigin: () -> Offset): Modifier =
+    onGloballyPositioned {
+        val p = it.positionInRoot() - gridOrigin()
+        state.rects[index] = Rect(p, Size(it.size.width.toFloat(), it.size.height.toFloat()))
+    }

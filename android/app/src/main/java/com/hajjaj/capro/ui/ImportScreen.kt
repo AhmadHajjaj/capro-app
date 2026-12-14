@@ -21,6 +21,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.itemsIndexed
+import androidx.compose.foundation.lazy.grid.rememberLazyGridState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
@@ -34,7 +35,6 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
@@ -44,7 +44,15 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.AbsoluteAlignment
 import androidx.compose.ui.Alignment
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.layout.onGloballyPositioned
+import androidx.compose.ui.layout.positionInRoot
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.unit.IntOffset
+import androidx.compose.foundation.layout.absoluteOffset
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
@@ -89,20 +97,22 @@ fun rememberSmartImporter(closeCurrent: Boolean = false): () -> Unit {
 fun ImportScreen(picked: List<Uri>) {
     val app = LocalApp.current
     val items = remember { mutableStateListOf<Uri>().apply { addAll(picked) } }
-    // ترتيب جديد باللمس: الصورة اللي تلمسها تاخذ الرقم التالي
-    val tapped = remember { mutableStateListOf<Uri>() }
-    var ordering by remember { mutableStateOf(false) }
+    val gridState = rememberLazyGridState()
+    var gridOrigin by remember { mutableStateOf(Offset.Zero) }
+    // صورة مختارة بانتظار صورة ثانية للتبديل
+    var picked1 by remember { mutableStateOf<Int?>(null) }
 
-    fun finishOrdering() {
-        val rest = items.filter { it !in tapped }
-        items.clear()
-        items.addAll(tapped + rest)
-        tapped.clear()
-        ordering = false
+    fun swap(a: Int, b: Int) {
+        if (a == b || a !in items.indices || b !in items.indices) return
+        val t = items[a]
+        items[a] = items[b]
+        items[b] = t
+        Sounds.play(Sound.Tick)
     }
 
+    val drag = rememberGridSwapState(gridState) { a, b -> picked1 = null; swap(a, b) }
+
     fun save(merge: Boolean) {
-        if (ordering) finishOrdering()
         val list = items.toList()
         app.back()
         app.scope.launch {
@@ -122,13 +132,6 @@ fun ImportScreen(picked: List<Uri>) {
             TopAppBar(
                 title = { Text("${items.size} صورة") },
                 navigationIcon = { IconButton({ app.back() }) { Icon(Icons.AutoMirrored.Outlined.ArrowBack, "رجوع") } },
-                actions = {
-                    if (ordering) {
-                        TextButton(::finishOrdering) { Text("اعتماد الترتيب", color = Brand.Gold, fontWeight = FontWeight.Bold) }
-                    } else {
-                        TextButton({ tapped.clear(); ordering = true }) { Text("ترتيب جديد", color = Brand.Gold) }
-                    }
-                },
                 colors = TopAppBarDefaults.topAppBarColors(containerColor = Brand.Ink),
             )
         },
@@ -159,32 +162,46 @@ fun ImportScreen(picked: List<Uri>) {
     ) { pad ->
         Column(Modifier.padding(pad).fillMaxSize()) {
             Text(
-                if (ordering) "المس الصور بالترتيب الذي تريده" else "هذا ترتيب الصور في الملف",
+                if (picked1 != null) "اختر الصورة التي تريد تبديل مكانها مع الصورة ${picked1!! + 1}"
+                else "اسحب الصورة فوق أخرى لتبديل مكانيهما أو المس صورتين بالتتابع",
                 color = Brand.Muted,
                 fontSize = 13.sp,
                 modifier = Modifier.padding(horizontal = 20.dp, vertical = 8.dp),
             )
+            Box(Modifier.weight(1f).fillMaxWidth()) {
             LazyVerticalGrid(
+                state = gridState,
+                modifier = Modifier
+                    .fillMaxSize()
+                    .onGloballyPositioned { gridOrigin = it.positionInRoot() }
+                    .gridSwapContainer(drag),
                 columns = GridCells.Adaptive(104.dp),
                 contentPadding = PaddingValues(16.dp),
                 horizontalArrangement = Arrangement.spacedBy(10.dp),
                 verticalArrangement = Arrangement.spacedBy(10.dp),
             ) {
                 itemsIndexed(items, key = { _, u -> u.toString() }) { i, uri ->
-                    val number = if (ordering) tapped.indexOf(uri).takeIf { it >= 0 }?.plus(1) else i + 1
-                    val on = !ordering || number != null
+                    val number = i + 1
+                    val lifted = drag.from == i
+                    val marked = drag.target == i || picked1 == i
                     Box(
                         Modifier
+                            .gridSwapItem(drag, i) { gridOrigin }
                             .aspectRatio(3f / 4f)
+                            .graphicsLayer { alpha = if (lifted) 0.3f else 1f }
                             .clip(RoundedCornerShape(12.dp))
-                            .border(2.dp, if (ordering && number != null) Brand.Gold else Color.Transparent, RoundedCornerShape(12.dp))
-                            .clickable(enabled = ordering) {
-                                if (uri in tapped) tapped.remove(uri) else tapped.add(uri)
+                            .border(3.dp, if (marked) Brand.Gold else Color.Transparent, RoundedCornerShape(12.dp))
+                            .clickable {
+                                val first = picked1
+                                when (first) {
+                                    null -> picked1 = i
+                                    i -> picked1 = null
+                                    else -> { picked1 = null; swap(first, i) }
+                                }
                             }
                     ) {
                         UriThumb(uri, Modifier.fillMaxSize())
-                        if (!on) Box(Modifier.fillMaxSize().background(Color.Black.copy(alpha = 0.45f)))
-                        if (number != null) {
+                        run {
                             Box(
                                 Modifier
                                     .align(Alignment.TopStart)
@@ -194,7 +211,7 @@ fun ImportScreen(picked: List<Uri>) {
                                 contentAlignment = Alignment.Center,
                             ) { Text("$number", color = Brand.Ink, fontSize = 12.sp, fontWeight = FontWeight.Bold) }
                         }
-                        if (!ordering) {
+                        if (!lifted) {
                             Box(
                                 Modifier
                                     .align(Alignment.TopEnd)
@@ -202,12 +219,36 @@ fun ImportScreen(picked: List<Uri>) {
                                     .size(28.dp)
                                     .clip(CircleShape)
                                     .background(Color.Black.copy(alpha = 0.55f))
-                                    .clickable { items.remove(uri) },
+                                    .clickable { picked1 = null; items.remove(uri) },
                                 contentAlignment = Alignment.Center,
                             ) { Icon(Icons.Outlined.Close, "إزالة", tint = Color.White, modifier = Modifier.size(16.dp)) }
                         }
                     }
                 }
+            }
+            // الصورة المسحوبة تتبع الإصبع
+            drag.from?.let { f ->
+                items.getOrNull(f)?.let { uri ->
+                    val d = LocalDensity.current
+                    val w = drag.size.width
+                    val h = drag.size.height
+                    Box(
+                        Modifier
+                            .align(AbsoluteAlignment.TopLeft)
+                            .absoluteOffset { IntOffset((drag.pointer.x - w / 2).toInt(), (drag.pointer.y - h / 2).toInt()) }
+                            .size(with(d) { w.toDp() }, with(d) { h.toDp() })
+                            .graphicsLayer { scaleX = 1.08f; scaleY = 1.08f; shadowElevation = 24f }
+                            .clip(RoundedCornerShape(12.dp))
+                            .border(3.dp, Brand.Gold, RoundedCornerShape(12.dp))
+                    ) {
+                        UriThumb(uri, Modifier.fillMaxSize())
+                        Box(
+                            Modifier.align(Alignment.TopStart).padding(6.dp).size(26.dp).background(Brand.Gold, CircleShape),
+                            contentAlignment = Alignment.Center,
+                        ) { Text("${f + 1}", color = Brand.Ink, fontSize = 12.sp, fontWeight = FontWeight.Bold) }
+                    }
+                }
+            }
             }
         }
     }
