@@ -177,7 +177,7 @@ class ScreensTest {
                 CaproTheme { com.hajjaj.capro.ui.SplashScreen {} }
             }
         }
-        compose.mainClock.advanceTimeBy(2800)
+        compose.mainClock.advanceTimeBy(3600)
         compose.onRoot().captureRoboImage("../../docs/screens/00-splash.png")
     }
 

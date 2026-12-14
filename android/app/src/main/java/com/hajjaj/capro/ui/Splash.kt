@@ -12,6 +12,8 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.navigationBarsPadding
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -48,6 +50,7 @@ fun SplashScreen(onDone: () -> Unit) {
     val kaf = remember { Animatable(0f) }
     val name = remember { Animatable(0f) }
     val line = remember { Animatable(0f) }
+    val by = remember { Animatable(0f) }
 
     LaunchedEffect(Unit) {
         launch { glow.animateTo(1f, tween(1400, easing = LinearOutSlowInEasing)) }
@@ -56,6 +59,7 @@ fun SplashScreen(onDone: () -> Unit) {
         launch { delay(850); Sounds.play(Sound.Splash) }
         launch { name.animateTo(1f, tween(700, delayMillis = 1300, easing = FastOutSlowInEasing)) }
         launch { line.animateTo(1f, tween(700, delayMillis = 1800, easing = FastOutSlowInEasing)) }
+        launch { by.animateTo(1f, tween(900, delayMillis = 2400, easing = LinearOutSlowInEasing)) }
         delay(4000)
         done()
     }
@@ -78,6 +82,19 @@ fun SplashScreen(onDone: () -> Unit) {
                 radius = size.minDimension * 0.6f,
             )
         }
+
+        // توقيع المطور في الأسفل
+        Text(
+            "By Ahmed Hajjaj",
+            color = Brand.Muted.copy(alpha = 0.7f),
+            fontSize = 12.sp,
+            letterSpacing = 1.5.sp,
+            modifier = Modifier
+                .align(Alignment.BottomCenter)
+                .navigationBarsPadding()
+                .padding(bottom = 28.dp)
+                .alpha(by.value),
+        )
 
         Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center) {
             AnimatedMark(arc.value, kaf.value)
