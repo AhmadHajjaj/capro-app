@@ -1,0 +1,32 @@
+# بناء iOS على ماك سحابي، للتأكد إن الكود سليم
+# Ahmed A A Hajjaj
+name: iOS
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: macos-latest
+    defaults:
+      run:
+        working-directory: ios
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: XcodeGen
+        run: |
+          brew install xcodegen
+          xcodegen
+
+      - name: Build
+        run: |
+          xcodebuild build \
+            -project CAPro.xcodeproj \
+            -scheme CAPro \
+            -sdk iphonesimulator \
+            -destination 'generic/platform=iOS Simulator' \
+            CODE_SIGNING_ALLOWED=NO
