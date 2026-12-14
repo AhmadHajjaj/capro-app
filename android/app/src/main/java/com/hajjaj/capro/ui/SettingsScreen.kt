@@ -45,6 +45,9 @@ import androidx.compose.ui.unit.sp
 import androidx.fragment.app.FragmentActivity
 import com.hajjaj.capro.LocalApp
 import com.hajjaj.capro.core.AppLock
+import com.hajjaj.capro.core.Sound
+import com.hajjaj.capro.core.Sounds
+import androidx.compose.material.icons.outlined.VolumeUp
 import com.hajjaj.capro.data.PageFilter
 import kotlinx.coroutines.launch
 
@@ -101,6 +104,30 @@ fun SettingsScreen() {
             }
             Text("كل المعالجة على جهازك، ولا نرفع أي مستند لأي خادم.", fontSize = 13.sp, color = Brand.Muted)
 
+            Label("الصوت")
+            Row(
+                Modifier
+                    .fillMaxWidth()
+                    .card()
+                    .padding(16.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Icon(Icons.Outlined.VolumeUp, null, tint = Brand.Gold)
+                Spacer(Modifier.width(14.dp))
+                Column(Modifier.weight(1f)) {
+                    Text("أصوات التطبيق", fontWeight = FontWeight.SemiBold)
+                    Text("تسكت تلقائياً إذا الجوال على الصامت", fontSize = 13.sp, color = Brand.Muted)
+                }
+                Switch(
+                    checked = app.sounds,
+                    onCheckedChange = { on ->
+                        app.updateSounds(on)
+                        if (on) Sounds.play(Sound.Success)
+                    },
+                    colors = SwitchDefaults.colors(checkedTrackColor = Brand.Gold, checkedThumbColor = Brand.Ink),
+                )
+            }
+
             Label("عن التطبيق")
             Column(
                 Modifier
@@ -114,7 +141,7 @@ fun SettingsScreen() {
                 CaproWordmark(26.sp)
                 Text("كابرو · الماسح الذكي للمستندات العربية", color = Brand.Muted)
                 Spacer(Modifier.height(4.dp))
-                Text("الإصدار 1.2.0", fontSize = 13.sp, color = Brand.Muted)
+                Text("الإصدار 1.3.0", fontSize = 13.sp, color = Brand.Muted)
             }
         }
     }
@@ -137,7 +164,10 @@ fun LockScreen(onUnlock: () -> Unit) {
         scope.launch {
             val ok = AppLock.unlock(activity)
             trying = false
-            if (ok) onUnlock()
+            if (ok) {
+                Sounds.play(Sound.Unlock)
+                onUnlock()
+            }
         }
     }
 

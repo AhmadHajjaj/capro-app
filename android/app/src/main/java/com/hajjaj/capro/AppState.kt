@@ -7,6 +7,8 @@ import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.staticCompositionLocalOf
+import com.hajjaj.capro.core.Sound
+import com.hajjaj.capro.core.Sounds
 import com.hajjaj.capro.core.TextReader
 import com.hajjaj.capro.data.DocFolder
 import com.hajjaj.capro.data.Library
@@ -54,6 +56,15 @@ class AppState(context: Context) {
     var filter by mutableStateOf(enumOr(prefs.getString("filter", null), PageFilter.Enhanced))
         private set
 
+    var sounds by mutableStateOf(prefs.getBoolean("sounds", true))
+        private set
+
+    fun updateSounds(on: Boolean) {
+        sounds = on
+        Sounds.enabled = on
+        prefs.edit().putBoolean("sounds", on).apply()
+    }
+
     fun updateLock(on: Boolean) {
         lock = on
         prefs.edit().putBoolean("lock", on).apply()
@@ -78,6 +89,7 @@ class AppState(context: Context) {
             message = "الصورة كبيرة على ذاكرة الجهاز، جرّب صفحات أقل"
             null
         } catch (e: Exception) {
+            Sounds.play(Sound.Error)
             message = "صار خطأ، حاول مرة ثانية"
             null
         } finally {
@@ -91,6 +103,7 @@ class AppState(context: Context) {
         if (mode == ScanMode.IdCard && sources.size < 2) message = "صوّرنا وجه واحد فقط من الهوية"
 
         val doc = run("نجهّز المستند…") { library.create(sources, mode, filter) } ?: return
+        Sounds.play(Sound.Success)
 
         if (mode == ScanMode.Text) {
             run("نقرأ النص…") {

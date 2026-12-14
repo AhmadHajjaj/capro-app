@@ -79,6 +79,8 @@ import androidx.lifecycle.LifecycleOwner
 import com.hajjaj.capro.LocalApp
 import com.hajjaj.capro.Screen
 import com.hajjaj.capro.core.Imaging
+import com.hajjaj.capro.core.Sound
+import com.hajjaj.capro.core.Sounds
 import com.hajjaj.capro.data.DocKind
 import com.hajjaj.capro.data.DocTemplate
 import com.hajjaj.capro.data.Library
@@ -196,7 +198,7 @@ fun CameraScreen(addTo: String?) {
         app.back()
         app.scope.launch {
             if (addTo != null) {
-                app.run("نضيف الصفحات…") { app.library.addPages(addTo, list, app.filter) }
+                if (app.run("نضيف الصفحات…") { app.library.addPages(addTo, list, app.filter) } != null) Sounds.play(Sound.Success)
             } else {
                 app.finish(list, scanMode)
             }
@@ -220,7 +222,10 @@ fun CameraScreen(addTo: String?) {
         app.scope.launch {
             val doc = app.run("نجمع الملف…") { app.library.merge(files, "${r.template.title} ${Library.stamp()}", DocKind.Template) }
             app.library.storage.removeFolder(r.draft)
-            if (doc != null) app.open(Screen.Editor(doc.id))
+            if (doc != null) {
+                Sounds.play(Sound.Success)
+                app.open(Screen.Editor(doc.id))
+            }
         }
     }
 
@@ -257,6 +262,7 @@ fun CameraScreen(addTo: String?) {
     fun shoot() {
         if (busy || !granted) return
         busy = true
+        Sounds.play(Sound.Shutter)
         val file = File(shotsDir, "${UUID.randomUUID()}.jpg")
         capture.takePicture(
             ImageCapture.OutputFileOptions.Builder(file).build(),
@@ -280,13 +286,13 @@ fun CameraScreen(addTo: String?) {
     val pickPhotos = rememberLauncherForActivityResult(ActivityResultContracts.PickMultipleVisualMedia()) { uris ->
         if (uris.isNotEmpty()) app.scope.launch {
             val n = app.run("نستورد…") { app.library.importFiles(uris) }
-            if (n != null && n > 0) { app.message = "انحفظت في «صوري»"; app.back() }
+            if (n != null && n > 0) { Sounds.play(Sound.Success); app.message = "انحفظت في «صوري»"; app.back() }
         }
     }
     val pickFiles = rememberImporter { uris ->
         if (uris.isNotEmpty()) app.scope.launch {
             val n = app.run("نستورد…") { app.library.importFiles(uris) }
-            if (n != null && n > 0) { app.message = "تم الاستيراد"; app.back() }
+            if (n != null && n > 0) { Sounds.play(Sound.Success); app.message = "تم الاستيراد"; app.back() }
         }
     }
 
@@ -363,8 +369,8 @@ fun CameraScreen(addTo: String?) {
                             .background(Color.Black.copy(alpha = 0.6f), RoundedCornerShape(50))
                             .padding(4.dp),
                     ) {
-                        Toggle("فردي", !batch) { batch = false }
-                        Toggle("دفعة", batch) { batch = true }
+                        Toggle("فردي", !batch) { Sounds.play(Sound.Tick); batch = false }
+                        Toggle("دفعة", batch) { Sounds.play(Sound.Tick); batch = true }
                     }
                 }
             }
@@ -387,7 +393,7 @@ fun CameraScreen(addTo: String?) {
                         modifier = Modifier
                             .clip(RoundedCornerShape(50))
                             .background(if (on) Brand.Gold else Color.White.copy(alpha = 0.1f))
-                            .clickable { app.updateFilter(f) }
+                            .clickable { Sounds.play(Sound.Tick); app.updateFilter(f) }
                             .padding(horizontal = 14.dp, vertical = 7.dp),
                     )
                 }
@@ -405,6 +411,7 @@ fun CameraScreen(addTo: String?) {
                     CamMode.entries.reversed().forEach { m ->
                         Column(horizontalAlignment = Alignment.CenterHorizontally, modifier = Modifier.clickable {
                             shots.clear()
+                            Sounds.play(Sound.Tick)
                             if (m == CamMode.Templates) choosingTemplate = true else mode = m
                         }) {
                             Text(

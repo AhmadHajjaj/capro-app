@@ -54,6 +54,8 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.hajjaj.capro.LocalApp
 import com.hajjaj.capro.Screen
+import com.hajjaj.capro.core.Sound
+import com.hajjaj.capro.core.Sounds
 import com.hajjaj.capro.data.ScanDoc
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
@@ -153,6 +155,7 @@ fun MergeScreen() {
                         app.scope.launch {
                             val doc = app.run("ندمج الصفحات…") { app.library.merge(files, name) }
                             if (doc != null) {
+                                Sounds.play(Sound.Success)
                                 items.clear()
                                 app.open(Screen.Editor(doc.id))
                             }

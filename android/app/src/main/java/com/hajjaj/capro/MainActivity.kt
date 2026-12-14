@@ -25,6 +25,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.fragment.app.FragmentActivity
+import com.hajjaj.capro.core.Sounds
 import com.hajjaj.capro.ui.AppRoot
 import com.hajjaj.capro.ui.CaproTheme
 import com.hajjaj.capro.ui.LockScreen
@@ -41,6 +42,8 @@ class MainActivity : FragmentActivity() {
         super.onCreate(savedInstanceState)
 
         state = AppState(this)
+        Sounds.init(this)
+        Sounds.enabled = state.sounds
         locked = state.lock
         // شاشة البداية مرة وحدة عند الفتح
         val fresh = savedInstanceState == null

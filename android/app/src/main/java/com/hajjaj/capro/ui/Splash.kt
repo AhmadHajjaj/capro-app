@@ -33,6 +33,8 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.hajjaj.capro.core.Sound
+import com.hajjaj.capro.core.Sounds
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlin.math.atan2
@@ -51,6 +53,7 @@ fun SplashScreen(onDone: () -> Unit) {
         launch { glow.animateTo(1f, tween(1400, easing = LinearOutSlowInEasing)) }
         launch { arc.animateTo(1f, tween(1100, delayMillis = 200, easing = FastOutSlowInEasing)) }
         launch { kaf.animateTo(1f, tween(600, delayMillis = 900, easing = FastOutSlowInEasing)) }
+        launch { delay(850); Sounds.play(Sound.Splash) }
         launch { name.animateTo(1f, tween(700, delayMillis = 1300, easing = FastOutSlowInEasing)) }
         launch { line.animateTo(1f, tween(700, delayMillis = 1800, easing = FastOutSlowInEasing)) }
         delay(4000)

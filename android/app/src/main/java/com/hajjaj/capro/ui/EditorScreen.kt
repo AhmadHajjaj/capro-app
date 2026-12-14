@@ -96,6 +96,8 @@ import com.hajjaj.capro.LocalApp
 import com.hajjaj.capro.Screen
 import com.hajjaj.capro.core.Imaging
 import com.hajjaj.capro.core.Pdf
+import com.hajjaj.capro.core.Sound
+import com.hajjaj.capro.core.Sounds
 import com.hajjaj.capro.core.TextReader
 import com.hajjaj.capro.data.PageFilter
 import com.hajjaj.capro.data.ScanDoc
@@ -299,6 +301,7 @@ fun EditorScreen(docId: String) {
             if (last) "هذي آخر صفحة، بينحذف المستند كامل." else "ما تقدر ترجعها بعد الحذف.",
             onDismiss = { deleting = false },
         ) {
+            Sounds.play(Sound.Delete)
             app.scope.launch {
                 if (last) {
                     app.back()

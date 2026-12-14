@@ -77,6 +77,8 @@ import androidx.compose.ui.unit.sp
 import com.hajjaj.capro.LocalApp
 import com.hajjaj.capro.Screen
 import com.hajjaj.capro.core.Pdf
+import com.hajjaj.capro.core.Sound
+import com.hajjaj.capro.core.Sounds
 import com.hajjaj.capro.data.ScanDoc
 import com.hajjaj.capro.data.ScanMode
 import kotlinx.coroutines.Dispatchers
@@ -101,7 +103,7 @@ fun HomeScreen() {
     val importer = rememberImporter { uris ->
         if (uris.isNotEmpty()) app.scope.launch {
             val n = app.run("نستورد…") { app.library.importFiles(uris) }
-            if (n != null && n > 0) app.message = "انحفظ كل ملف في مجلده"
+            if (n != null && n > 0) { Sounds.play(Sound.Success); app.message = "انحفظ كل ملف في مجلده" }
         }
     }
 
@@ -359,6 +361,7 @@ fun DocMenu(doc: ScanDoc, onDismiss: () -> Unit) {
 
     if (deleting) {
         Confirm("حذف «${doc.title}»؟", "ما تقدر ترجعه بعد الحذف.", onDismiss = { deleting = false; onDismiss() }) {
+            Sounds.play(Sound.Delete)
             app.scope.launch { app.library.delete(doc.id) }
         }
     }
