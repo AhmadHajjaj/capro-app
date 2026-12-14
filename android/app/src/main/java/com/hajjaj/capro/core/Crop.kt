@@ -39,17 +39,17 @@ object Crop {
         val bright = BooleanArray(smooth.size) { smooth[it] > t }
         quad(largest(bright, w, h), w, h)?.let { return it }
 
-        // المحاولة الثانية: منطقة تحيطها حواف واضحة
-        quad(largest(enclosed(smooth, w, h), w, h), w, h)?.let { return it }
+        // المحاولة الثانية: منطقة تحيطها حواف واضحة، ولازم تكون كبيرة حتى ما نمسك جدول داخل الورقة
+        quad(largest(enclosed(smooth, w, h), w, h), w, h, minArea = 0.3f)?.let { return it }
 
         return inset()
     }
 
     // أكبر رباعي داخل الغلاف المحدب للمنطقة
-    private fun quad(region: IntArray?, w: Int, h: Int): List<PointF>? {
+    private fun quad(region: IntArray?, w: Int, h: Int, minArea: Float = 0.15f): List<PointF>? {
         if (region == null) return null
         val area = region.size.toFloat() / (w * h)
-        if (area < 0.12f || area > 0.985f) return null
+        if (area < minArea || area > 0.985f) return null
 
         // نكتفي بنقاط الحافة لكل صف حتى يكون الحساب خفيف
         val left = IntArray(h) { Int.MAX_VALUE }
@@ -249,7 +249,7 @@ object Crop {
         val ratio = h / w
         val known = listOf(1.4142f, 1.2941f, 1f / 1.4142f, 1f / 1.2941f, 1f / 1.5858f, 1.5858f)
         known.minBy { kotlin.math.abs(it - ratio) }.let { k ->
-            if (kotlin.math.abs(k - ratio) / k < 0.12f) h = w * k
+            if (kotlin.math.abs(k - ratio) / k < 0.05f) h = w * k
         }
         val outW = w.roundToInt().coerceAtLeast(1)
         val outH = h.roundToInt().coerceAtLeast(1)

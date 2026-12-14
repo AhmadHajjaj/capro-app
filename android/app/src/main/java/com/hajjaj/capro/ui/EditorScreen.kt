@@ -252,6 +252,8 @@ fun EditorScreen(docId: String) {
         CropView(
             app.library.storage.file(page.original),
             onCancel = { cropping = false },
+            turns = page.turns,
+            autoDetect = false,
             onDone = { out ->
                 cropping = false
                 app.scope.launch { app.run("جار قص الصفحة") { app.library.replaceOriginal(doc.id, page, out) } }

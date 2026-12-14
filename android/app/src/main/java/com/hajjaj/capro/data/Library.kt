@@ -85,7 +85,7 @@ class Library(private val context: Context) {
     suspend fun replaceOriginal(id: String, page: ScanPage, cropped: File) {
         val rel = withContext(Dispatchers.IO) { storage.copy(cropped, id) }
         val old = page.original
-        update(id, page.copy(original = rel))
+        update(id, page.copy(original = rel, turns = 0))
         storage.remove(old)
     }
 

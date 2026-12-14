@@ -56,15 +56,21 @@ import kotlin.math.min
 
 // شاشة القص: أربع زوايا تنسحب
 @Composable
-fun CropView(source: File, onCancel: () -> Unit, onDone: (File) -> Unit) {
+fun CropView(source: File, onCancel: () -> Unit, turns: Int = 0, autoDetect: Boolean = true, onDone: (File) -> Unit) {
     val scope = rememberCoroutineScope()
     val corners = remember { mutableStateListOf<PointF>() }
     var saving by remember { mutableStateOf(false) }
 
     val bitmap by produceState<Bitmap?>(null, source) {
         value = withContext(Dispatchers.IO) {
-            runCatching { Imaging.decode(source) }.getOrNull()?.also { bmp ->
-                val found = Crop.detect(bmp)
+            runCatching { Imaging.decode(source) }.getOrNull()?.let { raw ->
+                // نعرض الصفحة بنفس تدويرها في المحرر
+                if (turns % 4 == 0) raw else android.graphics.Bitmap.createBitmap(
+                    raw, 0, 0, raw.width, raw.height, android.graphics.Matrix().apply { postRotate(90f * (turns % 4)) }, true,
+                )
+            }?.also { bmp ->
+                // الصفحة المقصوصة سابقاً تبدأ كاملة، والصورة الجديدة تنكشف حوافها
+                val found = if (autoDetect) Crop.detect(bmp) else Crop.full()
                 withContext(Dispatchers.Main) { corners.clear(); corners.addAll(found) }
             }
         }
