@@ -40,6 +40,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.fragment.app.FragmentActivity
@@ -64,10 +65,10 @@ fun SettingsScreen() {
         contentWindowInsets = WindowInsets(0, 0, 0, 0),
         topBar = { TopAppBar(title = { Text("الإعدادات") }, colors = TopAppBarDefaults.topAppBarColors(containerColor = Brand.Ink)) },
     ) { pad ->
+      Column(Modifier.padding(pad).fillMaxSize()) {
         Column(
             Modifier
-                .padding(pad)
-                .fillMaxSize()
+                .weight(1f)
                 .verticalScroll(rememberScrollState())
                 .padding(16.dp)
                 .widthIn(max = 680.dp),
@@ -99,7 +100,6 @@ fun SettingsScreen() {
                     colors = SwitchDefaults.colors(checkedTrackColor = Brand.Gold, checkedThumbColor = Brand.Ink),
                 )
             }
-            Text("ملاحظة: كل المعالجة تتم على جهازك، ولا يتم رفع أي مستند إلى أي خادم.", fontSize = 13.sp, color = Brand.Muted)
 
             Label("الصوت")
             Row(
@@ -140,7 +140,18 @@ fun SettingsScreen() {
                 Spacer(Modifier.height(4.dp))
                 Text("الإصدار 1.0.0", fontSize = 13.sp, color = Brand.Muted)
             }
+
         }
+
+        // ملاحظة الخصوصية مثبتة في أسفل الصفحة
+        Text(
+            "ملاحظة: كل المعالجة تتم على جهازك، ولا يتم رفع أي مستند إلى أي خادم.",
+            fontSize = 12.sp,
+            color = Brand.Muted,
+            textAlign = TextAlign.Center,
+            modifier = Modifier.fillMaxWidth().padding(horizontal = 24.dp, vertical = 12.dp),
+        )
+      }
     }
 }
 

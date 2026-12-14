@@ -78,6 +78,7 @@ fun AppRoot() {
                 is Screen.Text -> TextScreen(top.docId)
                 is Screen.Folder -> FolderScreen(top.folder)
                 is Screen.Camera -> CameraScreen(top.addTo)
+                is Screen.Import -> ImportScreen(top.uris)
             }
         } else {
             Sections(wide)

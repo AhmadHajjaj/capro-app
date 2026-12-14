@@ -81,6 +81,18 @@ fun Thumb(file: File?, modifier: Modifier = Modifier, maxSide: Int = 480, fit: B
     }
 }
 
+// صورة مصغّرة من ملف خارجي
+@Composable
+fun UriThumb(uri: Uri, modifier: Modifier = Modifier) {
+    val context = androidx.compose.ui.platform.LocalContext.current
+    val bitmap by produceState<Bitmap?>(null, uri) {
+        value = withContext(Dispatchers.IO) { runCatching { Imaging.decode(context.contentResolver, uri, 320) }.getOrNull() }
+    }
+    Box(modifier.background(Brand.Raised), contentAlignment = Alignment.Center) {
+        bitmap?.let { Image(it.asImageBitmap(), null, contentScale = ContentScale.Crop, modifier = Modifier.fillMaxSize()) }
+    }
+}
+
 // نافذة الانتظار
 @Composable
 fun BusyOverlay(label: String) {

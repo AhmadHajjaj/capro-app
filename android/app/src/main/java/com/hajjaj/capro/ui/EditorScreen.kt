@@ -48,6 +48,7 @@ import androidx.compose.material.icons.outlined.Delete
 import androidx.compose.material.icons.outlined.Draw
 import androidx.compose.material.icons.outlined.IosShare
 import androidx.compose.material.icons.outlined.LayersClear
+import androidx.compose.material.icons.outlined.OpenWith
 import androidx.compose.material.icons.outlined.Place
 import androidx.compose.material.icons.outlined.RotateRight
 import androidx.compose.material.icons.outlined.TextSnippet
@@ -135,6 +136,8 @@ fun EditorScreen(docId: String) {
 
     var signing by remember { mutableStateOf(false) }
     var pending by remember { mutableStateOf<PendingMark?>(null) }
+    var placing by remember { mutableStateOf<Pair<String, Float>?>(null) }
+    var arranging by remember { mutableStateOf(false) }
     var showPages by remember { mutableStateOf(false) }
     var adding by remember { mutableStateOf(false) }
     var renaming by remember { mutableStateOf(false) }
@@ -175,7 +178,10 @@ fun EditorScreen(docId: String) {
         })
         add(Tool(Icons.Outlined.AddPhotoAlternate, "إضافة صفحة") { adding = true })
         add(Tool(Icons.Outlined.ViewAgenda, "الصفحات") { showPages = true })
-        if (page.stamps.isNotEmpty()) add(Tool(Icons.Outlined.LayersClear, "إزالة التوقيع") { edit { it.copy(stamps = emptyList()) } })
+        if (page.stamps.isNotEmpty()) {
+            add(Tool(Icons.Outlined.OpenWith, "تحريك التوقيع") { arranging = true })
+            add(Tool(Icons.Outlined.LayersClear, "إزالة التوقيع") { edit { it.copy(stamps = emptyList()) } })
+        }
         add(Tool(Icons.Outlined.Delete, "حذف", danger = true) { deleting = true })
     }
 
@@ -260,21 +266,26 @@ fun EditorScreen(docId: String) {
         }
     }
 
+    // التوقيع الجديد ينحفظ ثم يفتح محرر التحريك
     pending?.let { mark ->
-        ModalBottomSheet(onDismissRequest = { pending = null }, containerColor = Brand.Surface) {
-            Column(Modifier.padding(bottom = 24.dp)) {
-                Text("اختر الموضع في الصفحة", fontWeight = FontWeight.Bold, modifier = Modifier.padding(horizontal = 24.dp, vertical = 8.dp))
-                StampSpot.entries.forEach { spot ->
-                    MenuRow(Icons.Outlined.Place, spot.label) {
-                        pending = null
-                        app.scope.launch {
-                            val file = withContext(Dispatchers.IO) { app.library.storage.writePng(mark.image, doc.id) }
-                            edit { it.copy(stamps = it.stamps + Stamp(file, spot, mark.scale)) }
-                        }
-                    }
-                }
-            }
+        LaunchedEffect(mark) {
+            val file = withContext(Dispatchers.IO) { app.library.storage.writePng(mark.image, doc.id) }
+            pending = null
+            placing = file to mark.scale
         }
+    }
+
+    if (placing != null || arranging) {
+        StampEditor(
+            page = page,
+            newMark = placing,
+            onCancel = { placing = null; arranging = false },
+            onDone = { stamps ->
+                placing = null
+                arranging = false
+                edit { it.copy(stamps = stamps) }
+            },
+        )
     }
 
     if (adding) {

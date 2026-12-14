@@ -100,12 +100,7 @@ fun HomeScreen() {
     var query by remember { mutableStateOf("") }
     var menuFor by remember { mutableStateOf<ScanDoc?>(null) }
 
-    val importer = rememberImporter { uris ->
-        if (uris.isNotEmpty()) app.scope.launch {
-            val n = app.run("جار الاستيراد") { app.library.importFiles(uris) }
-            if (n != null && n > 0) { Sounds.play(Sound.Success); app.message = "تم حفظ كل ملف في مجلده" }
-        }
-    }
+    val importer = rememberSmartImporter()
 
     val q = query.trim()
     val docs = app.library.docs.let { all ->
@@ -236,9 +231,7 @@ fun FolderScreen(folder: DocFolder) {
     var menuFor by remember { mutableStateOf<ScanDoc?>(null) }
     val docs = app.library.inFolder(folder)
 
-    val importer = rememberImporter { uris ->
-        if (uris.isNotEmpty()) app.scope.launch { app.run("جار الاستيراد") { app.library.importFiles(uris) } }
-    }
+    val importer = rememberSmartImporter()
 
     Scaffold(
         containerColor = Brand.Ink,

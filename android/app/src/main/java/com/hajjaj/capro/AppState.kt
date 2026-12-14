@@ -33,6 +33,7 @@ sealed interface Screen {
     data class Text(val docId: String) : Screen
     data class Folder(val folder: DocFolder) : Screen
     data class Camera(val addTo: String? = null) : Screen
+    data class Import(val uris: List<Uri>) : Screen
 }
 
 // حالة التطبيق المشتركة

@@ -81,7 +81,11 @@ object Imaging {
     }
 
     // يرجّع مسار الناتج الجديد
-    fun render(storage: Storage, page: ScanPage, docId: String): String {
+    fun render(storage: Storage, page: ScanPage, docId: String): String =
+        storage.writeJpeg(bitmap(storage, page), docId)
+
+    // الصفحة بعد التدوير والفلتر والتواقيع، بدون حفظ
+    fun bitmap(storage: Storage, page: ScanPage): Bitmap {
         var bmp = decode(storage.file(page.original))
 
         val turns = page.turns % 4
@@ -98,21 +102,37 @@ object Imaging {
             val paint = Paint(Paint.FILTER_BITMAP_FLAG or Paint.ANTI_ALIAS_FLAG)
             for (s in page.stamps) {
                 val mark = runCatching { decode(storage.file(s.file), 1400) }.getOrNull() ?: continue
+                val (cx, cy) = center(s, bmp.width, bmp.height, mark)
                 val w = bmp.width * s.scale
-                val h = w * mark.height / max(mark.width, 1)
-                val margin = bmp.width * 0.05f
-                val y = bmp.height - h - margin * 1.4f
-                val x = when (s.spot) {
-                    StampSpot.BottomRight -> bmp.width - w - margin
-                    StampSpot.BottomCenter -> (bmp.width - w) / 2
-                    StampSpot.BottomLeft -> margin
+                val k = w / mark.width
+                val m = Matrix().apply {
+                    setScale(k, k)
+                    postTranslate(-w / 2, -mark.height * k / 2)
+                    postRotate(s.rotation)
+                    postTranslate(cx, cy)
                 }
-                canvas.drawBitmap(mark, null, RectF(x, y, x + w, y + h), paint)
+                canvas.drawBitmap(mark, m, paint)
             }
         }
 
-        return storage.writeJpeg(bmp, docId)
+        return bmp
     }
+
+    // مركز التوقيع بالبكسل، والتواقيع القديمة تتحول من المواضع الثابتة
+    fun center(s: com.hajjaj.capro.data.Stamp, pw: Int, ph: Int, mark: Bitmap): Pair<Float, Float> {
+        if (s.cx >= 0f) return s.cx * pw to s.cy * ph
+        val w = pw * s.scale
+        val h = w * mark.height / max(mark.width, 1)
+        val margin = pw * 0.05f
+        val y = ph - h - margin * 1.4f
+        val x = when (s.spot) {
+            StampSpot.BottomRight -> pw - w - margin
+            StampSpot.BottomCenter -> (pw - w) / 2
+            StampSpot.BottomLeft -> margin
+        }
+        return x + w / 2 to y + h / 2
+    }
+
 
     // الفلاتر
     private fun apply(filter: PageFilter, src: Bitmap): Bitmap = when (filter) {

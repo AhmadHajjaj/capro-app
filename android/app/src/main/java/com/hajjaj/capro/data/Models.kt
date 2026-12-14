@@ -20,7 +20,15 @@ enum class StampSpot(val label: String) {
     BottomLeft("أسفل يسار"),
 }
 
-data class Stamp(val file: String, val spot: StampSpot, val scale: Float = 0.28f)
+// الموضع حر: المركز بنسبة من الصفحة، والعرض نسبة من عرضها، والميلان بالدرجات
+data class Stamp(
+    val file: String,
+    val spot: StampSpot = StampSpot.BottomLeft,
+    val scale: Float = 0.28f,
+    val cx: Float = -1f,
+    val cy: Float = -1f,
+    val rotation: Float = 0f,
+)
 
 // الأصل يبقى كما هو، والتعديلات تُطبّق فوقه
 data class ScanPage(
@@ -79,6 +87,7 @@ fun ScanPage.toJson(): JSONObject = JSONObject()
     .put("turns", turns)
     .put("stamps", JSONArray(stamps.map {
         JSONObject().put("file", it.file).put("spot", it.spot.name).put("scale", it.scale.toDouble())
+            .put("cx", it.cx.toDouble()).put("cy", it.cy.toDouble()).put("rotation", it.rotation.toDouble())
     }))
 
 fun JSONObject.toDoc(): ScanDoc = ScanDoc(
@@ -98,7 +107,14 @@ private fun JSONObject.toPage(): ScanPage = ScanPage(
     filter = enumOr(optString("filter"), PageFilter.Enhanced),
     turns = optInt("turns"),
     stamps = optJSONArray("stamps")?.objects()?.map {
-        Stamp(it.getString("file"), enumOr(it.optString("spot"), StampSpot.BottomLeft), it.optDouble("scale", 0.28).toFloat())
+        Stamp(
+            it.getString("file"),
+            enumOr(it.optString("spot"), StampSpot.BottomLeft),
+            it.optDouble("scale", 0.28).toFloat(),
+            it.optDouble("cx", -1.0).toFloat(),
+            it.optDouble("cy", -1.0).toFloat(),
+            it.optDouble("rotation", 0.0).toFloat(),
+        )
     }.orEmpty(),
 )
 

@@ -126,6 +126,50 @@ class ScreensTest {
     fun tabletEditor() = shot("10-tablet-editor") { it.open(Screen.Editor("doc0")) }
 
     @Test
+    fun importReview() {
+        val app = seed()
+        val dir = java.io.File(compose.activity.cacheDir, "pick").apply { mkdirs() }
+        val uris = (0 until 9).map { n ->
+            val f = java.io.File(dir, "p$n.jpg")
+            val rel = page(app.library.storage, "pick", 100 + n, n % 4 == 1)
+            app.library.storage.file(rel).copyTo(f, overwrite = true)
+            android.net.Uri.fromFile(f)
+        }
+        app.open(Screen.Import(uris))
+        render(app, "12-import")
+    }
+
+    @Test
+    fun stampEditor() {
+        val app = seed()
+        val doc = app.library.doc("doc2")!!
+        // توقيع مرسوم
+        val sig = Bitmap.createBitmap(600, 240, Bitmap.Config.ARGB_8888)
+        val c = Canvas(sig)
+        val p = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = Color.rgb(19, 37, 77); style = Paint.Style.STROKE; strokeWidth = 9f; strokeCap = Paint.Cap.ROUND }
+        val path = android.graphics.Path().apply { moveTo(30f, 170f); cubicTo(120f, 20f, 180f, 230f, 260f, 110f); cubicTo(320f, 30f, 380f, 210f, 450f, 120f); lineTo(570f, 150f) }
+        c.drawPath(path, p)
+        val file = app.library.storage.writePng(sig, doc.id)
+        compose.setContent {
+            CompositionLocalProvider(LocalApp provides app, LocalLayoutDirection provides LayoutDirection.Rtl) {
+                CaproTheme { com.hajjaj.capro.ui.StampEditor(doc.pages[0], file to 0.34f, {}, {}) }
+            }
+        }
+        Thread.sleep(1500); compose.waitForIdle(); Thread.sleep(500); compose.waitForIdle()
+        compose.onRoot().captureRoboImage("../../docs/screens/13-stamp-editor.png")
+    }
+
+    private fun render(app: AppState, name: String) {
+        compose.setContent {
+            CompositionLocalProvider(LocalApp provides app, LocalLayoutDirection provides LayoutDirection.Rtl) {
+                CaproTheme { AppRoot() }
+            }
+        }
+        Thread.sleep(1200); compose.waitForIdle(); Thread.sleep(400); compose.waitForIdle()
+        compose.onRoot().captureRoboImage("../../docs/screens/$name.png")
+    }
+
+    @Test
     fun splash() {
         compose.mainClock.autoAdvance = false
         compose.setContent {

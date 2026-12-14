@@ -70,6 +70,17 @@ class Library(private val context: Context) {
         return created.size
     }
 
+    // صور بالترتيب في ملف PDF واحد
+    suspend fun mergeImages(sources: List<Uri>): ScanDoc {
+        val id = UUID.randomUUID().toString()
+        val pages = withContext(Dispatchers.Default) {
+            expand(sources, id).map { ScanPage(original = it, output = it, filter = PageFilter.Original) }
+        }
+        val doc = ScanDoc(id, "ملف مدمج ${stamp()}", System.currentTimeMillis(), pages, DocKind.Merged, folder = DocFolder.Pdf)
+        commit(listOf(doc) + docs)
+        return doc
+    }
+
     // القص: الأصل يتبدل بالصورة المقصوصة، والتعديلات تنعاد عليه
     suspend fun replaceOriginal(id: String, page: ScanPage, cropped: File) {
         val rel = withContext(Dispatchers.IO) { storage.copy(cropped, id) }

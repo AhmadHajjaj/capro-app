@@ -291,19 +291,8 @@ fun CameraScreen(addTo: String?) {
         )
     }
 
-    // الاستيراد من الكاميرا
-    val pickPhotos = rememberLauncherForActivityResult(ActivityResultContracts.PickMultipleVisualMedia()) { uris ->
-        if (uris.isNotEmpty()) app.scope.launch {
-            val n = app.run("جار الاستيراد") { app.library.importFiles(uris) }
-            if (n != null && n > 0) { Sounds.play(Sound.Success); app.message = "تم الحفظ في مجلد صوري"; app.back() }
-        }
-    }
-    val pickFiles = rememberImporter { uris ->
-        if (uris.isNotEmpty()) app.scope.launch {
-            val n = app.run("جار الاستيراد") { app.library.importFiles(uris) }
-            if (n != null && n > 0) { Sounds.play(Sound.Success); app.message = "تم الاستيراد"; app.back() }
-        }
-    }
+    // الاستيراد من الكاميرا: بلا حد، والصور تروح لشاشة الترتيب
+    val pickFiles = rememberSmartImporter(closeCurrent = true)
 
     BackHandler {
         when {
@@ -447,9 +436,7 @@ fun CameraScreen(addTo: String?) {
                 Row(Modifier.weight(1f), horizontalArrangement = Arrangement.spacedBy(14.dp)) {
                     if (addTo == null && run == null) {
                         SmallAction(Icons.Outlined.UploadFile, "استيراد ملفات") { pickFiles() }
-                        SmallAction(Icons.Outlined.PhotoLibrary, "استيراد صور") {
-                            pickPhotos.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly))
-                        }
+                        SmallAction(Icons.Outlined.PhotoLibrary, "استيراد صور") { pickFiles() }
                     }
                 }
 
