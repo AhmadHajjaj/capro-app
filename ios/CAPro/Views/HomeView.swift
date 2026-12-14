@@ -2,8 +2,8 @@ import SwiftUI
 
 // المستندات
 struct HomeView: View {
-    @Environment(Library.self) private var library
-    @Environment(Flow.self) private var flow
+    @EnvironmentObject private var library: Library
+    @EnvironmentObject private var flow: Flow
 
     @State private var query = ""
     @State private var renaming: ScanDoc?
@@ -49,13 +49,13 @@ struct HomeView: View {
         .background(Color.ink)
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {
-            ToolbarItem(placement: .topBarLeading) {
+            ToolbarItem(placement: .navigationBarLeading) {
                 HStack(spacing: 10) {
                     CaproMark(size: 32)
                     CaproWordmark(size: 20)
                 }
             }
-            ToolbarItem(placement: .topBarTrailing) {
+            ToolbarItem(placement: .navigationBarTrailing) {
                 ScanMenu {
                     Image(systemName: "plus.viewfinder").font(.title3)
                 }

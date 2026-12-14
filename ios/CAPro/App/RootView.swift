@@ -27,15 +27,13 @@ enum AppSection: String, CaseIterable, Identifiable {
 // الهيكل: تبويبات للآيفون وشريط جانبي للآيباد
 struct RootView: View {
     @Environment(\.horizontalSizeClass) private var size
-    @Environment(Library.self) private var library
-    @Environment(Settings.self) private var settings
-    @Environment(Flow.self) private var flow
+    @EnvironmentObject private var library: Library
+    @EnvironmentObject private var settings: Settings
+    @EnvironmentObject private var flow: Flow
 
     @State private var section: AppSection = .docs
 
     var body: some View {
-        @Bindable var flow = flow
-
         Group {
             if size == .regular {
                 NavigationSplitView {
@@ -108,7 +106,7 @@ struct RootView: View {
 
 // قائمة المسح
 struct ScanMenu<Label: View>: View {
-    @Environment(Flow.self) private var flow
+    @EnvironmentObject private var flow: Flow
     @ViewBuilder var label: Label
 
     var body: some View {

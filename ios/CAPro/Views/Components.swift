@@ -90,6 +90,25 @@ struct BusyOverlay: View {
     }
 }
 
+// حالة فاضية
+struct EmptyState: View {
+    let title: String
+    var symbol = "doc"
+    var message: String?
+
+    var body: some View {
+        VStack(spacing: 12) {
+            Image(systemName: symbol).font(.system(size: 40)).foregroundStyle(Color.muted)
+            Text(title).font(.title3.bold())
+            if let message {
+                Text(message).foregroundStyle(Color.muted).multilineTextAlignment(.center)
+            }
+        }
+        .padding(32)
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
+    }
+}
+
 // شريحة اختيار
 struct Chip: View {
     let title: String

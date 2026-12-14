@@ -6,18 +6,18 @@ import SwiftUI
 
 @main
 struct CAProApp: App {
-    @State private var library = Library()
-    @State private var settings = Settings()
-    @State private var flow = Flow()
+    @StateObject private var library = Library()
+    @StateObject private var settings = Settings()
+    @StateObject private var flow = Flow()
 
     var body: some Scene {
         WindowGroup {
             LockGate {
                 RootView()
             }
-            .environment(library)
-            .environment(settings)
-            .environment(flow)
+            .environmentObject(library)
+            .environmentObject(settings)
+            .environmentObject(flow)
             .environment(\.layoutDirection, .rightToLeft)
             .environment(\.locale, Locale(identifier: "ar"))
             .tint(.gold)
@@ -30,7 +30,7 @@ struct CAProApp: App {
 struct LockGate<Content: View>: View {
     @ViewBuilder var content: Content
 
-    @Environment(Settings.self) private var settings
+    @EnvironmentObject private var settings: Settings
     @Environment(\.scenePhase) private var phase
 
     @State private var locked: Bool?
@@ -48,7 +48,7 @@ struct LockGate<Content: View>: View {
             }
         }
         .task { if locked == nil { locked = settings.lock } }
-        .onChange(of: phase) { _, now in
+        .onChange(of: phase) { now in
             switch now {
             case .background:
                 leftAt = .now

@@ -2,6 +2,7 @@ package com.hajjaj.capro.core
 
 import android.content.ContentResolver
 import android.graphics.Bitmap
+import android.graphics.BitmapFactory
 import android.graphics.Canvas
 import android.graphics.Color
 import android.graphics.ColorMatrix
@@ -11,27 +12,39 @@ import android.graphics.Matrix
 import android.graphics.Paint
 import android.graphics.RectF
 import android.net.Uri
+import android.os.Build
+import androidx.exifinterface.media.ExifInterface
 import com.hajjaj.capro.data.PageFilter
 import com.hajjaj.capro.data.ScanPage
 import com.hajjaj.capro.data.StampSpot
 import com.hajjaj.capro.data.Storage
 import java.io.File
+import java.io.InputStream
 import kotlin.math.max
 import kotlin.math.min
 import kotlin.math.roundToInt
 
 // معالجة الصور، تُستدعى من خيط خلفي
 object Imaging {
-    private const val MAX_SIDE = 2200
+    // الأجهزة الضعيفة تشتغل بحجم أصغر حتى ما تعلّق
+    var maxSide = 2200
 
-    // فك الصورة بحجم معقول، مع احترام اتجاهها
-    fun decode(file: File, maxSide: Int = MAX_SIDE): Bitmap =
-        decode(ImageDecoder.createSource(file), maxSide)
+    fun decode(file: File, maxSide: Int = this.maxSide): Bitmap =
+        if (Build.VERSION.SDK_INT >= 28) {
+            modern(ImageDecoder.createSource(file), maxSide)
+        } else {
+            legacy({ file.inputStream() }, maxSide)
+        }
 
-    fun decode(resolver: ContentResolver, uri: Uri, maxSide: Int = MAX_SIDE): Bitmap =
-        decode(ImageDecoder.createSource(resolver, uri), maxSide)
+    fun decode(resolver: ContentResolver, uri: Uri, maxSide: Int = this.maxSide): Bitmap =
+        if (Build.VERSION.SDK_INT >= 28) {
+            modern(ImageDecoder.createSource(resolver, uri), maxSide)
+        } else {
+            legacy({ resolver.openInputStream(uri) ?: error("ما قدرنا نفتح الصورة") }, maxSide)
+        }
 
-    private fun decode(source: ImageDecoder.Source, maxSide: Int): Bitmap =
+    // أندرويد 9 وطالع
+    private fun modern(source: ImageDecoder.Source, maxSide: Int): Bitmap =
         ImageDecoder.decodeBitmap(source) { decoder, info, _ ->
             decoder.allocator = ImageDecoder.ALLOCATOR_SOFTWARE
             decoder.isMutableRequired = true
@@ -40,6 +53,32 @@ object Imaging {
             val s = min(1f, maxSide.toFloat() / max(w, h))
             if (s < 1f) decoder.setTargetSize((w * s).roundToInt(), (h * s).roundToInt())
         }
+
+    // أندرويد 7 و 8: نقرأ الأبعاد أول، وبعدين نصغّر ونصحح الاتجاه
+    private fun legacy(open: () -> InputStream, maxSide: Int): Bitmap {
+        val bounds = BitmapFactory.Options().apply { inJustDecodeBounds = true }
+        open().use { BitmapFactory.decodeStream(it, null, bounds) }
+
+        var sample = 1
+        while (max(bounds.outWidth, bounds.outHeight) / (sample * 2) >= maxSide) sample *= 2
+
+        val opts = BitmapFactory.Options().apply {
+            inSampleSize = sample
+            inMutable = true
+        }
+        var bmp = open().use { BitmapFactory.decodeStream(it, null, opts) } ?: error("صورة غير صالحة")
+
+        val side = max(bmp.width, bmp.height)
+        if (side > maxSide) {
+            val s = maxSide.toFloat() / side
+            bmp = Bitmap.createScaledBitmap(bmp, (bmp.width * s).roundToInt(), (bmp.height * s).roundToInt(), true)
+        }
+
+        val degrees = runCatching { open().use { ExifInterface(it).rotationDegrees } }.getOrDefault(0)
+        return if (degrees == 0) bmp else {
+            Bitmap.createBitmap(bmp, 0, 0, bmp.width, bmp.height, Matrix().apply { postRotate(degrees.toFloat()) }, true)
+        }
+    }
 
     // يرجّع مسار الناتج الجديد
     fun render(storage: Storage, page: ScanPage, docId: String): String {

@@ -1,20 +1,18 @@
+import Combine
 import Foundation
-import Observation
 
 // الإعدادات
-@Observable
-final class Settings {
-    private let defaults = UserDefaults.standard
-
-    var lock: Bool {
-        didSet { defaults.set(lock, forKey: "lock") }
+final class Settings: ObservableObject {
+    @Published var lock: Bool {
+        didSet { UserDefaults.standard.set(lock, forKey: "lock") }
     }
 
-    var filter: PageFilter {
-        didSet { defaults.set(filter.rawValue, forKey: "filter") }
+    @Published var filter: PageFilter {
+        didSet { UserDefaults.standard.set(filter.rawValue, forKey: "filter") }
     }
 
     init() {
+        let defaults = UserDefaults.standard
         lock = defaults.bool(forKey: "lock")
         filter = PageFilter(rawValue: defaults.string(forKey: "filter") ?? "") ?? .enhanced
     }

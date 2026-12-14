@@ -28,7 +28,7 @@ object Pdf {
 
         doc.pages.forEachIndexed { i, page ->
             val sheet = pdf.startPage(PdfDocument.PageInfo.Builder(A4_W, A4_H, i + 1).create())
-            runCatching { Imaging.decode(storage.file(page.output), 2000) }.getOrNull()?.let { bmp ->
+            runCatching { Imaging.decode(storage.file(page.output)) }.getOrNull()?.let { bmp ->
                 val s = min(A4_W.toFloat() / bmp.width, A4_H.toFloat() / bmp.height)
                 val w = bmp.width * s
                 val h = bmp.height * s
@@ -51,7 +51,7 @@ object Pdf {
         return PdfRenderer(fd).use { renderer ->
             (0 until renderer.pageCount).map { i ->
                 renderer.openPage(i).use { page ->
-                    val w = 1654
+                    val w = min(1654, Imaging.maxSide)
                     val h = w * page.height / page.width
                     val bmp = Bitmap.createBitmap(w, h, Bitmap.Config.ARGB_8888)
                     Canvas(bmp).drawColor(Color.WHITE)

@@ -1,5 +1,6 @@
 package com.hajjaj.capro.data
 
+import android.app.ActivityManager
 import android.content.Context
 import android.net.Uri
 import androidx.compose.runtime.getValue
@@ -25,6 +26,14 @@ class Library(private val context: Context) {
 
     init {
         storage.cleanOrphans(docs.map { it.id }.toSet())
+
+        // الجوالات اللي رامها قليل
+        val am = context.getSystemService(Context.ACTIVITY_SERVICE) as ActivityManager
+        Imaging.maxSide = when {
+            am.isLowRamDevice || am.memoryClass < 128 -> 1400
+            am.memoryClass < 256 -> 1800
+            else -> 2200
+        }
     }
 
     fun doc(id: String): ScanDoc? = docs.firstOrNull { it.id == id }

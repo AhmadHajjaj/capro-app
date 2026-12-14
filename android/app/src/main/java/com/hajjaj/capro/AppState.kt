@@ -12,6 +12,7 @@ import com.hajjaj.capro.data.Library
 import com.hajjaj.capro.data.PageFilter
 import com.hajjaj.capro.data.ScanMode
 import com.hajjaj.capro.data.enumOr
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -70,6 +71,11 @@ class AppState(context: Context) {
         busy = label
         return try {
             work()
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: OutOfMemoryError) {
+            message = "الصورة كبيرة على ذاكرة الجهاز، جرّب صفحات أقل"
+            null
         } catch (e: Exception) {
             message = "صار خطأ، حاول مرة ثانية"
             null

@@ -49,8 +49,8 @@ struct CaproWordmark: View {
     var size: CGFloat = 24
 
     var body: some View {
-        (Text("CA").foregroundStyle(Color.text).fontWeight(.bold)
-            + Text("Pro").foregroundStyle(Color.gold).fontWeight(.medium))
+        (Text("CA").foregroundColor(.text).fontWeight(.bold)
+            + Text("Pro").foregroundColor(.gold).fontWeight(.medium))
             .font(.system(size: size))
             .environment(\.layoutDirection, .leftToRight)
     }

@@ -2,8 +2,8 @@ import SwiftUI
 
 // دمج PDF
 struct MergeView: View {
-    @Environment(Library.self) private var library
-    @Environment(Flow.self) private var flow
+    @EnvironmentObject private var library: Library
+    @EnvironmentObject private var flow: Flow
 
     @State private var items: [Item] = []
     @State private var title = "ملف مدمج"
@@ -124,7 +124,7 @@ struct MergeView: View {
 private struct DocPicker: View {
     var onPick: ([ScanDoc]) -> Void
 
-    @Environment(Library.self) private var library
+    @EnvironmentObject private var library: Library
     @Environment(\.dismiss) private var dismiss
     @State private var chosen = Set<UUID>()
 
@@ -139,7 +139,7 @@ private struct DocPicker: View {
             .environment(\.editMode, .constant(.active))
             .overlay {
                 if library.docs.isEmpty {
-                    ContentUnavailableView("ما عندك مستندات بعد", systemImage: "folder")
+                    EmptyState(title: "ما عندك مستندات بعد", symbol: "folder")
                 }
             }
             .navigationTitle("اختر المستندات")

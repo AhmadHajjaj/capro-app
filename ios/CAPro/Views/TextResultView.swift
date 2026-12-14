@@ -4,7 +4,7 @@ import SwiftUI
 struct TextResultView: View {
     let docID: UUID
 
-    @Environment(Library.self) private var library
+    @EnvironmentObject private var library: Library
     @Environment(\.dismiss) private var dismiss
 
     @State private var text = ""
@@ -14,10 +14,10 @@ struct TextResultView: View {
     var body: some View {
         Group {
             if loaded && text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty && (library.doc(docID)?.text ?? "").isEmpty {
-                ContentUnavailableView(
-                    "ما لقينا نص واضح",
-                    systemImage: "text.magnifyingglass",
-                    description: Text("جرّب فلتر «أبيض وأسود» وصوّر بإضاءة أقوى.")
+                EmptyState(
+                    title: "ما لقينا نص واضح",
+                    symbol: "text.magnifyingglass",
+                    message: "جرّب فلتر «أبيض وأسود» وصوّر بإضاءة أقوى."
                 )
             } else {
                 TextEditor(text: $text)

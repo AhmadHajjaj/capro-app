@@ -210,7 +210,7 @@ fun EditorScreen(docId: String) {
                         Modifier
                             .fillMaxSize()
                             .padding(20.dp),
-                        maxSide = 2200,
+                        maxSide = Imaging.maxSide,
                         fit = true,
                     )
                 }

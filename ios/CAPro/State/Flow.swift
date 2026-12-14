@@ -1,17 +1,16 @@
-import Observation
+import Combine
 import UIKit
 import VisionKit
 
 // تدفق المسح وحالة الانتظار المشتركة بين الشاشات
 @MainActor
-@Observable
-final class Flow {
-    var scanning: ScanMode?
-    var importing = false
-    var busy: String?
-    var message: String?
-    var opened: ScanDoc?
-    var reading: ScanDoc?
+final class Flow: ObservableObject {
+    @Published var scanning: ScanMode?
+    @Published var importing = false
+    @Published var busy: String?
+    @Published var message: String?
+    @Published var opened: ScanDoc?
+    @Published var reading: ScanDoc?
 
     func scan(_ mode: ScanMode) {
         if VNDocumentCameraViewController.isSupported {

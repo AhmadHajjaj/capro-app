@@ -1,4 +1,4 @@
-import Observation
+import Combine
 import UIKit
 
 // مصدر الصفحات: صورة من الكاميرا أو ملف من الجهاز
@@ -9,9 +9,8 @@ enum PageSource {
 
 // مكتبة المستندات
 @MainActor
-@Observable
-final class Library {
-    private(set) var docs: [ScanDoc]
+final class Library: ObservableObject {
+    @Published private(set) var docs: [ScanDoc]
     private let store = Storage.shared
 
     init() {

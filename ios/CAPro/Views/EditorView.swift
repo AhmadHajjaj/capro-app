@@ -5,9 +5,9 @@ import SwiftUI
 struct EditorView: View {
     let docID: UUID
 
-    @Environment(Library.self) private var library
-    @Environment(Settings.self) private var settings
-    @Environment(Flow.self) private var flow
+    @EnvironmentObject private var library: Library
+    @EnvironmentObject private var settings: Settings
+    @EnvironmentObject private var flow: Flow
     @Environment(\.horizontalSizeClass) private var size
     @Environment(\.dismiss) private var dismiss
 
@@ -35,7 +35,7 @@ struct EditorView: View {
         if let doc = library.doc(docID), !doc.pages.isEmpty {
             content(doc)
         } else {
-            ContentUnavailableView("المستند غير موجود", systemImage: "doc")
+            EmptyState(title: "المستند غير موجود")
         }
     }
 
@@ -43,17 +43,28 @@ struct EditorView: View {
         let i = min(index, doc.pages.count - 1)
         let page = doc.pages[i]
 
-        return VStack(spacing: 0) {
-            pager(doc)
-            if size != .regular {
-                phoneTools(page, doc)
+        return Group {
+            if size == .regular {
+                // الآيباد: لوحة جانبية
+                HStack(spacing: 0) {
+                    pager(doc)
+                    if panel {
+                        ScrollView { sideTools(page, doc).padding(20) }
+                            .frame(width: 320)
+                            .background(Color.surface)
+                            .overlay(alignment: .leading) { Rectangle().fill(Color.line).frame(width: 1) }
+                            .transition(.move(edge: .trailing))
+                    }
+                }
+                .animation(.easeInOut(duration: 0.2), value: panel)
+            } else {
+                VStack(spacing: 0) {
+                    pager(doc)
+                    phoneTools(page, doc)
+                }
             }
         }
         .background(Color.ink)
-        .inspector(isPresented: Binding(get: { size == .regular && panel }, set: { panel = $0 })) {
-            ScrollView { sideTools(page, doc).padding(20) }
-                .inspectorColumnWidth(min: 280, ideal: 320, max: 380)
-        }
         .navigationTitle(doc.title)
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {
@@ -79,7 +90,7 @@ struct EditorView: View {
         }
         // الختم
         .photosPicker(isPresented: $pickingSeal, selection: $sealItem, matching: .images)
-        .onChange(of: sealItem) { _, item in
+        .onChange(of: sealItem) { item in
             guard let item else { return }
             Task {
                 if let data = try? await item.loadTransferable(type: Data.self), let image = UIImage(data: data) {
@@ -275,7 +286,7 @@ struct Tool: Identifiable {
 struct PagesSheet: View {
     let docID: UUID
 
-    @Environment(Library.self) private var library
+    @EnvironmentObject private var library: Library
     @Environment(\.dismiss) private var dismiss
 
     var body: some View {

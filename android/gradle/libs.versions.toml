@@ -7,6 +7,7 @@ icons = "1.7.8"
 biometric = "1.4.0"
 docScanner = "16.0.0"
 tesseract = "4.9.0"
+exif = "1.4.2"
 
 [libraries]
 compose-bom = { group = "androidx.compose", name = "compose-bom", version.ref = "composeBom" }
@@ -16,6 +17,7 @@ compose-icons = { group = "androidx.compose.material", name = "material-icons-ex
 activity-compose = { group = "androidx.activity", name = "activity-compose", version.ref = "activity" }
 biometric = { group = "androidx.biometric", name = "biometric", version.ref = "biometric" }
 doc-scanner = { group = "com.google.android.gms", name = "play-services-mlkit-document-scanner", version.ref = "docScanner" }
+exif = { group = "androidx.exifinterface", name = "exifinterface", version.ref = "exif" }
 tesseract = { group = "cz.adaptech.tesseract4android", name = "tesseract4android", version.ref = "tesseract" }
 
 [plugins]

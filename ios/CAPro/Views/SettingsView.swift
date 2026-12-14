@@ -2,12 +2,10 @@ import SwiftUI
 
 // الإعدادات
 struct SettingsView: View {
-    @Environment(Settings.self) private var settings
-    @Environment(Flow.self) private var flow
+    @EnvironmentObject private var settings: Settings
+    @EnvironmentObject private var flow: Flow
 
     var body: some View {
-        @Bindable var settings = settings
-
         Form {
             Section {
                 Toggle(isOn: Binding(get: { settings.lock }, set: setLock)) {

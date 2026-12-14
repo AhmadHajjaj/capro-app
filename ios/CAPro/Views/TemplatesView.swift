@@ -40,9 +40,9 @@ struct TemplatesView: View {
 struct TemplateFillView: View {
     let template: DocTemplate
 
-    @Environment(Library.self) private var library
-    @Environment(Settings.self) private var settings
-    @Environment(Flow.self) private var flow
+    @EnvironmentObject private var library: Library
+    @EnvironmentObject private var settings: Settings
+    @EnvironmentObject private var flow: Flow
 
     // مسودة مؤقتة، تنحذف بعد الحفظ أو عند التشغيل التالي
     @State private var draft = UUID()

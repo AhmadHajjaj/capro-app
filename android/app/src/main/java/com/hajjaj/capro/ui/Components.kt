@@ -25,10 +25,18 @@ import androidx.compose.material3.FilterChipDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateListOf
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.platform.LocalContext
+import androidx.core.content.FileProvider
+import java.util.UUID
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -40,7 +48,6 @@ import androidx.compose.ui.unit.dp
 import com.google.mlkit.vision.documentscanner.GmsDocumentScannerOptions
 import com.google.mlkit.vision.documentscanner.GmsDocumentScanning
 import com.google.mlkit.vision.documentscanner.GmsDocumentScanningResult
-import com.hajjaj.capro.LocalApp
 import com.hajjaj.capro.core.Imaging
 import com.hajjaj.capro.data.ScanMode
 import kotlinx.coroutines.Dispatchers
@@ -48,10 +55,11 @@ import kotlinx.coroutines.withContext
 import java.io.File
 
 // ماسح Google: قص الحواف تلقائي
+// إذا ما اشتغل (رام قليلة أو بدون خدمات Google) نفتح كاميرا الجوال العادية
 @Composable
 fun rememberScanner(onResult: (List<Uri>) -> Unit): (ScanMode) -> Unit {
     val activity = LocalActivity.current
-    val app = LocalApp.current
+    val context = LocalContext.current
     val latest by rememberUpdatedState(onResult)
 
     val launcher = rememberLauncherForActivityResult(ActivityResultContracts.StartIntentSenderForResult()) { r ->
@@ -61,7 +69,38 @@ fun rememberScanner(onResult: (List<Uri>) -> Unit): (ScanMode) -> Unit {
         }
     }
 
-    return remember(activity, launcher) {
+    // الكاميرا البديلة: صورة وحدة كل مرة، والبطاقة صورتين
+    val shots = remember { mutableStateListOf<Uri>() }
+    var wanted by remember { mutableIntStateOf(1) }
+    var pendingShot by remember { mutableStateOf<Uri?>(null) }
+
+    val camera = rememberLauncherForActivityResult(ActivityResultContracts.TakePicture()) { ok ->
+        val shot = pendingShot
+        if (!ok || shot == null) {
+            if (shots.isNotEmpty()) latest(shots.toList())
+            shots.clear()
+            return@rememberLauncherForActivityResult
+        }
+        shots += shot
+        if (shots.size >= wanted) {
+            latest(shots.toList())
+            shots.clear()
+        }
+    }
+
+    fun shoot() {
+        val dir = File(context.cacheDir, "camera").apply { mkdirs() }
+        val uri = FileProvider.getUriForFile(context, "${context.packageName}.files", File(dir, "${UUID.randomUUID()}.jpg"))
+        pendingShot = uri
+        camera.launch(uri)
+    }
+
+    // نكمل تصوير الوجه الثاني تلقائياً
+    LaunchedEffect(shots.size) {
+        if (shots.isNotEmpty() && shots.size < wanted) shoot()
+    }
+
+    return remember(activity, launcher, camera) {
         { mode: ScanMode ->
             val options = GmsDocumentScannerOptions.Builder()
                 .setGalleryImportAllowed(true)
@@ -69,10 +108,19 @@ fun rememberScanner(onResult: (List<Uri>) -> Unit): (ScanMode) -> Unit {
                 .setResultFormats(GmsDocumentScannerOptions.RESULT_FORMAT_JPEG)
                 .setScannerMode(GmsDocumentScannerOptions.SCANNER_MODE_FULL)
                 .build()
-            if (activity != null) {
+
+            val fallback = {
+                shots.clear()
+                wanted = if (mode == ScanMode.IdCard) 2 else 1
+                shoot()
+            }
+
+            if (activity == null) {
+                fallback()
+            } else {
                 GmsDocumentScanning.getClient(options).getStartScanIntent(activity)
                     .addOnSuccessListener { launcher.launch(IntentSenderRequest.Builder(it).build()) }
-                    .addOnFailureListener { app.message = "ما قدرنا نفتح الماسح على هذا الجهاز" }
+                    .addOnFailureListener { fallback() }
             }
         }
     }

@@ -9,7 +9,8 @@ android {
 
     defaultConfig {
         applicationId = "com.hajjaj.capro"
-        minSdk = 28
+        // أندرويد 7 وطالع، حتى الأجهزة القديمة
+        minSdk = 24
         targetSdk = 36
         versionCode = 1
         versionName = "1.0.0"
@@ -47,4 +48,5 @@ dependencies {
     implementation(libs.biometric)
     implementation(libs.doc.scanner)
     implementation(libs.tesseract)
+    implementation(libs.exif)
 }
