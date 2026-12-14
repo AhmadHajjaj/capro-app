@@ -202,14 +202,18 @@ class ScreensTest {
 
     @Test
     fun splash() {
+        var prev = 500
         compose.mainClock.autoAdvance = false
         compose.setContent {
             CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Rtl) {
                 CaproTheme { com.hajjaj.capro.ui.SplashScreen {} }
             }
         }
-        compose.mainClock.advanceTimeBy(3600)
-        compose.onRoot().captureRoboImage("../../docs/screens/00-splash.png")
+        for (t in listOf(500, 1000, 1400, 3600)) {
+            compose.mainClock.advanceTimeBy((if (t == 500) 500 else t - prev).toLong())
+            prev = t
+            compose.onRoot().captureRoboImage("../../docs/screens/00-splash-$t.png")
+        }
     }
 
     @Test

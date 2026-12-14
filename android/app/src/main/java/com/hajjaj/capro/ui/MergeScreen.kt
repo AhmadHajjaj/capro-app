@@ -173,7 +173,7 @@ fun MergeScreen() {
                     },
                     modifier = Modifier.fillMaxWidth().height(52.dp).padding(bottom = 0.dp),
                     shape = RoundedCornerShape(16.dp),
-                    colors = ButtonDefaults.buttonColors(containerColor = Brand.Gold, contentColor = Brand.Ink),
+                    colors = ButtonDefaults.buttonColors(containerColor = Brand.Accent, contentColor = Brand.Ink),
                 ) {
                     Icon(Icons.Outlined.MergeType, null)
                     Spacer(Modifier.width(8.dp))
@@ -225,7 +225,7 @@ private fun DocPicker(docs: List<ScanDoc>, onDismiss: () -> Unit, onPick: (List<
             enabled = chosen.isNotEmpty(),
             modifier = Modifier.fillMaxWidth().padding(16.dp).height(52.dp),
             shape = RoundedCornerShape(16.dp),
-            colors = ButtonDefaults.buttonColors(containerColor = Brand.Gold, contentColor = Brand.Ink),
+            colors = ButtonDefaults.buttonColors(containerColor = Brand.Accent, contentColor = Brand.Ink),
         ) { Text("إضافة ${chosen.size}", fontWeight = FontWeight.Bold) }
     }
 }

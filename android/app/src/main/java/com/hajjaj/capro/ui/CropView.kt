@@ -85,7 +85,7 @@ fun CropView(source: File, onCancel: () -> Unit, turns: Int = 0, autoDetect: Boo
         Box(Modifier.weight(1f).fillMaxWidth().padding(20.dp), contentAlignment = Alignment.Center) {
             val bmp = bitmap
             if (bmp == null || corners.size < 4) {
-                CircularProgressIndicator(color = Brand.Gold)
+                CircularProgressIndicator(color = Brand.Accent)
             } else {
                 // اتجاه الرسم ثابت حتى ما تنعكس الإحداثيات
                 CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) {
@@ -120,7 +120,7 @@ fun CropView(source: File, onCancel: () -> Unit, turns: Int = 0, autoDetect: Boo
                 },
                 enabled = !saving && bitmap != null,
                 shape = RoundedCornerShape(14.dp),
-                colors = ButtonDefaults.buttonColors(containerColor = Brand.Gold, contentColor = Brand.Ink),
+                colors = ButtonDefaults.buttonColors(containerColor = Brand.Accent, contentColor = Brand.Ink),
                 modifier = Modifier.height(48.dp),
             ) { Text("تم", fontWeight = FontWeight.Bold) }
         }
@@ -174,11 +174,11 @@ private fun CropArea(bmp: Bitmap, corners: MutableList<PointF>) {
                 pts.drop(1).forEach { lineTo(it.x, it.y) }
                 close()
             }
-            drawPath(path, Brand.Gold.copy(alpha = 0.12f))
-            drawPath(path, Brand.Gold, style = Stroke(width = 2.dp.toPx()))
+            drawPath(path, Brand.Accent.copy(alpha = 0.12f))
+            drawPath(path, Brand.Accent, style = Stroke(width = 2.dp.toPx()))
             pts.forEachIndexed { i, p ->
                 drawCircle(Color.White, radius = if (i == dragging) 16.dp.toPx() else 12.dp.toPx(), center = p)
-                drawCircle(Brand.Gold, radius = if (i == dragging) 12.dp.toPx() else 8.dp.toPx(), center = p)
+                drawCircle(Brand.Accent, radius = if (i == dragging) 12.dp.toPx() else 8.dp.toPx(), center = p)
             }
         }
     }

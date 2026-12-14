@@ -155,7 +155,7 @@ fun ImportScreen(picked: List<Uri>) {
                     enabled = items.isNotEmpty(),
                     modifier = Modifier.weight(1f).height(52.dp),
                     shape = RoundedCornerShape(16.dp),
-                    colors = ButtonDefaults.buttonColors(containerColor = Brand.Gold, contentColor = Brand.Ink),
+                    colors = ButtonDefaults.buttonColors(containerColor = Brand.Accent, contentColor = Brand.Ink),
                 ) { Text("دمج في PDF", fontWeight = FontWeight.Bold) }
             }
         },
@@ -190,7 +190,7 @@ fun ImportScreen(picked: List<Uri>) {
                             .aspectRatio(3f / 4f)
                             .graphicsLayer { alpha = if (lifted) 0.3f else 1f }
                             .clip(RoundedCornerShape(12.dp))
-                            .border(3.dp, if (marked) Brand.Gold else Color.Transparent, RoundedCornerShape(12.dp))
+                            .border(3.dp, if (marked) Brand.Accent else Color.Transparent, RoundedCornerShape(12.dp))
                             .clickable {
                                 val first = picked1
                                 when (first) {
@@ -207,7 +207,7 @@ fun ImportScreen(picked: List<Uri>) {
                                     .align(Alignment.TopStart)
                                     .padding(6.dp)
                                     .size(26.dp)
-                                    .background(Brand.Gold, CircleShape),
+                                    .background(Brand.Accent, CircleShape),
                                 contentAlignment = Alignment.Center,
                             ) { Text("$number", color = Brand.Ink, fontSize = 12.sp, fontWeight = FontWeight.Bold) }
                         }
@@ -239,11 +239,11 @@ fun ImportScreen(picked: List<Uri>) {
                             .size(with(d) { w.toDp() }, with(d) { h.toDp() })
                             .graphicsLayer { scaleX = 1.08f; scaleY = 1.08f; shadowElevation = 24f }
                             .clip(RoundedCornerShape(12.dp))
-                            .border(3.dp, Brand.Gold, RoundedCornerShape(12.dp))
+                            .border(3.dp, Brand.Accent, RoundedCornerShape(12.dp))
                     ) {
                         UriThumb(uri, Modifier.fillMaxSize())
                         Box(
-                            Modifier.align(Alignment.TopStart).padding(6.dp).size(26.dp).background(Brand.Gold, CircleShape),
+                            Modifier.align(Alignment.TopStart).padding(6.dp).size(26.dp).background(Brand.Accent, CircleShape),
                             contentAlignment = Alignment.Center,
                         ) { Text("${f + 1}", color = Brand.Ink, fontSize = 12.sp, fontWeight = FontWeight.Bold) }
                     }

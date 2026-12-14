@@ -432,7 +432,7 @@ private fun SidePanel(page: ScanPage, tools: List<Tool>, onFilter: (PageFilter) 
                     .clickable(onClick = t.action),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
-                Icon(t.icon, null, tint = if (t.danger) Brand.Danger else Brand.Gold)
+                Icon(t.icon, null, tint = if (t.danger) Brand.Danger else Brand.Accent)
                 Spacer(Modifier.width(14.dp))
                 Text(t.title, color = if (t.danger) Brand.Danger else Brand.Text)
             }
@@ -524,7 +524,7 @@ private fun SignDialog(onDismiss: () -> Unit, onDone: (Bitmap) -> Unit) {
                     onClick = { exportSignature(strokes, ink)?.let(onDone) },
                     modifier = Modifier.fillMaxWidth().height(52.dp),
                     shape = RoundedCornerShape(16.dp),
-                    colors = ButtonDefaults.buttonColors(containerColor = Brand.Gold, contentColor = Brand.Ink),
+                    colors = ButtonDefaults.buttonColors(containerColor = Brand.Accent, contentColor = Brand.Ink),
                 ) { Text("اعتماد التوقيع", fontWeight = FontWeight.Bold) }
             }
         }

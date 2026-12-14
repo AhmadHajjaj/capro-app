@@ -111,7 +111,7 @@ fun StampEditor(page: ScanPage, newMark: Pair<String, Float>?, onCancel: () -> U
         Box(Modifier.weight(1f).fillMaxWidth().padding(16.dp), contentAlignment = Alignment.Center) {
             val bg = base
             if (bg == null) {
-                CircularProgressIndicator(color = Brand.Gold)
+                CircularProgressIndicator(color = Brand.Accent)
             } else {
                 CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) {
                     Canvas(bg, marks, selected) { selected = it }
@@ -143,7 +143,7 @@ fun StampEditor(page: ScanPage, newMark: Pair<String, Float>?, onCancel: () -> U
                 },
                 enabled = base != null,
                 shape = RoundedCornerShape(14.dp),
-                colors = ButtonDefaults.buttonColors(containerColor = Brand.Gold, contentColor = Brand.Ink),
+                colors = ButtonDefaults.buttonColors(containerColor = Brand.Accent, contentColor = Brand.Ink),
                 modifier = Modifier.height(48.dp),
             ) { Text("تم", fontWeight = FontWeight.Bold) }
         }
@@ -207,7 +207,7 @@ private fun Canvas(bg: Bitmap, marks: List<Mark>, selected: Int, onSelect: (Int)
                         .offset { IntOffset((left + m.cx * w - mw / 2).roundToInt(), (top + m.cy * h - mh / 2).roundToInt()) }
                         .size(with(density) { mw.toDp() }, with(density) { mh.toDp() })
                         .graphicsLayer { rotationZ = m.rotation }
-                        .then(if (i == selected) Modifier.border(1.5.dp, Brand.Gold, RoundedCornerShape(4.dp)) else Modifier),
+                        .then(if (i == selected) Modifier.border(1.5.dp, Brand.Accent, RoundedCornerShape(4.dp)) else Modifier),
                 )
             }
         }

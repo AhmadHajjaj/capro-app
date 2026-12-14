@@ -1,6 +1,9 @@
 package com.hajjaj.capro.ui
 
 import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.Image
+import androidx.compose.ui.res.painterResource
+import com.hajjaj.capro.R
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Box
@@ -40,13 +43,16 @@ import kotlin.math.atan2
 object Brand {
     var dark by mutableStateOf(true)
 
-    // الحبر ثابت: لون الكتابة فوق الذهبي
-    val Ink = Color(0xFF0B0E14)
+    // الحبر ثابت: لون الكتابة فوق الأزرق
+    val Ink = Color(0xFF0F1115)
+    // أزرق العدسة من الأيقونة
+    val Lens get() = if (dark) Color(0xFF38BDF8) else Color(0xFF0EA5E9)
     val Bg get() = if (dark) Ink else Color(0xFFF4F5F8)
     val Surface get() = if (dark) Color(0xFF121722) else Color(0xFFFFFFFF)
     val Raised get() = if (dark) Color(0xFF1A2030) else Color(0xFFEDEFF4)
     val Line get() = if (dark) Color(0xFF222936) else Color(0xFFDCE0E8)
-    val Gold get() = if (dark) Color(0xFFF2B544) else Color(0xFFE0A22E)
+    // لون التمييز: أزرق العدسة
+    val Accent get() = if (dark) Color(0xFF38BDF8) else Color(0xFF0EA5E9)
     val Teal get() = if (dark) Color(0xFF3CC9B8) else Color(0xFF1F9E8F)
     val Text get() = if (dark) Color(0xFFF3F5F9) else Color(0xFF131824)
     val Muted get() = if (dark) Color(0xFFAEB6C6) else Color(0xFF5C6577)
@@ -56,7 +62,7 @@ object Brand {
 @Composable
 fun CaproTheme(content: @Composable () -> Unit) {
     val scheme = if (Brand.dark) darkColorScheme(
-            primary = Brand.Gold,
+            primary = Brand.Accent,
             onPrimary = Brand.Ink,
             secondary = Brand.Teal,
             onSecondary = Brand.Ink,
@@ -72,7 +78,7 @@ fun CaproTheme(content: @Composable () -> Unit) {
             outlineVariant = Brand.Line,
             error = Brand.Danger,
         ) else lightColorScheme(
-            primary = Brand.Gold,
+            primary = Brand.Accent,
             onPrimary = Brand.Ink,
             secondary = Brand.Teal,
             onSecondary = Brand.Ink,
@@ -96,41 +102,10 @@ fun CaproTheme(content: @Composable () -> Unit) {
     )
 }
 
-// رمز CAPro: حرف C يحضن «ك»
+// رمز CAPro: عدسة بحلقة زرقاء، نفس أيقونة التطبيق
 @Composable
 fun CaproMark(size: Dp = 40.dp, tile: Boolean = true) {
-    val inner = if (tile) size * 0.72f else size
-    val mark = @Composable {
-        Box(Modifier.size(inner), contentAlignment = Alignment.Center) {
-            Canvas(Modifier.size(inner)) {
-                val u = this.size.width / 48f
-                val start = Math.toDegrees(atan2(-10.0, 9.8)).toFloat()
-                drawArc(
-                    color = Brand.Text,
-                    startAngle = start,
-                    sweepAngle = -(360f + 2 * start),
-                    useCenter = false,
-                    topLeft = Offset((25.2f - 14f) * u, (24f - 14f) * u),
-                    size = Size(28f * u, 28f * u),
-                    style = Stroke(width = 4.5f * u, cap = StrokeCap.Round),
-                )
-            }
-            val fontSize = with(LocalDensity.current) { (inner * 0.4f).toSp() }
-            Text("ك", color = Brand.Gold, fontSize = fontSize, fontWeight = FontWeight.Bold, modifier = Modifier.padding(start = inner * 0.04f))
-        }
-    }
-
-    if (!tile) {
-        mark()
-        return
-    }
-    Box(
-        Modifier
-            .size(size)
-            .background(Brand.Bg, RoundedCornerShape(size * 0.26f))
-            .border(1.dp, Brand.Line, RoundedCornerShape(size * 0.26f)),
-        contentAlignment = Alignment.Center,
-    ) { mark() }
+    Image(painterResource(R.drawable.capro_icon), "CAPro", Modifier.size(size))
 }
 
 @Composable
@@ -139,7 +114,7 @@ fun CaproWordmark(size: TextUnit = 22.sp) {
         Text(
             buildAnnotatedString {
                 withStyle(SpanStyle(color = Brand.Text, fontWeight = FontWeight.Bold)) { append("CA") }
-                withStyle(SpanStyle(color = Brand.Gold, fontWeight = FontWeight.Medium)) { append("Pro") }
+                withStyle(SpanStyle(color = Brand.Lens, fontWeight = FontWeight.Bold)) { append("Pro") }
             },
             fontSize = size,
         )

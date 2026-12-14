@@ -110,7 +110,7 @@ private fun Sections(wide: Boolean) {
                         Spacer(Modifier.height(12.dp))
                         CaproMark(44.dp)
                         Spacer(Modifier.height(20.dp))
-                        FloatingActionButton(onClick = { app.open(Screen.Camera()) }, containerColor = Brand.Gold, contentColor = Brand.Ink) {
+                        FloatingActionButton(onClick = { app.open(Screen.Camera()) }, containerColor = Brand.Accent, contentColor = Brand.Ink) {
                             Icon(Icons.Filled.DocumentScanner, "مسح جديد")
                         }
                         Spacer(Modifier.height(12.dp))
@@ -124,9 +124,9 @@ private fun Sections(wide: Boolean) {
                         icon = { Icon(s.icon, null) },
                         label = { Text(s.title) },
                         colors = NavigationRailItemDefaults.colors(
-                            selectedIconColor = Brand.Gold,
-                            selectedTextColor = Brand.Gold,
-                            indicatorColor = Brand.Gold.copy(alpha = 0.16f),
+                            selectedIconColor = Brand.Accent,
+                            selectedTextColor = Brand.Accent,
+                            indicatorColor = Brand.Accent.copy(alpha = 0.16f),
                         ),
                     )
                 }
@@ -146,9 +146,9 @@ private fun Sections(wide: Boolean) {
                             icon = { Icon(s.icon, null) },
                             label = { Text(s.title) },
                             colors = NavigationBarItemDefaults.colors(
-                                selectedIconColor = Brand.Gold,
-                                selectedTextColor = Brand.Gold,
-                                indicatorColor = Brand.Gold.copy(alpha = 0.16f),
+                                selectedIconColor = Brand.Accent,
+                                selectedTextColor = Brand.Accent,
+                                indicatorColor = Brand.Accent.copy(alpha = 0.16f),
                             ),
                         )
                     }

@@ -315,7 +315,7 @@ fun CameraScreen(addTo: String?) {
                 IconButton(::close) { Icon(Icons.Outlined.Close, "إغلاق", tint = Color.White) }
                 Spacer(Modifier.weight(1f))
                 IconButton({ flash = Flash.entries[(flash.ordinal + 1) % Flash.entries.size] }) {
-                    Icon(flash.icon, "الفلاش", tint = if (flash == Flash.Off) Color.White else Brand.Gold)
+                    Icon(flash.icon, "الفلاش", tint = if (flash == Flash.Off) Color.White else Brand.Accent)
                 }
             }
 
@@ -352,7 +352,7 @@ fun CameraScreen(addTo: String?) {
                         Text(hint, color = Color.White, fontSize = 14.sp, fontWeight = FontWeight.SemiBold)
                         if (current != null) {
                             Spacer(Modifier.width(10.dp))
-                            Text("تخطٍ", color = Brand.Gold, fontSize = 14.sp, fontWeight = FontWeight.Bold,
+                            Text("تخطٍ", color = Brand.Accent, fontSize = 14.sp, fontWeight = FontWeight.Bold,
                                 modifier = Modifier.clickable { shots.clear(); advance(current) })
                         }
                     }
@@ -390,7 +390,7 @@ fun CameraScreen(addTo: String?) {
                         fontWeight = FontWeight.SemiBold,
                         modifier = Modifier
                             .clip(RoundedCornerShape(50))
-                            .background(if (on) Brand.Gold else Color.White.copy(alpha = 0.1f))
+                            .background(if (on) Brand.Accent else Color.White.copy(alpha = 0.1f))
                             .clickable { Sounds.play(Sound.Tick); app.updateFilter(f) }
                             .padding(horizontal = 14.dp, vertical = 7.dp),
                     )
@@ -414,12 +414,12 @@ fun CameraScreen(addTo: String?) {
                         }) {
                             Text(
                                 m.label,
-                                color = if (mode == m) Brand.Gold else Color.White,
+                                color = if (mode == m) Brand.Accent else Color.White,
                                 fontSize = 15.sp,
                                 fontWeight = if (mode == m) FontWeight.Bold else FontWeight.Normal,
                             )
                             Spacer(Modifier.height(4.dp))
-                            Box(Modifier.size(18.dp, 3.dp).background(if (mode == m) Brand.Gold else Color.Transparent, RoundedCornerShape(2.dp)))
+                            Box(Modifier.size(18.dp, 3.dp).background(if (mode == m) Brand.Accent else Color.Transparent, RoundedCornerShape(2.dp)))
                         }
                     }
                 }
@@ -444,7 +444,7 @@ fun CameraScreen(addTo: String?) {
                 Box(
                     Modifier
                         .size(78.dp)
-                        .border(4.dp, if (busy) Brand.Muted else Brand.Gold, CircleShape)
+                        .border(4.dp, if (busy) Brand.Muted else Brand.Accent, CircleShape)
                         .padding(8.dp)
                         .clip(CircleShape)
                         .background(Color.White)
@@ -456,7 +456,7 @@ fun CameraScreen(addTo: String?) {
                         Button(
                             onClick = { finishNormal(shots.toList()); shots.clear() },
                             shape = RoundedCornerShape(14.dp),
-                            colors = ButtonDefaults.buttonColors(containerColor = Brand.Gold, contentColor = Brand.Ink),
+                            colors = ButtonDefaults.buttonColors(containerColor = Brand.Accent, contentColor = Brand.Ink),
                         ) { Text("تم ${shots.size}", fontWeight = FontWeight.Bold) }
                     }
                 }
@@ -506,7 +506,7 @@ private fun Toggle(label: String, on: Boolean, onClick: () -> Unit) {
         fontWeight = FontWeight.SemiBold,
         modifier = Modifier
             .clip(RoundedCornerShape(50))
-            .background(if (on) Brand.Gold else Color.Transparent)
+            .background(if (on) Brand.Accent else Color.Transparent)
             .clickable(onClick = onClick)
             .padding(horizontal = 16.dp, vertical = 7.dp),
     )

@@ -83,11 +83,11 @@ fun WelcomeScreen(onDone: () -> Unit) {
                 Box(
                     Modifier
                         .size(132.dp)
-                        .background(Brand.Gold.copy(alpha = 0.14f), CircleShape),
+                        .background(Brand.Accent.copy(alpha = 0.14f), CircleShape),
                     contentAlignment = Alignment.Center,
                 ) {
                     Box(
-                        Modifier.size(92.dp).background(Brand.Gold, CircleShape),
+                        Modifier.size(92.dp).background(Brand.Accent, CircleShape),
                         contentAlignment = Alignment.Center,
                     ) { Icon(item.icon, null, tint = Brand.Ink, modifier = Modifier.size(44.dp)) }
                 }
@@ -110,7 +110,7 @@ fun WelcomeScreen(onDone: () -> Unit) {
             intro.indices.forEach { i ->
                 val on = i == pager.currentPage
                 val w by animateDpAsState(if (on) 26.dp else 8.dp, label = "dot")
-                val c by animateColorAsState(if (on) Brand.Gold else Brand.Line, label = "dot")
+                val c by animateColorAsState(if (on) Brand.Accent else Brand.Line, label = "dot")
                 Box(Modifier.height(8.dp).width(w).background(c, RoundedCornerShape(50)))
             }
         }
@@ -127,7 +127,7 @@ fun WelcomeScreen(onDone: () -> Unit) {
             },
             modifier = Modifier.fillMaxWidth().widthIn(max = 420.dp).height(56.dp),
             shape = RoundedCornerShape(18.dp),
-            colors = ButtonDefaults.buttonColors(containerColor = Brand.Gold, contentColor = Brand.Ink),
+            colors = ButtonDefaults.buttonColors(containerColor = Brand.Accent, contentColor = Brand.Ink),
         ) {
             if (last) Icon(Icons.Outlined.AutoAwesome, null, Modifier.size(20.dp))
             if (last) Spacer(Modifier.width(8.dp))

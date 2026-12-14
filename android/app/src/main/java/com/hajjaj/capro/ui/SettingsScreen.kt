@@ -123,7 +123,7 @@ fun SettingsScreen() {
                     .padding(16.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
-                Icon(Icons.Outlined.Lock, null, tint = Brand.Gold)
+                Icon(Icons.Outlined.Lock, null, tint = Brand.Accent)
                 Spacer(Modifier.width(14.dp))
                 Text("تفعيل البصمة", fontWeight = FontWeight.SemiBold, modifier = Modifier.weight(1f))
                 Switch(
@@ -138,7 +138,7 @@ fun SettingsScreen() {
                             scope.launch { if (AppLock.unlock(activity)) app.updateLock(true) }
                         }
                     },
-                    colors = SwitchDefaults.colors(checkedTrackColor = Brand.Gold, checkedThumbColor = Brand.Ink),
+                    colors = SwitchDefaults.colors(checkedTrackColor = Brand.Accent, checkedThumbColor = Brand.Ink),
                 )
             }
 
@@ -156,7 +156,7 @@ fun SettingsScreen() {
                         Modifier
                             .weight(1f)
                             .height(44.dp)
-                            .background(if (on) Brand.Gold else Brand.Raised, RoundedCornerShape(12.dp))
+                            .background(if (on) Brand.Accent else Brand.Raised, RoundedCornerShape(12.dp))
                             .clickable {
                                 Sounds.play(Sound.Tick)
                                 app.updateTheme(t)
@@ -176,7 +176,7 @@ fun SettingsScreen() {
                     .padding(16.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
-                Icon(Icons.Outlined.ManageSearch, null, tint = Brand.Gold)
+                Icon(Icons.Outlined.ManageSearch, null, tint = Brand.Accent)
                 Spacer(Modifier.width(14.dp))
                 Column(Modifier.weight(1f)) {
                     Text("قراءة النص تلقائيا", fontWeight = FontWeight.SemiBold)
@@ -185,7 +185,7 @@ fun SettingsScreen() {
                 Switch(
                     checked = app.autoRead,
                     onCheckedChange = { app.updateAutoRead(it) },
-                    colors = SwitchDefaults.colors(checkedTrackColor = Brand.Gold, checkedThumbColor = Brand.Ink),
+                    colors = SwitchDefaults.colors(checkedTrackColor = Brand.Accent, checkedThumbColor = Brand.Ink),
                 )
             }
 
@@ -208,7 +208,7 @@ fun SettingsScreen() {
                     .padding(16.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
-                Icon(Icons.Outlined.VolumeUp, null, tint = Brand.Gold)
+                Icon(Icons.Outlined.VolumeUp, null, tint = Brand.Accent)
                 Spacer(Modifier.width(14.dp))
                 Column(Modifier.weight(1f)) {
                     Text("أصوات التطبيق", fontWeight = FontWeight.SemiBold)
@@ -220,7 +220,7 @@ fun SettingsScreen() {
                         app.updateSounds(on)
                         if (on) Sounds.play(Sound.Success)
                     },
-                    colors = SwitchDefaults.colors(checkedTrackColor = Brand.Gold, checkedThumbColor = Brand.Ink),
+                    colors = SwitchDefaults.colors(checkedTrackColor = Brand.Accent, checkedThumbColor = Brand.Ink),
                 )
             }
 
@@ -257,7 +257,7 @@ private fun BackupRow(icon: androidx.compose.ui.graphics.vector.ImageVector, tit
             .padding(16.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        Icon(icon, null, tint = Brand.Gold)
+        Icon(icon, null, tint = Brand.Accent)
         Spacer(Modifier.width(14.dp))
         Column(Modifier.weight(1f)) {
             Text(title, fontWeight = FontWeight.SemiBold)
@@ -307,7 +307,7 @@ fun LockScreen(onUnlock: () -> Unit) {
             onClick = ::unlock,
             enabled = !trying,
             shape = RoundedCornerShape(16.dp),
-            colors = ButtonDefaults.buttonColors(containerColor = Brand.Gold, contentColor = Brand.Ink),
+            colors = ButtonDefaults.buttonColors(containerColor = Brand.Accent, contentColor = Brand.Ink),
             modifier = Modifier.height(52.dp).widthIn(min = 200.dp),
         ) {
             Icon(Icons.Outlined.Fingerprint, null)

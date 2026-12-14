@@ -110,7 +110,7 @@ fun BusyOverlay(label: String) {
             horizontalArrangement = Arrangement.spacedBy(14.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            CircularProgressIndicator(Modifier.size(22.dp), color = Brand.Gold, strokeWidth = 2.5.dp)
+            CircularProgressIndicator(Modifier.size(22.dp), color = Brand.Accent, strokeWidth = 2.5.dp)
             Text(label, fontWeight = FontWeight.SemiBold)
         }
     }
@@ -124,13 +124,13 @@ fun Chip(title: String, selected: Boolean = false, icon: ImageVector? = null, on
         onClick = onClick,
         label = { Text(title, fontWeight = FontWeight.SemiBold) },
         leadingIcon = if (icon == null) null else {
-            { Icon(icon, null, Modifier.size(18.dp), tint = if (selected) Brand.Ink else Brand.Gold) }
+            { Icon(icon, null, Modifier.size(18.dp), tint = if (selected) Brand.Ink else Brand.Accent) }
         },
         shape = RoundedCornerShape(50),
         colors = FilterChipDefaults.filterChipColors(
             containerColor = Brand.Surface,
             labelColor = Brand.Text,
-            selectedContainerColor = Brand.Gold,
+            selectedContainerColor = Brand.Accent,
             selectedLabelColor = Brand.Ink,
         ),
         border = FilterChipDefaults.filterChipBorder(

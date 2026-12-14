@@ -125,7 +125,7 @@ fun HomeScreen() {
             if (!isWide()) {
                 ExtendedFloatingActionButton(
                     onClick = { app.open(Screen.Camera()) },
-                    containerColor = Brand.Gold,
+                    containerColor = Brand.Accent,
                     contentColor = Brand.Ink,
                     icon = { Icon(Icons.Filled.DocumentScanner, null) },
                     text = { Text("مسح", fontWeight = FontWeight.Bold) },
@@ -181,7 +181,7 @@ fun HomeScreen() {
                         modifier = Modifier.fillMaxWidth().height(50.dp),
                         shape = RoundedCornerShape(16.dp),
                     ) {
-                        Icon(Icons.Outlined.UploadFile, null, tint = Brand.Gold)
+                        Icon(Icons.Outlined.UploadFile, null, tint = Brand.Accent)
                         Spacer(Modifier.width(8.dp))
                         Text("استيراد صور أو PDF", color = Brand.Text)
                     }
@@ -227,7 +227,7 @@ private fun FolderCard(folder: DocFolder, icon: ImageVector, count: Int, modifie
                 .size(42.dp)
                 .background(Brand.Raised, RoundedCornerShape(12.dp)),
             contentAlignment = Alignment.Center,
-        ) { Icon(icon, null, tint = Brand.Gold) }
+        ) { Icon(icon, null, tint = Brand.Accent) }
         Spacer(Modifier.width(12.dp))
         Column {
             Text(folder.label, fontWeight = FontWeight.SemiBold, maxLines = 1)
@@ -416,8 +416,8 @@ fun ShareSheet(doc: ScanDoc, onDismiss: () -> Unit) {
                     Modifier
                         .fillMaxWidth()
                         .clip(RoundedCornerShape(14.dp))
-                        .background(if (on) Brand.Gold.copy(alpha = 0.14f) else Brand.Raised)
-                        .border(1.5.dp, if (on) Brand.Gold else Color.Transparent, RoundedCornerShape(14.dp))
+                        .background(if (on) Brand.Accent.copy(alpha = 0.14f) else Brand.Raised)
+                        .border(1.5.dp, if (on) Brand.Accent else Color.Transparent, RoundedCornerShape(14.dp))
                         .clickable { app.updatePdfQuality(q) }
                         .padding(horizontal = 16.dp, vertical = 12.dp),
                     verticalAlignment = Alignment.CenterVertically,
@@ -426,17 +426,17 @@ fun ShareSheet(doc: ScanDoc, onDismiss: () -> Unit) {
                         Text(q.label, fontWeight = FontWeight.SemiBold)
                         Text(q.hint, fontSize = 13.sp, color = Brand.Muted)
                     }
-                    if (on) Icon(Icons.Filled.CheckCircle, null, tint = Brand.Gold)
+                    if (on) Icon(Icons.Filled.CheckCircle, null, tint = Brand.Accent)
                 }
             }
             Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(top = 4.dp)) {
-                Icon(Icons.Outlined.Lock, null, tint = Brand.Gold)
+                Icon(Icons.Outlined.Lock, null, tint = Brand.Accent)
                 Spacer(Modifier.width(12.dp))
                 Text("قفل الملف بكلمة سر", fontWeight = FontWeight.SemiBold, modifier = Modifier.weight(1f))
                 Switch(
                     checked = locking,
                     onCheckedChange = { locking = it },
-                    colors = SwitchDefaults.colors(checkedTrackColor = Brand.Gold, checkedThumbColor = Brand.Ink),
+                    colors = SwitchDefaults.colors(checkedTrackColor = Brand.Accent, checkedThumbColor = Brand.Ink),
                 )
             }
             if (locking) {
@@ -460,7 +460,7 @@ fun ShareSheet(doc: ScanDoc, onDismiss: () -> Unit) {
                 enabled = valid,
                 modifier = Modifier.fillMaxWidth().height(54.dp),
                 shape = RoundedCornerShape(16.dp),
-                colors = ButtonDefaults.buttonColors(containerColor = Brand.Gold, contentColor = Brand.Ink),
+                colors = ButtonDefaults.buttonColors(containerColor = Brand.Accent, contentColor = Brand.Ink),
             ) {
                 Icon(Icons.Outlined.IosShare, null)
                 Spacer(Modifier.width(8.dp))
