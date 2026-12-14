@@ -140,6 +140,7 @@ private fun Sections(wide: Boolean, actions: ScanActions) {
                         label = { Text(s.title) },
                         colors = NavigationRailItemDefaults.colors(
                             selectedIconColor = Brand.Gold,
+                            selectedTextColor = Brand.Gold,
                             indicatorColor = Brand.Gold.copy(alpha = 0.16f),
                         ),
                     )
@@ -161,6 +162,7 @@ private fun Sections(wide: Boolean, actions: ScanActions) {
                             label = { Text(s.title) },
                             colors = NavigationBarItemDefaults.colors(
                                 selectedIconColor = Brand.Gold,
+                                selectedTextColor = Brand.Gold,
                                 indicatorColor = Brand.Gold.copy(alpha = 0.16f),
                             ),
                         )

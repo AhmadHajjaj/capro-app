@@ -216,7 +216,7 @@ fun EditorScreen(docId: String) {
                 }
                 if (doc.pages.size > 1) {
                     Text(
-                        "${index + 1} / ${doc.pages.size}",
+                        "${index + 1} من ${doc.pages.size}",
                         fontSize = 13.sp,
                         fontWeight = FontWeight.SemiBold,
                         modifier = Modifier

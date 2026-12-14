@@ -55,6 +55,18 @@ android {
         targetCompatibility = JavaVersion.VERSION_17
     }
 
+    // لقطات الشاشات تنرسم بدون جوال
+    testOptions {
+        unitTests {
+            isIncludeAndroidResources = true
+            all {
+                it.systemProperty("roborazzi.test.record", "true")
+                it.maxHeapSize = "1536m"
+                it.maxParallelForks = 1
+            }
+        }
+    }
+
     lint {
         checkReleaseBuilds = false
     }
@@ -79,4 +91,13 @@ dependencies {
     implementation(libs.doc.scanner)
     implementation(libs.tesseract)
     implementation(libs.exif)
+
+    testImplementation("junit:junit:4.13.2")
+    testImplementation("org.robolectric:robolectric:4.18.1")
+    testImplementation("io.github.takahirom.roborazzi:roborazzi:1.82.0")
+    testImplementation("io.github.takahirom.roborazzi:roborazzi-compose:1.82.0")
+    testImplementation("androidx.test.ext:junit:1.3.0")
+    testImplementation(platform(libs.compose.bom))
+    testImplementation("androidx.compose.ui:ui-test-junit4")
+    debugImplementation("androidx.compose.ui:ui-test-manifest")
 }
