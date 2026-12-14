@@ -62,7 +62,7 @@ fun TextScreen(docId: String) {
     }
 
     Scaffold(
-        containerColor = Brand.Ink,
+        containerColor = Brand.Bg,
         topBar = {
             TopAppBar(
                 title = { Text("النص المستخرج") },
@@ -77,7 +77,7 @@ fun TextScreen(docId: String) {
                         Icon(Icons.Outlined.IosShare, "مشاركة")
                     }
                 },
-                colors = TopAppBarDefaults.topAppBarColors(containerColor = Brand.Ink),
+                colors = TopAppBarDefaults.topAppBarColors(containerColor = Brand.Bg),
             )
         },
     ) { pad ->

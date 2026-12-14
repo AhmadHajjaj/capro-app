@@ -127,12 +127,12 @@ fun ImportScreen(picked: List<Uri>) {
     }
 
     Scaffold(
-        containerColor = Brand.Ink,
+        containerColor = Brand.Bg,
         topBar = {
             TopAppBar(
                 title = { Text("${items.size} صورة") },
                 navigationIcon = { IconButton({ app.back() }) { Icon(Icons.AutoMirrored.Outlined.ArrowBack, "رجوع") } },
-                colors = TopAppBarDefaults.topAppBarColors(containerColor = Brand.Ink),
+                colors = TopAppBarDefaults.topAppBarColors(containerColor = Brand.Bg),
             )
         },
         bottomBar = {

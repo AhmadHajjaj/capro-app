@@ -6,9 +6,11 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.snapshotFlow
 import androidx.compose.runtime.staticCompositionLocalOf
 import com.hajjaj.capro.core.Sound
 import com.hajjaj.capro.core.Sounds
+import com.hajjaj.capro.core.PdfQuality
 import com.hajjaj.capro.core.TextReader
 import com.hajjaj.capro.data.DocFolder
 import com.hajjaj.capro.data.Library
@@ -19,7 +21,12 @@ import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.asCoroutineDispatcher
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import java.util.concurrent.Executors
 
 enum class Section(val title: String) {
     Docs("المستندات"),
@@ -34,6 +41,13 @@ sealed interface Screen {
     data class Folder(val folder: DocFolder) : Screen
     data class Camera(val addTo: String? = null) : Screen
     data class Import(val uris: List<Uri>) : Screen
+}
+
+// المظهر
+enum class ThemeMode(val label: String) {
+    System("تلقائي"),
+    Light("فاتح"),
+    Dark("داكن"),
 }
 
 // حالة التطبيق المشتركة
@@ -59,6 +73,65 @@ class AppState(context: Context) {
 
     var sounds by mutableStateOf(prefs.getBoolean("sounds", true))
         private set
+
+    var theme by mutableStateOf(enumOr(prefs.getString("theme", null), ThemeMode.System))
+        private set
+    var pdfQuality by mutableStateOf(enumOr(prefs.getString("pdfQuality", null), PdfQuality.Medium))
+        private set
+    var autoRead by mutableStateOf(prefs.getBoolean("autoRead", true))
+        private set
+    var welcomed by mutableStateOf(prefs.getBoolean("welcomed", false))
+        private set
+
+    fun updateTheme(t: ThemeMode) {
+        theme = t
+        prefs.edit().putString("theme", t.name).apply()
+    }
+
+    fun updatePdfQuality(q: PdfQuality) {
+        pdfQuality = q
+        prefs.edit().putString("pdfQuality", q.name).apply()
+    }
+
+    fun updateAutoRead(on: Boolean) {
+        autoRead = on
+        prefs.edit().putBoolean("autoRead", on).apply()
+        if (on) readPending()
+    }
+
+    fun finishWelcome() {
+        welcomed = true
+        prefs.edit().putBoolean("welcomed", true).apply()
+    }
+
+    // قراءة النص بالخلفية لكل مستند جديد، بأقل أولوية حتى ما يثقل الجهاز
+    private val reader = Executors.newSingleThreadExecutor { r ->
+        Thread(r, "capro-text").apply { priority = Thread.MIN_PRIORITY }
+    }.asCoroutineDispatcher()
+    private var reading: Job? = null
+
+    fun readPending() {
+        if (!autoRead || reading?.isActive == true) return
+        reading = scope.launch {
+            delay(1500)
+            while (autoRead) {
+                val doc = library.docs.firstOrNull { it.text == null } ?: break
+                val pages = doc.pages.map { it.output }
+                val text = withContext(reader) {
+                    runCatching { TextReader.readAll(app, pages.take(40).map { library.storage.file(it) }) }.getOrDefault("")
+                }
+                // نحفظ فقط إذا المستند ما تغير أثناء القراءة
+                val now = library.doc(doc.id) ?: continue
+                if (now.pages.map { it.output } == pages) library.setText(doc.id, text)
+            }
+        }
+    }
+
+    init {
+        scope.launch {
+            snapshotFlow { library.docs.count { it.text == null } }.collect { if (it > 0) readPending() }
+        }
+    }
 
     fun updateSounds(on: Boolean) {
         sounds = on
@@ -109,7 +182,7 @@ class AppState(context: Context) {
         if (mode == ScanMode.Text) {
             run("جار قراءة النص") {
                 val file = library.storage.file(doc.pages.first().output)
-                val text = withContext(Dispatchers.Default) { TextReader.read(app, file) }
+                val text = withContext(reader) { TextReader.read(app, file) }
                 library.setText(doc.id, text)
             }
             open(Screen.Text(doc.id))

@@ -136,7 +136,7 @@ private fun Sections(wide: Boolean) {
         }
     } else {
         Scaffold(
-            containerColor = Brand.Ink,
+            containerColor = Brand.Bg,
             bottomBar = {
                 NavigationBar(containerColor = Brand.Surface) {
                     Section.entries.forEach { s ->

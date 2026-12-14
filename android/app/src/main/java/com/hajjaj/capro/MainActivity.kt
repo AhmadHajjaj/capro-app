@@ -27,7 +27,13 @@ import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.fragment.app.FragmentActivity
 import com.hajjaj.capro.core.Sounds
+import android.graphics.Color as AColor
+import androidx.activity.SystemBarStyle
+import androidx.compose.foundation.isSystemInDarkTheme
+import androidx.compose.runtime.SideEffect
 import com.hajjaj.capro.ui.AppRoot
+import com.hajjaj.capro.ui.Brand
+import com.hajjaj.capro.ui.WelcomeScreen
 import com.hajjaj.capro.ui.CaproTheme
 import com.hajjaj.capro.ui.LockScreen
 import com.hajjaj.capro.ui.SplashScreen
@@ -58,6 +64,18 @@ class MainActivity : FragmentActivity() {
                 LocalApp provides app,
                 LocalLayoutDirection provides LayoutDirection.Rtl,
             ) {
+                // المظهر حسب الاختيار أو حسب الجهاز
+                val systemDark = isSystemInDarkTheme()
+                val dark = when (app.theme) {
+                    ThemeMode.System -> systemDark
+                    ThemeMode.Light -> false
+                    ThemeMode.Dark -> true
+                }
+                Brand.dark = dark
+                SideEffect {
+                    val bars = if (dark) SystemBarStyle.dark(AColor.TRANSPARENT) else SystemBarStyle.light(AColor.TRANSPARENT, AColor.TRANSPARENT)
+                    enableEdgeToEdge(bars, bars)
+                }
                 CaproTheme {
                     var splash by rememberSaveable { mutableStateOf(fresh) }
 
@@ -72,6 +90,7 @@ class MainActivity : FragmentActivity() {
                     ) { showing ->
                         when {
                             showing -> SplashScreen { splash = false }
+                            !app.welcomed -> WelcomeScreen { app.finishWelcome() }
                             locked && app.lock -> LockScreen { locked = false }
                             else -> AppRoot()
                         }

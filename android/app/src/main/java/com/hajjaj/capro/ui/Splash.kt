@@ -65,7 +65,7 @@ fun SplashScreen(onDone: () -> Unit) {
     Box(
         Modifier
             .fillMaxSize()
-            .background(Brand.Ink),
+            .background(Brand.Bg),
         contentAlignment = Alignment.Center,
     ) {
         // توهج ذهبي خفيف خلف الشعار

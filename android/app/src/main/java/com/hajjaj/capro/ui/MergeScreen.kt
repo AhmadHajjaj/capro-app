@@ -92,10 +92,10 @@ fun MergeScreen() {
     }
 
     Scaffold(
-        containerColor = Brand.Ink,
+        containerColor = Brand.Bg,
         contentWindowInsets = WindowInsets(0, 0, 0, 0),
         topBar = {
-            TopAppBar(title = { Text("دمج PDF") }, colors = TopAppBarDefaults.topAppBarColors(containerColor = Brand.Ink))
+            TopAppBar(title = { Text("دمج PDF") }, colors = TopAppBarDefaults.topAppBarColors(containerColor = Brand.Bg))
         },
     ) { pad ->
         Column(

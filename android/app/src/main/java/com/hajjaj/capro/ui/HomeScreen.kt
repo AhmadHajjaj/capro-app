@@ -1,5 +1,16 @@
 package com.hajjaj.capro.ui
 
+import androidx.compose.foundation.border
+import androidx.compose.ui.graphics.Color
+import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material.icons.filled.CheckCircle
+import androidx.compose.material.icons.outlined.Lock
+import androidx.compose.material3.Switch
+import androidx.compose.material3.SwitchDefaults
+import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.text.input.PasswordVisualTransformation
+import com.hajjaj.capro.core.PdfQuality
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.background
@@ -108,7 +119,7 @@ fun HomeScreen() {
     }
 
     Scaffold(
-        containerColor = Brand.Ink,
+        containerColor = Brand.Bg,
         contentWindowInsets = WindowInsets(0, 0, 0, 0),
         floatingActionButton = {
             if (!isWide()) {
@@ -141,21 +152,23 @@ fun HomeScreen() {
                         }
                         CaproWordmark()
                     }
-                    OutlinedTextField(
-                        value = query,
-                        onValueChange = { query = it },
-                        placeholder = { Text("ابحث في العناوين والنصوص") },
-                        leadingIcon = { Icon(Icons.Outlined.Search, null, tint = Brand.Muted) },
-                        singleLine = true,
-                        shape = RoundedCornerShape(18.dp),
-                        keyboardOptions = KeyboardOptions.Default,
-                        colors = OutlinedTextFieldDefaults.colors(
-                            unfocusedContainerColor = Brand.Surface,
-                            focusedContainerColor = Brand.Surface,
-                            unfocusedBorderColor = Brand.Line,
-                        ),
-                        modifier = Modifier.fillMaxWidth(),
-                    )
+                    if (app.library.docs.isNotEmpty()) {
+                        OutlinedTextField(
+                            value = query,
+                            onValueChange = { query = it },
+                            placeholder = { Text("ابحث في العناوين والنصوص") },
+                            leadingIcon = { Icon(Icons.Outlined.Search, null, tint = Brand.Muted) },
+                            singleLine = true,
+                            shape = RoundedCornerShape(18.dp),
+                            keyboardOptions = KeyboardOptions.Default,
+                            colors = OutlinedTextFieldDefaults.colors(
+                                unfocusedContainerColor = Brand.Surface,
+                                focusedContainerColor = Brand.Surface,
+                                unfocusedBorderColor = Brand.Line,
+                            ),
+                            modifier = Modifier.fillMaxWidth(),
+                        )
+                    }
 
                     // المجلدات
                     Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
@@ -234,13 +247,13 @@ fun FolderScreen(folder: DocFolder) {
     val importer = rememberSmartImporter()
 
     Scaffold(
-        containerColor = Brand.Ink,
+        containerColor = Brand.Bg,
         topBar = {
             TopAppBar(
                 title = { Text(folder.label) },
                 navigationIcon = { IconButton({ app.back() }) { Icon(Icons.AutoMirrored.Outlined.ArrowBack, "رجوع") } },
                 actions = { IconButton(importer) { Icon(Icons.Outlined.UploadFile, "استيراد") } },
-                colors = TopAppBarDefaults.topAppBarColors(containerColor = Brand.Ink),
+                colors = TopAppBarDefaults.topAppBarColors(containerColor = Brand.Bg),
             )
         },
     ) { pad ->
@@ -332,14 +345,20 @@ fun DocMenu(doc: ScanDoc, onDismiss: () -> Unit) {
     val context = LocalContext.current
     var renaming by remember { mutableStateOf(false) }
     var deleting by remember { mutableStateOf(false) }
+    var sharing by remember { mutableStateOf(false) }
+
+    if (sharing) {
+        ShareSheet(doc) { sharing = false; onDismiss() }
+        return
+    }
 
     ModalBottomSheet(onDismissRequest = onDismiss, containerColor = Brand.Surface) {
         Column(Modifier.padding(bottom = 24.dp)) {
             MenuRow(Icons.Outlined.IosShare, if (doc.folder == DocFolder.Images) "مشاركة" else "مشاركة PDF") {
-                app.scope.launch {
+                if (doc.folder == DocFolder.Images) app.scope.launch {
                     shareDoc(app, context, doc)
                     onDismiss()
-                }
+                } else sharing = true
             }
             MenuRow(Icons.Outlined.DriveFileRenameOutline, "إعادة تسمية") { renaming = true }
             MenuRow(Icons.Outlined.Delete, "حذف", danger = true) { deleting = true }
@@ -361,12 +380,93 @@ fun DocMenu(doc: ScanDoc, onDismiss: () -> Unit) {
 }
 
 // الصور تتشارك صور، والباقي PDF
-suspend fun shareDoc(app: com.hajjaj.capro.AppState, context: android.content.Context, doc: ScanDoc) {
+suspend fun shareDoc(app: com.hajjaj.capro.AppState, context: android.content.Context, doc: ScanDoc, password: String? = null) {
     if (doc.folder == DocFolder.Images) {
         Pdf.shareImages(context, doc.pages.map { app.library.storage.file(it.output) })
     } else {
-        val file = app.run("جار تجهيز الملف") { withContext(Dispatchers.IO) { Pdf.make(app.library.storage, doc) } }
+        val quality = app.pdfQuality
+        val file = app.run("جار تجهيز الملف") { withContext(Dispatchers.IO) { Pdf.make(app.library.storage, doc, quality, password) } }
         if (file != null) Pdf.share(context, file)
+    }
+}
+
+// قبل المشاركة: الجودة وقفل الملف
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+fun ShareSheet(doc: ScanDoc, onDismiss: () -> Unit) {
+    val app = LocalApp.current
+    val context = LocalContext.current
+    var locking by remember { mutableStateOf(false) }
+    var password by remember { mutableStateOf("") }
+    // كلمة السر بالإنجليزي والأرقام حتى تفتح على كل البرامج
+    val valid = !locking || password.length >= 4
+
+    ModalBottomSheet(onDismissRequest = onDismiss, containerColor = Brand.Surface) {
+        Column(
+            Modifier
+                .padding(horizontal = 20.dp)
+                .padding(bottom = 28.dp),
+            verticalArrangement = Arrangement.spacedBy(12.dp),
+        ) {
+            Text("مشاركة PDF", fontSize = 20.sp, fontWeight = FontWeight.Bold)
+            Text("جودة الملف", color = Brand.Muted, fontWeight = FontWeight.SemiBold)
+            PdfQuality.entries.forEach { q ->
+                val on = app.pdfQuality == q
+                Row(
+                    Modifier
+                        .fillMaxWidth()
+                        .clip(RoundedCornerShape(14.dp))
+                        .background(if (on) Brand.Gold.copy(alpha = 0.14f) else Brand.Raised)
+                        .border(1.5.dp, if (on) Brand.Gold else Color.Transparent, RoundedCornerShape(14.dp))
+                        .clickable { app.updatePdfQuality(q) }
+                        .padding(horizontal = 16.dp, vertical = 12.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    Column(Modifier.weight(1f)) {
+                        Text(q.label, fontWeight = FontWeight.SemiBold)
+                        Text(q.hint, fontSize = 13.sp, color = Brand.Muted)
+                    }
+                    if (on) Icon(Icons.Filled.CheckCircle, null, tint = Brand.Gold)
+                }
+            }
+            Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(top = 4.dp)) {
+                Icon(Icons.Outlined.Lock, null, tint = Brand.Gold)
+                Spacer(Modifier.width(12.dp))
+                Text("قفل الملف بكلمة سر", fontWeight = FontWeight.SemiBold, modifier = Modifier.weight(1f))
+                Switch(
+                    checked = locking,
+                    onCheckedChange = { locking = it },
+                    colors = SwitchDefaults.colors(checkedTrackColor = Brand.Gold, checkedThumbColor = Brand.Ink),
+                )
+            }
+            if (locking) {
+                OutlinedTextField(
+                    value = password,
+                    onValueChange = { v -> password = v.filter { it.code in 33..126 }.take(32) },
+                    singleLine = true,
+                    label = { Text("كلمة السر") },
+                    supportingText = { Text("أحرف إنجليزية أو أرقام ولا تقل عن 4") },
+                    visualTransformation = PasswordVisualTransformation(),
+                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password),
+                    modifier = Modifier.fillMaxWidth(),
+                )
+            }
+            Button(
+                onClick = {
+                    val pw = password.takeIf { locking }
+                    app.scope.launch { shareDoc(app, context, doc, pw) }
+                    onDismiss()
+                },
+                enabled = valid,
+                modifier = Modifier.fillMaxWidth().height(54.dp),
+                shape = RoundedCornerShape(16.dp),
+                colors = ButtonDefaults.buttonColors(containerColor = Brand.Gold, contentColor = Brand.Ink),
+            ) {
+                Icon(Icons.Outlined.IosShare, null)
+                Spacer(Modifier.width(8.dp))
+                Text("مشاركة", fontWeight = FontWeight.Bold)
+            }
+        }
     }
 }
 

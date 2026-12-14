@@ -22,14 +22,19 @@ object TextReader {
     }
 
     // تُستدعى من خيط خلفي
-    fun read(context: Context, image: File): String {
+    fun read(context: Context, image: File): String = readAll(context, listOf(image))
+
+    // عدة صفحات بتهيئة واحدة، والصفحات مفصولة بخط
+    fun readAll(context: Context, images: List<File>): String {
         val api = TessBaseAPI()
         try {
             if (!api.init(dataPath(context), langs.joinToString("+"))) return ""
             api.setPageSegMode(TessBaseAPI.PageSegMode.PSM_AUTO)
             api.setVariable("preserve_interword_spaces", "1")
-            api.setImage(image)
-            return clean(api.getUTF8Text().orEmpty())
+            return images.filter { it.exists() }.map { f ->
+                api.setImage(f)
+                clean(api.getUTF8Text().orEmpty()).also { api.clear() }
+            }.filter { it.isNotBlank() }.joinToString("\n\n— — —\n\n")
         } finally {
             api.recycle()
         }

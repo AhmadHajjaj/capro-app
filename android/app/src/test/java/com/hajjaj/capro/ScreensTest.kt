@@ -92,7 +92,8 @@ class ScreensTest {
         return AppState(ctx)
     }
 
-    private fun shot(name: String, setup: (AppState) -> Unit = {}) {
+    private fun shot(name: String, dark: Boolean = true, setup: (AppState) -> Unit = {}) {
+        com.hajjaj.capro.ui.Brand.dark = dark
         val app = seed()
         setup(app)
         compose.setContent {
@@ -167,6 +168,36 @@ class ScreensTest {
         }
         Thread.sleep(1200); compose.waitForIdle(); Thread.sleep(400); compose.waitForIdle()
         compose.onRoot().captureRoboImage("../../docs/screens/$name.png")
+    }
+
+    @Test fun homeLight() = shot("12-home-light", dark = false)
+    @Test fun settingsLight() = shot("13-settings-light", dark = false) { it.section = Section.Settings }
+    @Test fun editorLight() = shot("14-editor-light", dark = false) { it.open(Screen.Editor("doc0")) }
+
+    @Test
+    fun welcome() {
+        com.hajjaj.capro.ui.Brand.dark = true
+        compose.setContent {
+            CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Rtl) {
+                CaproTheme { com.hajjaj.capro.ui.WelcomeScreen {} }
+            }
+        }
+        compose.waitForIdle()
+        compose.onRoot().captureRoboImage("../../docs/screens/15-welcome.png")
+    }
+
+    @OptIn(com.github.takahirom.roborazzi.ExperimentalRoborazziApi::class)
+    @Test
+    fun shareSheet() {
+        com.hajjaj.capro.ui.Brand.dark = true
+        val app = seed()
+        compose.setContent {
+            CompositionLocalProvider(LocalApp provides app, LocalLayoutDirection provides LayoutDirection.Rtl) {
+                CaproTheme { AppRoot(); com.hajjaj.capro.ui.ShareSheet(app.library.docs.first()) {} }
+            }
+        }
+        Thread.sleep(800); compose.waitForIdle(); compose.mainClock.advanceTimeBy(800); compose.waitForIdle()
+        com.github.takahirom.roborazzi.captureScreenRoboImage("../../docs/screens/16-share.png")
     }
 
     @Test

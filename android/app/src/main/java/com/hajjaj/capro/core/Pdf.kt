@@ -5,9 +5,6 @@ import android.content.Intent
 import android.graphics.Bitmap
 import android.graphics.Canvas
 import android.graphics.Color
-import android.graphics.Paint
-import android.graphics.RectF
-import android.graphics.pdf.PdfDocument
 import android.graphics.pdf.PdfRenderer
 import android.net.Uri
 import androidx.core.content.FileProvider
@@ -16,32 +13,36 @@ import com.hajjaj.capro.data.Storage
 import java.io.File
 import kotlin.math.min
 
+// جودة الملف: الحجم مقابل الوضوح
+enum class PdfQuality(val label: String, val hint: String, val maxSide: Int, val jpeg: Int) {
+    High("عالية", "أوضح صورة", 2200, 90),
+    Medium("متوسطة", "مناسبة للطباعة والبريد", 1600, 80),
+    Small("صغيرة", "للمراسلة والمواقع الحكومية", 1100, 62),
+}
+
 // ملفات PDF نظيفة بدون أي شعار أو علامة مائية
 object Pdf {
     private const val A4_W = 595
     private const val A4_H = 842
 
     // تُستدعى من خيط خلفي
-    fun make(storage: Storage, doc: ScanDoc): File {
-        val pdf = PdfDocument()
-        val paint = Paint(Paint.FILTER_BITMAP_FLAG or Paint.ANTI_ALIAS_FLAG)
-
-        doc.pages.forEachIndexed { i, page ->
-            val sheet = pdf.startPage(PdfDocument.PageInfo.Builder(A4_W, A4_H, i + 1).create())
-            runCatching { Imaging.decode(storage.file(page.output)) }.getOrNull()?.let { bmp ->
+    fun make(storage: Storage, doc: ScanDoc, quality: PdfQuality = PdfQuality.Medium, password: String? = null): File {
+        val file = storage.shareFile("${safeName(doc.title)}.pdf")
+        file.outputStream().buffered().use { out ->
+            val pdf = PdfWriter(out, password?.takeIf { it.isNotEmpty() })
+            doc.pages.forEach { page ->
+                val src = runCatching { Imaging.decode(storage.file(page.output)) }.getOrNull() ?: return@forEach
+                val k = min(1f, quality.maxSide.toFloat() / maxOf(src.width, src.height))
+                val bmp = if (k < 1f) Bitmap.createScaledBitmap(src, (src.width * k).toInt(), (src.height * k).toInt(), true) else src
                 val s = min(A4_W.toFloat() / bmp.width, A4_H.toFloat() / bmp.height)
                 val w = bmp.width * s
                 val h = bmp.height * s
-                val left = (A4_W - w) / 2
-                val top = (A4_H - h) / 2
-                sheet.canvas.drawBitmap(bmp, null, RectF(left, top, left + w, top + h), paint)
+                pdf.page(PdfWriter.jpeg(bmp, quality.jpeg), bmp.width, bmp.height, A4_W.toFloat(), A4_H.toFloat(), (A4_W - w) / 2, (A4_H - h) / 2, w, h)
+                if (bmp !== src) bmp.recycle()
+                src.recycle()
             }
-            pdf.finishPage(sheet)
+            pdf.finish()
         }
-
-        val file = storage.shareFile("${safeName(doc.title)}.pdf")
-        file.outputStream().use { pdf.writeTo(it) }
-        pdf.close()
         return file
     }
 

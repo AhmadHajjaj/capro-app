@@ -101,6 +101,9 @@ import com.hajjaj.capro.Screen
 import com.hajjaj.capro.core.Imaging
 import com.hajjaj.capro.core.Gallery
 import com.hajjaj.capro.core.Pdf
+import androidx.compose.material.icons.automirrored.outlined.Undo
+import androidx.compose.runtime.DisposableEffect
+import com.hajjaj.capro.data.DocFolder
 import com.hajjaj.capro.core.Sound
 import com.hajjaj.capro.core.Sounds
 import com.hajjaj.capro.core.TextReader
@@ -126,6 +129,9 @@ private class PendingMark(val image: Bitmap, val scale: Float)
 @Composable
 fun EditorScreen(docId: String) {
     val app = LocalApp.current
+    // عند الخروج: ينتهي التراجع وتنظف الملفات القديمة
+    DisposableEffect(docId) { onDispose { app.scope.launch { app.library.endEditing(docId) } } }
+    var sharingPdf by remember { mutableStateOf(false) }
     val doc = app.library.doc(docId)
     if (doc == null || doc.pages.isEmpty()) {
         LaunchedEffect(Unit) { app.back() }
@@ -193,10 +199,10 @@ fun EditorScreen(docId: String) {
         add(Tool(Icons.Outlined.TextSnippet, "قراءة النص") {
             app.scope.launch {
                 val ok = app.run("جار قراءة النص") {
-                    val parts = withContext(Dispatchers.Default) {
-                        doc.pages.map { TextReader.read(app.app, app.library.storage.file(it.output)) }.filter { it.isNotBlank() }
+                    val text = withContext(Dispatchers.Default) {
+                        TextReader.readAll(app.app, doc.pages.map { app.library.storage.file(it.output) })
                     }
-                    app.library.setText(doc.id, parts.joinToString("\n\n— — —\n\n"))
+                    app.library.setText(doc.id, text)
                 }
                 if (ok != null) app.open(Screen.Text(doc.id))
             }
@@ -211,8 +217,10 @@ fun EditorScreen(docId: String) {
         add(Tool(Icons.Outlined.Delete, "حذف", danger = true) { deleting = true })
     }
 
+    if (sharingPdf) ShareSheet(doc) { sharingPdf = false }
+
     Scaffold(
-        containerColor = Brand.Ink,
+        containerColor = Brand.Bg,
         topBar = {
             TopAppBar(
                 title = {
@@ -227,9 +235,18 @@ fun EditorScreen(docId: String) {
                     IconButton({ app.back() }) { Icon(Icons.AutoMirrored.Outlined.ArrowBack, "رجوع") }
                 },
                 actions = {
-                    IconButton({ app.scope.launch { shareDoc(app, context, doc) } }) { Icon(Icons.Outlined.IosShare, "مشاركة") }
+                    IconButton(
+                        onClick = {
+                            Sounds.play(Sound.Tick)
+                            app.scope.launch { app.library.undo(doc.id) }
+                        },
+                        enabled = (app.library.undoable[doc.id] ?: 0) > 0,
+                    ) { Icon(Icons.AutoMirrored.Outlined.Undo, "تراجع") }
+                    IconButton({
+                        if (doc.folder == DocFolder.Images) app.scope.launch { shareDoc(app, context, doc) } else sharingPdf = true
+                    }) { Icon(Icons.Outlined.IosShare, "مشاركة") }
                 },
-                colors = TopAppBarDefaults.topAppBarColors(containerColor = Brand.Ink),
+                colors = TopAppBarDefaults.topAppBarColors(containerColor = Brand.Bg),
             )
         },
     ) { pad ->
@@ -253,7 +270,7 @@ fun EditorScreen(docId: String) {
                         modifier = Modifier
                             .align(Alignment.BottomCenter)
                             .padding(bottom = 10.dp)
-                            .background(Brand.Ink.copy(alpha = 0.85f), RoundedCornerShape(50))
+                            .background(Brand.Bg.copy(alpha = 0.85f), RoundedCornerShape(50))
                             .padding(horizontal = 12.dp, vertical = 5.dp),
                     )
                 }
@@ -467,7 +484,7 @@ private fun SignDialog(onDismiss: () -> Unit, onDone: (Bitmap) -> Unit) {
     val ink = Color(0xFF13254D)
 
     Dialog(onDismissRequest = onDismiss, properties = DialogProperties(usePlatformDefaultWidth = false)) {
-        Surface(Modifier.fillMaxSize(), color = Brand.Ink) {
+        Surface(Modifier.fillMaxSize(), color = Brand.Bg) {
             Column(Modifier.systemBarsPadding().padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Text("التوقيع", fontSize = 20.sp, fontWeight = FontWeight.Bold, modifier = Modifier.weight(1f))

@@ -4,12 +4,20 @@ import android.app.ActivityManager
 import android.content.Context
 import android.net.Uri
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateMapOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import com.hajjaj.capro.core.Imaging
 import com.hajjaj.capro.core.Pdf
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
+import java.io.InputStream
+import java.io.OutputStream
+import java.util.zip.ZipEntry
+import java.util.zip.ZipInputStream
+import java.util.zip.ZipOutputStream
 import java.io.File
 import java.text.SimpleDateFormat
 import java.util.Date
@@ -24,8 +32,14 @@ class Library(private val context: Context) {
     var docs by mutableStateOf(storage.load().sortedByDescending { it.createdAt })
         private set
 
+    // التراجع: نسخ سابقة لكل مستند أثناء تحريره
+    private val history = HashMap<String, ArrayDeque<ScanDoc>>()
+    val undoable = mutableStateMapOf<String, Int>()
+    private val edits = Mutex()
+
     init {
         storage.cleanOrphans(docs.map { it.id }.toSet())
+        docs.forEach { sweepFiles(it) }
 
         // الجوالات اللي رامها قليل
         val am = context.getSystemService(Context.ACTIVITY_SERVICE) as ActivityManager
@@ -37,6 +51,36 @@ class Library(private val context: Context) {
     }
 
     fun doc(id: String): ScanDoc? = docs.firstOrNull { it.id == id }
+
+    private fun snapshot(id: String) {
+        val doc = doc(id) ?: return
+        val stack = history.getOrPut(id) { ArrayDeque() }
+        stack.addLast(doc)
+        while (stack.size > 15) stack.removeFirst()
+        undoable[id] = stack.size
+    }
+
+    suspend fun undo(id: String): Boolean = edits.withLock {
+        val stack = history[id] ?: return false
+        val prev = stack.removeLastOrNull() ?: return false
+        undoable[id] = stack.size
+        if (doc(id) == null) return false
+        change(id) { prev }
+        true
+    }
+
+    // بعد الخروج من المحرر: نمسح الملفات اللي ما عاد لها استخدام
+    suspend fun endEditing(id: String) = edits.withLock {
+        history.remove(id)
+        undoable.remove(id)
+        doc(id)?.let { d -> withContext(Dispatchers.IO) { sweepFiles(d) } }
+    }
+
+    private fun sweepFiles(doc: ScanDoc) {
+        val used = doc.pages.flatMap { p -> listOf(p.original, p.output) + p.stamps.map { it.file } }
+            .map { storage.file(it).name }.toSet()
+        storage.folder(doc.id).listFiles()?.filter { it.name !in used }?.forEach { it.delete() }
+    }
 
     private suspend fun commit(next: List<ScanDoc>) {
         docs = next
@@ -82,11 +126,10 @@ class Library(private val context: Context) {
     }
 
     // القص: الأصل يتبدل بالصورة المقصوصة، والتعديلات تنعاد عليه
-    suspend fun replaceOriginal(id: String, page: ScanPage, cropped: File) {
+    suspend fun replaceOriginal(id: String, page: ScanPage, cropped: File) = edits.withLock {
+        snapshot(id)
         val rel = withContext(Dispatchers.IO) { storage.copy(cropped, id) }
-        val old = page.original
-        update(id, page.copy(original = rel, turns = 0))
-        storage.remove(old)
+        render(id, page.copy(original = rel, turns = 0))
     }
 
     fun inFolder(folder: DocFolder) = docs.filter { it.folder == folder }
@@ -118,29 +161,34 @@ class Library(private val context: Context) {
         return doc
     }
 
-    suspend fun addPages(id: String, sources: List<Uri>, filter: PageFilter) {
+    suspend fun addPages(id: String, sources: List<Uri>, filter: PageFilter) = edits.withLock {
         val added = withContext(Dispatchers.Default) {
             expand(sources, id).map { renderNew(it, filter, id) }
         }
-        change(id) { it.copy(pages = it.pages + added) }
+        snapshot(id)
+        change(id) { it.copy(pages = it.pages + added, text = null) }
     }
 
     // كل تعديل يعيد رسم الصفحة من الأصل
-    suspend fun update(id: String, page: ScanPage) {
-        val output = withContext(Dispatchers.Default) { Imaging.render(storage, page, id) }
-        val old = page.output
-        change(id) { doc -> doc.copy(pages = doc.pages.map { if (it.id == page.id) page.copy(output = output) else it }) }
-        if (old != page.original) storage.remove(old)
+    // الملفات القديمة تبقى حتى يمكن التراجع
+    suspend fun update(id: String, page: ScanPage) = edits.withLock {
+        snapshot(id)
+        render(id, page)
     }
 
-    suspend fun removePage(id: String, pageId: String) {
-        val page = doc(id)?.pages?.firstOrNull { it.id == pageId } ?: return
-        change(id) { doc -> doc.copy(pages = doc.pages.filterNot { it.id == pageId }) }
-        storage.remove(page.original)
-        if (page.output != page.original) storage.remove(page.output)
+    private suspend fun render(id: String, page: ScanPage) {
+        val output = withContext(Dispatchers.Default) { Imaging.render(storage, page, id) }
+        change(id) { doc -> doc.copy(pages = doc.pages.map { if (it.id == page.id) page.copy(output = output) else it }) }
+    }
+
+    suspend fun removePage(id: String, pageId: String) = edits.withLock {
+        if (doc(id)?.pages?.any { it.id == pageId } != true) return@withLock
+        snapshot(id)
+        change(id) { doc -> doc.copy(pages = doc.pages.filterNot { it.id == pageId }, text = null) }
     }
 
     suspend fun movePage(id: String, from: Int, to: Int) {
+        snapshot(id)
         change(id) { doc ->
             val list = doc.pages.toMutableList()
             if (from !in list.indices || to !in list.indices) return@change doc
@@ -150,6 +198,8 @@ class Library(private val context: Context) {
     }
 
     suspend fun setPageOrder(id: String, ids: List<String>) {
+        if (doc(id)?.pages?.map { it.id } == ids) return
+        snapshot(id)
         change(id) { doc ->
             val byId = doc.pages.associateBy { it.id }
             doc.copy(pages = ids.mapNotNull { byId[it] } + doc.pages.filter { it.id !in ids })
@@ -164,6 +214,8 @@ class Library(private val context: Context) {
     suspend fun setText(id: String, text: String) = change(id) { it.copy(text = text) }
 
     suspend fun delete(id: String) {
+        history.remove(id)
+        undoable.remove(id)
         commit(docs.filterNot { it.id == id })
         withContext(Dispatchers.IO) { storage.removeFolder(id) }
     }
@@ -194,7 +246,59 @@ class Library(private val context: Context) {
         }
     }
 
+    // نسخة احتياطية: ملف مضغوط فيه الفهرس وكل الصفحات
+    suspend fun exportBackup(out: OutputStream) = withContext(Dispatchers.IO) {
+        val current = docs
+        ZipOutputStream(out.buffered()).use { zip ->
+            zip.putNextEntry(ZipEntry(BACKUP_INDEX))
+            zip.write(org.json.JSONArray(current.map { it.toJson() }).toString().toByteArray())
+            zip.closeEntry()
+            current.forEach { doc ->
+                storage.folder(doc.id).listFiles()?.forEach { f ->
+                    zip.putNextEntry(ZipEntry("docs/${doc.id}/${f.name}"))
+                    f.inputStream().use { it.copyTo(zip) }
+                    zip.closeEntry()
+                }
+            }
+        }
+    }
+
+    // الاستعادة تضيف المستندات الناقصة فقط ولا تمس الموجود
+    suspend fun importBackup(input: InputStream): Int {
+        val temp = File(context.cacheDir, "restore").apply { deleteRecursively(); mkdirs() }
+        try {
+            val restored = withContext(Dispatchers.IO) {
+                val base = temp.canonicalPath + File.separator
+                ZipInputStream(input.buffered()).use { zip ->
+                    while (true) {
+                        val e = zip.nextEntry ?: break
+                        val target = File(temp, e.name)
+                        // حماية من مسارات خارج المجلد
+                        if (!target.canonicalPath.startsWith(base) || e.isDirectory) continue
+                        target.parentFile?.mkdirs()
+                        target.outputStream().use { zip.copyTo(it) }
+                    }
+                }
+                val index = File(temp, BACKUP_INDEX)
+                if (!index.exists()) throw IllegalArgumentException("not a backup")
+                val have = docs.map { it.id }.toSet()
+                org.json.JSONArray(index.readText()).objects().map { it.toDoc() }
+                    .filter { it.id !in have && it.id.matches(Regex("[A-Za-z0-9-]+")) }
+                    .filter { d ->
+                        val from = File(temp, "docs/${d.id}")
+                        from.exists() && from.copyRecursively(storage.folder(d.id), overwrite = true)
+                    }
+            }
+            if (restored.isNotEmpty()) commit((restored + docs).sortedByDescending { it.createdAt })
+            return restored.size
+        } finally {
+            withContext(Dispatchers.IO) { temp.deleteRecursively() }
+        }
+    }
+
     companion object {
+        const val BACKUP_INDEX = "capro-backup.json"
+
         fun stamp(): String = SimpleDateFormat("yyyy-MM-dd HH:mm", Locale.ENGLISH).format(Date())
         fun titleFor(mode: ScanMode) = "${mode.label} ${stamp()}"
     }

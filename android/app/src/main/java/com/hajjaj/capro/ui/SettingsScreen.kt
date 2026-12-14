@@ -1,5 +1,16 @@
 package com.hajjaj.capro.ui
 
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Box
+import androidx.compose.material.icons.outlined.CloudDownload
+import androidx.compose.material.icons.outlined.CloudUpload
+import androidx.compose.material.icons.outlined.ManageSearch
+import androidx.compose.material3.HorizontalDivider
+import androidx.compose.ui.platform.LocalContext
+import com.hajjaj.capro.ThemeMode
 import androidx.activity.compose.LocalActivity
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -59,11 +70,41 @@ fun SettingsScreen() {
     val app = LocalApp.current
     val activity = LocalActivity.current as? FragmentActivity
     val scope = rememberCoroutineScope()
+    val context = LocalContext.current
+
+    val exporter = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("application/zip")) { uri ->
+        if (uri == null) return@rememberLauncherForActivityResult
+        app.scope.launch {
+            val ok = app.run("جار تصدير النسخة") {
+                context.contentResolver.openOutputStream(uri)?.use { app.library.exportBackup(it) } ?: error("no stream")
+            }
+            if (ok != null) {
+                Sounds.play(Sound.Success)
+                app.message = "تم حفظ النسخة الاحتياطية"
+            }
+        }
+    }
+    val importer = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
+        if (uri == null) return@rememberLauncherForActivityResult
+        app.scope.launch {
+            val n = app.run("جار الاستعادة") {
+                context.contentResolver.openInputStream(uri)?.use { app.library.importBackup(it) } ?: error("no stream")
+            }
+            when {
+                n == null -> app.message = "الملف ليس نسخة احتياطية من كابرو"
+                n == 0 -> app.message = "كل المستندات موجودة مسبقا"
+                else -> {
+                    Sounds.play(Sound.Success)
+                    app.message = "تمت استعادة $n مستند"
+                }
+            }
+        }
+    }
 
     Scaffold(
-        containerColor = Brand.Ink,
+        containerColor = Brand.Bg,
         contentWindowInsets = WindowInsets(0, 0, 0, 0),
-        topBar = { TopAppBar(title = { Text("الإعدادات") }, colors = TopAppBarDefaults.topAppBarColors(containerColor = Brand.Ink)) },
+        topBar = { TopAppBar(title = { Text("الإعدادات") }, colors = TopAppBarDefaults.topAppBarColors(containerColor = Brand.Bg)) },
     ) { pad ->
       Column(Modifier.padding(pad).fillMaxSize()) {
         Column(
@@ -99,6 +140,64 @@ fun SettingsScreen() {
                     },
                     colors = SwitchDefaults.colors(checkedTrackColor = Brand.Gold, checkedThumbColor = Brand.Ink),
                 )
+            }
+
+            Label("المظهر")
+            Row(
+                Modifier
+                    .fillMaxWidth()
+                    .card()
+                    .padding(12.dp),
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+            ) {
+                ThemeMode.entries.forEach { t ->
+                    val on = app.theme == t
+                    Box(
+                        Modifier
+                            .weight(1f)
+                            .height(44.dp)
+                            .background(if (on) Brand.Gold else Brand.Raised, RoundedCornerShape(12.dp))
+                            .clickable {
+                                Sounds.play(Sound.Tick)
+                                app.updateTheme(t)
+                            },
+                        contentAlignment = Alignment.Center,
+                    ) {
+                        Text(t.label, fontWeight = FontWeight.SemiBold, color = if (on) Brand.Ink else Brand.Text)
+                    }
+                }
+            }
+
+            Label("البحث")
+            Row(
+                Modifier
+                    .fillMaxWidth()
+                    .card()
+                    .padding(16.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Icon(Icons.Outlined.ManageSearch, null, tint = Brand.Gold)
+                Spacer(Modifier.width(14.dp))
+                Column(Modifier.weight(1f)) {
+                    Text("قراءة النص تلقائيا", fontWeight = FontWeight.SemiBold)
+                    Text("للبحث داخل محتوى المستندات", fontSize = 13.sp, color = Brand.Muted)
+                }
+                Switch(
+                    checked = app.autoRead,
+                    onCheckedChange = { app.updateAutoRead(it) },
+                    colors = SwitchDefaults.colors(checkedTrackColor = Brand.Gold, checkedThumbColor = Brand.Ink),
+                )
+            }
+
+            Label("النسخ الاحتياطي")
+            Column(Modifier.fillMaxWidth().card()) {
+                BackupRow(Icons.Outlined.CloudUpload, "تصدير نسخة احتياطية", "ملف واحد يضم كل المستندات") {
+                    if (app.library.docs.isEmpty()) app.message = "لا توجد مستندات للتصدير" else exporter.launch("CAPro-${backupDate()}.zip")
+                }
+                HorizontalDivider(color = Brand.Line)
+                BackupRow(Icons.Outlined.CloudDownload, "استعادة نسخة احتياطية", "تضاف المستندات دون حذف الموجود") {
+                    importer.launch(arrayOf("application/zip", "application/octet-stream", "application/x-zip-compressed"))
+                }
             }
 
             Label("الصوت")
@@ -144,6 +243,26 @@ fun SettingsScreen() {
         }
 
       }
+    }
+}
+
+private fun backupDate() = java.text.SimpleDateFormat("yyyy-MM-dd", java.util.Locale.ENGLISH).format(java.util.Date())
+
+@Composable
+private fun BackupRow(icon: androidx.compose.ui.graphics.vector.ImageVector, title: String, hint: String, onClick: () -> Unit) {
+    Row(
+        Modifier
+            .fillMaxWidth()
+            .clickable(onClick = onClick)
+            .padding(16.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Icon(icon, null, tint = Brand.Gold)
+        Spacer(Modifier.width(14.dp))
+        Column(Modifier.weight(1f)) {
+            Text(title, fontWeight = FontWeight.SemiBold)
+            Text(hint, fontSize = 13.sp, color = Brand.Muted)
+        }
     }
 }
 
