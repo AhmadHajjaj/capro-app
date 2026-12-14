@@ -5,28 +5,46 @@ name: iOS
 on:
   push:
     branches: [main]
-  pull_request:
   workflow_dispatch:
+
+permissions:
+  contents: write
 
 jobs:
   build:
     runs-on: macos-latest
-    defaults:
-      run:
-        working-directory: ios
     steps:
       - uses: actions/checkout@v4
 
       - name: XcodeGen
+        working-directory: ios
         run: |
           brew install xcodegen
           xcodegen
 
       - name: Build
+        working-directory: ios
         run: |
+          set -o pipefail
           xcodebuild build \
             -project CAPro.xcodeproj \
             -scheme CAPro \
             -sdk iphonesimulator \
             -destination 'generic/platform=iOS Simulator' \
-            CODE_SIGNING_ALLOWED=NO
+            CODE_SIGNING_ALLOWED=NO 2>&1 | tee build.log
+
+      # النتيجة في فرع ci-ios: الأخطاء فقط
+      - name: Publish result
+        if: always()
+        run: |
+          mkdir -p out
+          grep -E "error:|\*\* BUILD" ios/build.log | head -300 > out/errors.txt || true
+          tail -n 80 ios/build.log > out/tail.txt 2>/dev/null || true
+          echo "${{ job.status }} ${{ github.sha }}" > out/status.txt
+          cd out
+          git init -q -b ci-ios
+          git config user.name "CAPro CI"
+          git config user.email "ci@users.noreply.github.com"
+          git add -A
+          git commit -qm "build ${{ github.sha }}"
+          git push -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" ci-ios

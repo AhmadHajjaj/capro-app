@@ -5,15 +5,14 @@ name: Android
 on:
   push:
     branches: [main]
-  pull_request:
   workflow_dispatch:
+
+permissions:
+  contents: write
 
 jobs:
   build:
     runs-on: ubuntu-latest
-    defaults:
-      run:
-        working-directory: android
     steps:
       - uses: actions/checkout@v4
 
@@ -28,12 +27,33 @@ jobs:
 
       # ملفات قراءة النص
       - name: Tesseract data
+        working-directory: android
         run: ./fetch-tessdata.sh
 
       - name: Build APK
-        run: gradle assembleDebug --stacktrace
+        working-directory: android
+        run: |
+          set -o pipefail
+          gradle assembleDebug --console=plain --stacktrace 2>&1 | tee build.log
 
       - uses: actions/upload-artifact@v4
+        if: success()
         with:
           name: CAPro-android
           path: android/app/build/outputs/apk/debug/*.apk
+
+      # النتيجة في فرع apk: الملف والسجل
+      - name: Publish result
+        if: always()
+        run: |
+          mkdir -p out
+          cp android/build.log out/ 2>/dev/null || true
+          cp android/app/build/outputs/apk/debug/app-debug.apk out/CAPro.apk 2>/dev/null || true
+          echo "${{ job.status }} ${{ github.sha }}" > out/status.txt
+          cd out
+          git init -q -b apk
+          git config user.name "CAPro CI"
+          git config user.email "ci@users.noreply.github.com"
+          git add -A
+          git commit -qm "build ${{ github.sha }}"
+          git push -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" apk
