@@ -5,7 +5,7 @@ composeBom = "2026.12.00"
 activity = "1.13.0"
 icons = "1.7.8"
 biometric = "1.4.0"
-docScanner = "16.0.0"
+camera = "1.6.2"
 tesseract = "4.9.0"
 exif = "1.4.2"
 
@@ -16,7 +16,10 @@ compose-material3 = { group = "androidx.compose.material3", name = "material3" }
 compose-icons = { group = "androidx.compose.material", name = "material-icons-extended", version.ref = "icons" }
 activity-compose = { group = "androidx.activity", name = "activity-compose", version.ref = "activity" }
 biometric = { group = "androidx.biometric", name = "biometric", version.ref = "biometric" }
-doc-scanner = { group = "com.google.android.gms", name = "play-services-mlkit-document-scanner", version.ref = "docScanner" }
+camera-core = { group = "androidx.camera", name = "camera-core", version.ref = "camera" }
+camera-camera2 = { group = "androidx.camera", name = "camera-camera2", version.ref = "camera" }
+camera-lifecycle = { group = "androidx.camera", name = "camera-lifecycle", version.ref = "camera" }
+camera-view = { group = "androidx.camera", name = "camera-view", version.ref = "camera" }
 exif = { group = "androidx.exifinterface", name = "exifinterface", version.ref = "exif" }
 tesseract = { group = "cz.adaptech.tesseract4android", name = "tesseract4android", version.ref = "tesseract" }
 

@@ -12,6 +12,7 @@ import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.github.takahirom.roborazzi.captureRoboImage
+import com.hajjaj.capro.data.DocFolder
 import com.hajjaj.capro.data.DocKind
 import com.hajjaj.capro.data.PageFilter
 import com.hajjaj.capro.data.ScanDoc
@@ -75,6 +76,8 @@ class ScreensTest {
             Triple("تجديد الإقامة 2026-12-13", 4, false),
             Triple("فاتورة الكهرباء", 2, false),
             Triple("كشف حساب", 2, false),
+            Triple("صورة الهوية", 1, true),
+            Triple("إيصال", 1, false),
         ).mapIndexed { i, (title, count, card) ->
             val id = "doc$i"
             val pages = (0 until count).map { n ->
@@ -82,6 +85,7 @@ class ScreensTest {
                 ScanPage(original = rel, output = rel, filter = PageFilter.Enhanced)
             }
             ScanDoc(id, title, System.currentTimeMillis() - i * 3_600_000L, pages, if (card) DocKind.IdCard else DocKind.Document,
+                folder = if (i >= 6) DocFolder.Images else DocFolder.Pdf,
                 text = if (i == 0) "عقد إيجار\n\nإنه في يوم الأحد الموافق ١٤ ديسمبر ٢٠٢٦ تم الاتفاق بين كل من:\nالطرف الأول (المؤجر): ...\nالطرف الثاني (المستأجر): ...\n\nالبند الأول: مدة العقد سنة واحدة تبدأ من تاريخ توقيعه.\nالبند الثاني: قيمة الإيجار الشهري ... دينار كويتي." else null)
         }
         storage.save(docs)
@@ -108,8 +112,8 @@ class ScreensTest {
     @Test fun editor() = shot("02-editor") { it.open(Screen.Editor("doc0")) }
     @Test fun idcard() = shot("03-idcard") { it.open(Screen.Editor("doc1")) }
     @Test fun text() = shot("04-text") { it.open(Screen.Text("doc0")) }
-    @Test fun templates() = shot("05-templates") { it.section = Section.Templates }
-    @Test fun fill() = shot("06-template-fill") { it.open(Screen.Fill("residency")) }
+    @Test fun camera() = shot("05-camera") { it.open(Screen.Camera()) }
+    @Test fun folder() = shot("06-folder-pdf") { it.open(Screen.Folder(DocFolder.Pdf)) }
     @Test fun merge() = shot("07-merge") { it.section = Section.Merge }
     @Test fun settings() = shot("08-settings") { it.section = Section.Settings }
 

@@ -41,6 +41,7 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.outlined.ArrowBack
 import androidx.compose.material.icons.outlined.AddPhotoAlternate
+import androidx.compose.material.icons.outlined.Crop
 import androidx.compose.material.icons.outlined.ArrowDownward
 import androidx.compose.material.icons.outlined.ArrowUpward
 import androidx.compose.material.icons.outlined.Delete
@@ -136,6 +137,7 @@ fun EditorScreen(docId: String) {
     var adding by remember { mutableStateOf(false) }
     var renaming by remember { mutableStateOf(false) }
     var deleting by remember { mutableStateOf(false) }
+    var cropping by remember { mutableStateOf(false) }
 
     // كل تعديل يُطبّق على نسخة ثم يُحفظ
     fun edit(change: (ScanPage) -> ScanPage) {
@@ -151,10 +153,10 @@ fun EditorScreen(docId: String) {
         }
     }
 
-    val addFromCamera = rememberScanner { uris -> app.scope.launch { app.run("نضيف الصفحات…") { app.library.addPages(doc.id, uris, app.filter) } } }
     val addFromFiles = rememberImporter { uris -> app.scope.launch { app.run("نضيف الصفحات…") { app.library.addPages(doc.id, uris, app.filter) } } }
 
     val tools = buildList {
+        add(Tool(Icons.Outlined.Crop, "قص") { cropping = true })
         add(Tool(Icons.Outlined.RotateRight, "تدوير") { edit { it.copy(turns = (it.turns + 1) % 4) } })
         add(Tool(Icons.Outlined.Draw, "توقيع") { signing = true })
         add(Tool(Icons.Outlined.Verified, "ختم") { sealPicker.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly)) })
@@ -191,12 +193,7 @@ fun EditorScreen(docId: String) {
                     IconButton({ app.back() }) { Icon(Icons.AutoMirrored.Outlined.ArrowBack, "رجوع") }
                 },
                 actions = {
-                    IconButton({
-                        app.scope.launch {
-                            val file = app.run("نجهّز الملف…") { withContext(Dispatchers.IO) { Pdf.make(app.library.storage, doc) } }
-                            if (file != null) Pdf.share(context, file)
-                        }
-                    }) { Icon(Icons.Outlined.IosShare, "مشاركة PDF") }
+                    IconButton({ app.scope.launch { shareDoc(app, context, doc) } }) { Icon(Icons.Outlined.IosShare, "مشاركة") }
                 },
                 colors = TopAppBarDefaults.topAppBarColors(containerColor = Brand.Ink),
             )
@@ -242,6 +239,18 @@ fun EditorScreen(docId: String) {
         }
     }
 
+    // القص يشتغل على الأصل
+    if (cropping) {
+        CropView(
+            app.library.storage.file(page.original),
+            onCancel = { cropping = false },
+            onDone = { out ->
+                cropping = false
+                app.scope.launch { app.run("نقص الصفحة…") { app.library.replaceOriginal(doc.id, page, out) } }
+            },
+        )
+    }
+
     if (signing) {
         SignDialog(onDismiss = { signing = false }) { bmp ->
             signing = false
@@ -269,7 +278,7 @@ fun EditorScreen(docId: String) {
     if (adding) {
         ModalBottomSheet(onDismissRequest = { adding = false }, containerColor = Brand.Surface) {
             Column(Modifier.padding(bottom = 24.dp)) {
-                MenuRow(ScanMode.Document.icon, "من الكاميرا") { adding = false; addFromCamera(ScanMode.Document) }
+                MenuRow(ScanMode.Document.icon, "من الكاميرا") { adding = false; app.open(Screen.Camera(addTo = doc.id)) }
                 MenuRow(Icons.Outlined.AddPhotoAlternate, "من الملفات") { adding = false; addFromFiles() }
             }
         }

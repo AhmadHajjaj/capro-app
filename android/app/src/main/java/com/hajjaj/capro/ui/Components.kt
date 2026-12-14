@@ -45,86 +45,11 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
-import com.google.mlkit.vision.documentscanner.GmsDocumentScannerOptions
-import com.google.mlkit.vision.documentscanner.GmsDocumentScanning
-import com.google.mlkit.vision.documentscanner.GmsDocumentScanningResult
 import com.hajjaj.capro.core.Imaging
 import com.hajjaj.capro.data.ScanMode
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import java.io.File
-
-// ماسح Google: قص الحواف تلقائي
-// إذا ما اشتغل (رام قليلة أو بدون خدمات Google) نفتح كاميرا الجوال العادية
-@Composable
-fun rememberScanner(onResult: (List<Uri>) -> Unit): (ScanMode) -> Unit {
-    val activity = LocalActivity.current
-    val context = LocalContext.current
-    val latest by rememberUpdatedState(onResult)
-
-    val launcher = rememberLauncherForActivityResult(ActivityResultContracts.StartIntentSenderForResult()) { r ->
-        if (r.resultCode == Activity.RESULT_OK) {
-            val result = GmsDocumentScanningResult.fromActivityResultIntent(r.data)
-            latest(result?.pages?.map { it.imageUri }.orEmpty())
-        }
-    }
-
-    // الكاميرا البديلة: صورة وحدة كل مرة، والبطاقة صورتين
-    val shots = remember { mutableStateListOf<Uri>() }
-    var wanted by remember { mutableIntStateOf(1) }
-    var pendingShot by remember { mutableStateOf<Uri?>(null) }
-
-    val camera = rememberLauncherForActivityResult(ActivityResultContracts.TakePicture()) { ok ->
-        val shot = pendingShot
-        if (!ok || shot == null) {
-            if (shots.isNotEmpty()) latest(shots.toList())
-            shots.clear()
-            return@rememberLauncherForActivityResult
-        }
-        shots += shot
-        if (shots.size >= wanted) {
-            latest(shots.toList())
-            shots.clear()
-        }
-    }
-
-    fun shoot() {
-        val dir = File(context.cacheDir, "camera").apply { mkdirs() }
-        val uri = FileProvider.getUriForFile(context, "${context.packageName}.files", File(dir, "${UUID.randomUUID()}.jpg"))
-        pendingShot = uri
-        camera.launch(uri)
-    }
-
-    // نكمل تصوير الوجه الثاني تلقائياً
-    LaunchedEffect(shots.size) {
-        if (shots.isNotEmpty() && shots.size < wanted) shoot()
-    }
-
-    return remember(activity, launcher, camera) {
-        { mode: ScanMode ->
-            val options = GmsDocumentScannerOptions.Builder()
-                .setGalleryImportAllowed(true)
-                .setPageLimit(mode.maxPages)
-                .setResultFormats(GmsDocumentScannerOptions.RESULT_FORMAT_JPEG)
-                .setScannerMode(GmsDocumentScannerOptions.SCANNER_MODE_FULL)
-                .build()
-
-            val fallback = {
-                shots.clear()
-                wanted = if (mode == ScanMode.IdCard) 2 else 1
-                shoot()
-            }
-
-            if (activity == null) {
-                fallback()
-            } else {
-                GmsDocumentScanning.getClient(options).getStartScanIntent(activity)
-                    .addOnSuccessListener { launcher.launch(IntentSenderRequest.Builder(it).build()) }
-                    .addOnFailureListener { fallback() }
-            }
-        }
-    }
-}
 
 // استيراد صور أو PDF
 @Composable

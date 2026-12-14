@@ -2,6 +2,16 @@ package com.hajjaj.capro.ui
 
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.background
+import androidx.compose.material.icons.automirrored.outlined.ArrowBack
+import androidx.compose.material.icons.outlined.Image
+import androidx.compose.material.icons.outlined.PictureAsPdf
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.TopAppBar
+import androidx.compose.material3.TopAppBarDefaults
+import androidx.compose.foundation.layout.size
+import com.hajjaj.capro.data.DocFolder
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -81,13 +91,20 @@ val ScanMode.icon: ImageVector
         ScanMode.Text -> Icons.Outlined.TextSnippet
     }
 
-// المستندات
+// المستندات: مجلدين واستيراد
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
-fun HomeScreen(actions: ScanActions) {
+fun HomeScreen() {
     val app = LocalApp.current
     var query by remember { mutableStateOf("") }
     var menuFor by remember { mutableStateOf<ScanDoc?>(null) }
+
+    val importer = rememberImporter { uris ->
+        if (uris.isNotEmpty()) app.scope.launch {
+            val n = app.run("نستورد…") { app.library.importFiles(uris) }
+            if (n != null && n > 0) app.message = "انحفظ كل ملف في مجلده"
+        }
+    }
 
     val q = query.trim()
     val docs = app.library.docs.let { all ->
@@ -100,7 +117,7 @@ fun HomeScreen(actions: ScanActions) {
         floatingActionButton = {
             if (!isWide()) {
                 ExtendedFloatingActionButton(
-                    onClick = { actions.scan(ScanMode.Document) },
+                    onClick = { app.open(Screen.Camera()) },
                     containerColor = Brand.Gold,
                     contentColor = Brand.Ink,
                     icon = { Icon(Icons.Filled.DocumentScanner, null) },
@@ -143,11 +160,25 @@ fun HomeScreen(actions: ScanActions) {
                         ),
                         modifier = Modifier.fillMaxWidth(),
                     )
-                    LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        items(ScanMode.entries) { mode ->
-                            Chip(mode.label, icon = mode.icon) { actions.scan(mode) }
-                        }
-                        item { Chip("استيراد", icon = Icons.Outlined.UploadFile) { actions.import() } }
+
+                    // المجلدات
+                    Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                        FolderCard(DocFolder.Images, Icons.Outlined.Image, app.library.inFolder(DocFolder.Images).size, Modifier.weight(1f))
+                        FolderCard(DocFolder.Pdf, Icons.Outlined.PictureAsPdf, app.library.inFolder(DocFolder.Pdf).size, Modifier.weight(1f))
+                    }
+
+                    OutlinedButton(
+                        onClick = importer,
+                        modifier = Modifier.fillMaxWidth().height(50.dp),
+                        shape = RoundedCornerShape(16.dp),
+                    ) {
+                        Icon(Icons.Outlined.UploadFile, null, tint = Brand.Gold)
+                        Spacer(Modifier.width(8.dp))
+                        Text("استيراد صور أو PDF", color = Brand.Text)
+                    }
+
+                    if (docs.isNotEmpty()) {
+                        Text(if (q.isEmpty()) "آخر المستندات" else "نتائج البحث", color = Brand.Muted, fontWeight = FontWeight.SemiBold)
                     }
                 }
             }
@@ -155,6 +186,87 @@ fun HomeScreen(actions: ScanActions) {
             if (docs.isEmpty()) {
                 item(span = { GridItemSpan(maxLineSpan) }) { Empty(searching = q.isNotEmpty()) }
             } else {
+                items(docs, key = { it.id }) { doc ->
+                    DocCard(
+                        doc,
+                        Modifier.combinedClickable(
+                            onClick = { app.open(Screen.Editor(doc.id)) },
+                            onLongClick = { menuFor = doc },
+                        ),
+                    )
+                }
+            }
+        }
+    }
+
+    menuFor?.let { doc -> DocMenu(doc) { menuFor = null } }
+}
+
+@Composable
+private fun FolderCard(folder: DocFolder, icon: ImageVector, count: Int, modifier: Modifier) {
+    val app = LocalApp.current
+    Row(
+        modifier
+            .clip(RoundedCornerShape(18.dp))
+            .card(18)
+            .clickable { app.open(Screen.Folder(folder)) }
+            .padding(14.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Box(
+            Modifier
+                .size(42.dp)
+                .background(Brand.Raised, RoundedCornerShape(12.dp)),
+            contentAlignment = Alignment.Center,
+        ) { Icon(icon, null, tint = Brand.Gold) }
+        Spacer(Modifier.width(12.dp))
+        Column {
+            Text(folder.label, fontWeight = FontWeight.SemiBold, maxLines = 1)
+            Text("$count ${if (count == 1) "ملف" else "ملفات"}", fontSize = 12.sp, color = Brand.Muted)
+        }
+    }
+}
+
+// محتوى مجلد
+@OptIn(ExperimentalFoundationApi::class, ExperimentalMaterial3Api::class)
+@Composable
+fun FolderScreen(folder: DocFolder) {
+    val app = LocalApp.current
+    var menuFor by remember { mutableStateOf<ScanDoc?>(null) }
+    val docs = app.library.inFolder(folder)
+
+    val importer = rememberImporter { uris ->
+        if (uris.isNotEmpty()) app.scope.launch { app.run("نستورد…") { app.library.importFiles(uris) } }
+    }
+
+    Scaffold(
+        containerColor = Brand.Ink,
+        topBar = {
+            TopAppBar(
+                title = { Text(folder.label) },
+                navigationIcon = { IconButton({ app.back() }) { Icon(Icons.AutoMirrored.Outlined.ArrowBack, "رجوع") } },
+                actions = { IconButton(importer) { Icon(Icons.Outlined.UploadFile, "استيراد") } },
+                colors = TopAppBarDefaults.topAppBarColors(containerColor = Brand.Ink),
+            )
+        },
+    ) { pad ->
+        if (docs.isEmpty()) {
+            Box(Modifier.padding(pad).fillMaxSize(), contentAlignment = Alignment.Center) {
+                Text(
+                    if (folder == DocFolder.Images) "الصور اللي تستوردها تنحفظ هنا" else "المستندات الممسوحة وملفات PDF تنحفظ هنا",
+                    color = Brand.Muted,
+                    textAlign = TextAlign.Center,
+                    modifier = Modifier.padding(32.dp),
+                )
+            }
+        } else {
+            LazyVerticalGrid(
+                columns = GridCells.Adaptive(158.dp),
+                contentPadding = PaddingValues(20.dp),
+                horizontalArrangement = Arrangement.spacedBy(14.dp),
+                verticalArrangement = Arrangement.spacedBy(14.dp),
+                modifier = Modifier.padding(pad),
+            ) {
                 items(docs, key = { it.id }) { doc ->
                     DocCard(
                         doc,
@@ -229,10 +341,9 @@ fun DocMenu(doc: ScanDoc, onDismiss: () -> Unit) {
 
     ModalBottomSheet(onDismissRequest = onDismiss, containerColor = Brand.Surface) {
         Column(Modifier.padding(bottom = 24.dp)) {
-            MenuRow(Icons.Outlined.IosShare, "مشاركة PDF") {
+            MenuRow(Icons.Outlined.IosShare, if (doc.folder == DocFolder.Images) "مشاركة" else "مشاركة PDF") {
                 app.scope.launch {
-                    val file = app.run("نجهّز الملف…") { withContext(Dispatchers.IO) { Pdf.make(app.library.storage, doc) } }
-                    if (file != null) Pdf.share(context, file)
+                    shareDoc(app, context, doc)
                     onDismiss()
                 }
             }
@@ -251,6 +362,16 @@ fun DocMenu(doc: ScanDoc, onDismiss: () -> Unit) {
         Confirm("حذف «${doc.title}»؟", "ما تقدر ترجعه بعد الحذف.", onDismiss = { deleting = false; onDismiss() }) {
             app.scope.launch { app.library.delete(doc.id) }
         }
+    }
+}
+
+// الصور تتشارك صور، والباقي PDF
+suspend fun shareDoc(app: com.hajjaj.capro.AppState, context: android.content.Context, doc: ScanDoc) {
+    if (doc.folder == DocFolder.Images) {
+        Pdf.shareImages(context, doc.pages.map { app.library.storage.file(it.output) })
+    } else {
+        val file = app.run("نجهّز الملف…") { withContext(Dispatchers.IO) { Pdf.make(app.library.storage, doc) } }
+        if (file != null) Pdf.share(context, file)
     }
 }
 

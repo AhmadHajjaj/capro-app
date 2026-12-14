@@ -46,7 +46,6 @@ import kotlinx.coroutines.launch
 val Section.icon: ImageVector
     get() = when (this) {
         Section.Docs -> Icons.Outlined.Folder
-        Section.Templates -> Icons.Outlined.Dashboard
         Section.Merge -> Icons.Outlined.MergeType
         Section.Settings -> Icons.Outlined.Settings
     }
@@ -61,14 +60,6 @@ fun AppRoot() {
     val snackbar = remember { SnackbarHostState() }
     val wide = isWide()
 
-    val scan = rememberScanner { uris -> app.scope.launch { app.finish(uris, PendingMode.mode) } }
-    val import = rememberImporter { uris -> app.scope.launch { app.finish(uris, ScanMode.Document) } }
-    val actions = remember(scan, import) {
-        ScanActions(
-            scan = { mode -> PendingMode.mode = mode; scan(mode) },
-            import = import,
-        )
-    }
 
     LaunchedEffect(app.message) {
         app.message?.let {
@@ -85,10 +76,11 @@ fun AppRoot() {
             when (top) {
                 is Screen.Editor -> EditorScreen(top.docId)
                 is Screen.Text -> TextScreen(top.docId)
-                is Screen.Fill -> TemplateFillScreen(top.templateId)
+                is Screen.Folder -> FolderScreen(top.folder)
+                is Screen.Camera -> CameraScreen(top.addTo)
             }
         } else {
-            Sections(wide, actions)
+            Sections(wide)
         }
 
         app.busy?.let { BusyOverlay(it) }
@@ -96,21 +88,13 @@ fun AppRoot() {
     }
 }
 
-class ScanActions(val scan: (ScanMode) -> Unit, val import: () -> Unit)
-
-// آخر وضع مسح مختار، حتى نعرفه لما يرجع الماسح
-private object PendingMode {
-    var mode: ScanMode = ScanMode.Document
-}
-
 @Composable
-private fun Sections(wide: Boolean, actions: ScanActions) {
+private fun Sections(wide: Boolean) {
     val app = LocalApp.current
 
     val body: @Composable () -> Unit = {
         when (app.section) {
-            Section.Docs -> HomeScreen(actions)
-            Section.Templates -> TemplatesScreen()
+            Section.Docs -> HomeScreen()
             Section.Merge -> MergeScreen()
             Section.Settings -> SettingsScreen()
         }
@@ -125,7 +109,7 @@ private fun Sections(wide: Boolean, actions: ScanActions) {
                         Spacer(Modifier.height(12.dp))
                         CaproMark(44.dp)
                         Spacer(Modifier.height(20.dp))
-                        FloatingActionButton(onClick = { actions.scan(ScanMode.Document) }, containerColor = Brand.Gold, contentColor = Brand.Ink) {
+                        FloatingActionButton(onClick = { app.open(Screen.Camera()) }, containerColor = Brand.Gold, contentColor = Brand.Ink) {
                             Icon(Icons.Filled.DocumentScanner, "مسح جديد")
                         }
                         Spacer(Modifier.height(12.dp))

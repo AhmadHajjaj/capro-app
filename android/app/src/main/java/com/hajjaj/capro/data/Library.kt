@@ -47,6 +47,48 @@ class Library(private val context: Context) {
         commit(docs.map { if (it.id == id) block(it) else it })
     }
 
+    // الاستيراد: الصور لمجلد صوري، وكل PDF لمجلد ملفات PDF
+    suspend fun importFiles(sources: List<Uri>): Int {
+        val created = withContext(Dispatchers.Default) {
+            sources.mapNotNull { uri ->
+                val id = UUID.randomUUID().toString()
+                val pdf = isPdf(uri)
+                val rels = runCatching { expand(listOf(uri), id) }.getOrDefault(emptyList())
+                if (rels.isEmpty()) return@mapNotNull null
+                val pages = rels.map { ScanPage(original = it, output = it, filter = PageFilter.Original) }
+                ScanDoc(
+                    id = id,
+                    title = displayName(uri) ?: titleFor(ScanMode.Document),
+                    createdAt = System.currentTimeMillis(),
+                    pages = pages,
+                    kind = if (pdf) DocKind.Document else DocKind.Image,
+                    folder = if (pdf) DocFolder.Pdf else DocFolder.Images,
+                )
+            }
+        }
+        if (created.isNotEmpty()) commit(created + docs)
+        return created.size
+    }
+
+    // القص: الأصل يتبدل بالصورة المقصوصة، والتعديلات تنعاد عليه
+    suspend fun replaceOriginal(id: String, page: ScanPage, cropped: File) {
+        val rel = withContext(Dispatchers.IO) { storage.copy(cropped, id) }
+        val old = page.original
+        update(id, page.copy(original = rel))
+        storage.remove(old)
+    }
+
+    fun inFolder(folder: DocFolder) = docs.filter { it.folder == folder }
+
+    private fun isPdf(uri: Uri): Boolean =
+        context.contentResolver.getType(uri) == "application/pdf" || uri.path.orEmpty().endsWith(".pdf", ignoreCase = true)
+
+    private fun displayName(uri: Uri): String? = runCatching {
+        context.contentResolver.query(uri, arrayOf(android.provider.OpenableColumns.DISPLAY_NAME), null, null, null)?.use { c ->
+            if (c.moveToFirst()) c.getString(0)?.substringBeforeLast('.') else null
+        }
+    }.getOrNull()
+
     // مستند جديد
     suspend fun create(sources: List<Uri>, mode: ScanMode, filter: PageFilter): ScanDoc {
         val id = UUID.randomUUID().toString()
@@ -127,9 +169,7 @@ class Library(private val context: Context) {
 
     // صور وملفات PDF إلى صفحات محفوظة، من خيط خلفي
     fun expand(sources: List<Uri>, id: String): List<String> = sources.flatMap { uri ->
-        val type = context.contentResolver.getType(uri).orEmpty()
-        val isPdf = type == "application/pdf" || uri.path.orEmpty().endsWith(".pdf", ignoreCase = true)
-        if (isPdf) {
+        if (isPdf(uri)) {
             Pdf.pages(context, uri).map { storage.writeJpeg(it, id) }
         } else {
             // كل الصيغ (حتى HEIC) تتحول JPEG

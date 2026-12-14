@@ -71,6 +71,22 @@ object Pdf {
         context.startActivity(Intent.createChooser(send, "مشاركة PDF"))
     }
 
+    fun shareImages(context: Context, files: List<File>) {
+        val uris = ArrayList(files.map { copy ->
+            // نسخة في مجلد المشاركة حتى يقدر يقراها التطبيق الثاني
+            val out = File(File(context.cacheDir, "share").apply { mkdirs() }, "${copy.nameWithoutExtension}.jpg")
+            copy.copyTo(out, overwrite = true)
+            FileProvider.getUriForFile(context, "${context.packageName}.files", out)
+        })
+        val send = if (uris.size == 1) {
+            Intent(Intent.ACTION_SEND).putExtra(Intent.EXTRA_STREAM, uris[0])
+        } else {
+            Intent(Intent.ACTION_SEND_MULTIPLE).putParcelableArrayListExtra(Intent.EXTRA_STREAM, uris)
+        }
+        send.setType("image/jpeg").addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+        context.startActivity(Intent.createChooser(send, "مشاركة"))
+    }
+
     fun shareText(context: Context, text: String) {
         val send = Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT, text)
         context.startActivity(Intent.createChooser(send, "مشاركة النص"))

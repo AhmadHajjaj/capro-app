@@ -32,7 +32,13 @@ data class ScanPage(
     val stamps: List<Stamp> = emptyList(),
 )
 
-enum class DocKind { Document, IdCard, Passport, Merged, Template }
+enum class DocKind { Document, IdCard, Passport, Merged, Template, Image }
+
+// المجلدات: كل ملف حسب نوعه
+enum class DocFolder(val label: String) {
+    Images("صوري"),
+    Pdf("ملفات PDF"),
+}
 
 data class ScanDoc(
     val id: String,
@@ -41,6 +47,7 @@ data class ScanDoc(
     val pages: List<ScanPage>,
     val kind: DocKind = DocKind.Document,
     val text: String? = null,
+    val folder: DocFolder = DocFolder.Pdf,
 ) {
     val cover: String? get() = pages.firstOrNull()?.output
 }
@@ -61,6 +68,7 @@ fun ScanDoc.toJson(): JSONObject = JSONObject()
     .put("title", title)
     .put("createdAt", createdAt)
     .put("kind", kind.name)
+    .put("folder", folder.name)
     .put("text", text ?: JSONObject.NULL)
     .put("pages", JSONArray(pages.map { it.toJson() }))
 
@@ -79,6 +87,7 @@ fun JSONObject.toDoc(): ScanDoc = ScanDoc(
     title = getString("title"),
     createdAt = getLong("createdAt"),
     kind = enumOr(optString("kind"), DocKind.Document),
+    folder = enumOr(optString("folder"), DocFolder.Pdf),
     text = if (isNull("text")) null else optString("text"),
     pages = getJSONArray("pages").objects().map { it.toPage() },
 )

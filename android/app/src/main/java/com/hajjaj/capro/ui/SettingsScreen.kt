@@ -101,17 +101,6 @@ fun SettingsScreen() {
             }
             Text("كل المعالجة على جهازك، ولا نرفع أي مستند لأي خادم.", fontSize = 13.sp, color = Brand.Muted)
 
-            Label("الفلتر الافتراضي")
-            FlowRow(
-                Modifier
-                    .fillMaxWidth()
-                    .card()
-                    .padding(14.dp),
-                horizontalArrangement = Arrangement.spacedBy(8.dp),
-            ) {
-                PageFilter.entries.forEach { f -> Chip(f.label, selected = app.filter == f) { app.updateFilter(f) } }
-            }
-
             Label("عن التطبيق")
             Column(
                 Modifier
@@ -125,8 +114,7 @@ fun SettingsScreen() {
                 CaproWordmark(26.sp)
                 Text("كابرو · الماسح الذكي للمستندات العربية", color = Brand.Muted)
                 Spacer(Modifier.height(4.dp))
-                Text("الإصدار 1.0.0", fontSize = 13.sp, color = Brand.Muted)
-                Text("تطوير Ahmed A A Hajjaj", fontWeight = FontWeight.SemiBold)
+                Text("الإصدار 1.1.0", fontSize = 13.sp, color = Brand.Muted)
             }
         }
     }

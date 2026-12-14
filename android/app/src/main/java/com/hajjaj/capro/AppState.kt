@@ -8,6 +8,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.staticCompositionLocalOf
 import com.hajjaj.capro.core.TextReader
+import com.hajjaj.capro.data.DocFolder
 import com.hajjaj.capro.data.Library
 import com.hajjaj.capro.data.PageFilter
 import com.hajjaj.capro.data.ScanMode
@@ -20,7 +21,6 @@ import kotlinx.coroutines.withContext
 
 enum class Section(val title: String) {
     Docs("المستندات"),
-    Templates("القوالب"),
     Merge("دمج PDF"),
     Settings("الإعدادات"),
 }
@@ -29,7 +29,8 @@ enum class Section(val title: String) {
 sealed interface Screen {
     data class Editor(val docId: String) : Screen
     data class Text(val docId: String) : Screen
-    data class Fill(val templateId: String) : Screen
+    data class Folder(val folder: DocFolder) : Screen
+    data class Camera(val addTo: String? = null) : Screen
 }
 
 // حالة التطبيق المشتركة

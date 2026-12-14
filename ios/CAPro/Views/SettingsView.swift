@@ -38,7 +38,6 @@ struct SettingsView: View {
                     Text("الإصدار \(Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? "1.0")")
                         .font(.footnote)
                         .foregroundStyle(Color.muted)
-                    Text("تطوير Ahmed A A Hajjaj").fontWeight(.semibold)
                 }
                 .frame(maxWidth: .infinity)
                 .padding(.vertical, 10)
