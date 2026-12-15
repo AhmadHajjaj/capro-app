@@ -15,6 +15,12 @@ struct SettingsView: View {
                 Text("الخصوصية")
             }
 
+            Section {
+                Toggle(isOn: $settings.sounds) {
+                    Label("أصوات التطبيق", systemImage: "speaker.wave.2")
+                }
+            }
+
             Section("الفلتر الافتراضي") {
                 Picker("الفلتر", selection: $settings.filter) {
                     ForEach(PageFilter.allCases) { Text($0.label).tag($0) }

@@ -74,7 +74,9 @@ struct HomeView: View {
             isPresented: Binding(get: { deleting != nil }, set: { if !$0 { deleting = nil } }),
             titleVisibility: .visible
         ) {
-            Button("حذف", role: .destructive) { if let doc = deleting { library.delete(doc.id) } }
+            Button("حذف", role: .destructive) {
+                if let doc = deleting { library.delete(doc.id); Sounds.play(.delete) }
+            }
         } message: {
             Text("لا يمكن استعادته بعد الحذف")
         }

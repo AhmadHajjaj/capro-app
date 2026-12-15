@@ -15,9 +15,18 @@ final class Settings: ObservableObject {
         didSet { UserDefaults.standard.set(captureQuality.rawValue, forKey: "captureQuality") }
     }
 
+    @Published var sounds: Bool {
+        didSet {
+            UserDefaults.standard.set(sounds, forKey: "sounds")
+            Sounds.enabled = sounds
+        }
+    }
+
     init() {
         let defaults = UserDefaults.standard
         lock = defaults.bool(forKey: "lock")
+        sounds = defaults.object(forKey: "sounds") as? Bool ?? true
+        Sounds.enabled = sounds
         filter = PageFilter(rawValue: defaults.string(forKey: "filter") ?? "") ?? .enhanced
         captureQuality = CaptureQuality(rawValue: defaults.string(forKey: "captureQuality") ?? "") ?? .standard
     }

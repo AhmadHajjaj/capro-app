@@ -21,6 +21,7 @@ final class Flow: ObservableObject {
         do {
             try await work()
         } catch {
+            Sounds.play(.error)
             message = "حدث خطأ يرجى المحاولة مرة أخرى"
         }
     }
@@ -34,6 +35,7 @@ final class Flow: ObservableObject {
             created = try await library.create(sources, mode: mode, filter: settings.filter)
         }
         guard let doc = created else { return }
+        Sounds.play(.success)
 
         if mode == .text {
             await run("جار قراءة النص") {

@@ -66,8 +66,8 @@ struct CameraView: View {
 
             if mode == .document {
                 HStack(spacing: 0) {
-                    modeButton("فردي", on: !batch) { batch = false }
-                    modeButton("دفعة", on: batch) { batch = true }
+                    modeButton("فردي", on: !batch) { Sounds.play(.tick); batch = false }
+                    modeButton("دفعة", on: batch) { Sounds.play(.tick); batch = true }
                 }
                 .background(.black.opacity(0.6), in: Capsule())
             }
@@ -103,7 +103,7 @@ struct CameraView: View {
             HStack(spacing: 8) {
                 ForEach(PageFilter.allCases) { f in
                     let on = settings.filter == f
-                    Button { settings.filter = f } label: {
+                    Button { Sounds.play(.tick); settings.filter = f } label: {
                         Text(f.label)
                             .font(.footnote.weight(.semibold))
                             .foregroundStyle(on ? Color.black : Color.white)
@@ -145,6 +145,7 @@ struct CameraView: View {
     private func shoot() {
         guard !busy else { return }
         busy = true
+        Sounds.play(.shutter)
         camera.capture { image in
             busy = false
             guard let image else { return }

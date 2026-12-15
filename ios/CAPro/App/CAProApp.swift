@@ -10,6 +10,10 @@ struct CAProApp: App {
     @StateObject private var settings = Settings()
     @StateObject private var flow = Flow()
 
+    init() {
+        Sounds.setup()
+    }
+
     var body: some Scene {
         WindowGroup {
             LockGate {
