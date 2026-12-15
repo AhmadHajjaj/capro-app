@@ -20,10 +20,10 @@ struct SignView: View {
                 .foregroundStyle(Color.muted)
 
             Button("اعتماد التوقيع", action: done)
-                .buttonStyle(GoldButtonStyle())
+                .buttonStyle(AccentButtonStyle())
         }
         .padding()
-        .background(Color.ink)
+        .background(Color.bg)
         .navigationTitle("التوقيع")
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {

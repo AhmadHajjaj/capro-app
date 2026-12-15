@@ -46,7 +46,7 @@ struct HomeView: View {
             }
             .padding(20)
         }
-        .background(Color.ink)
+        .background(Color.bg)
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {
             ToolbarItem(placement: .navigationBarLeading) {
@@ -107,10 +107,10 @@ struct HomeView: View {
                 ScanMenu {
                     Label("مسح جديد", systemImage: "doc.viewfinder")
                         .font(.headline)
-                        .foregroundStyle(Color.ink)
+                        .foregroundStyle(Color.onAccent)
                         .padding(.horizontal, 28)
                         .frame(minHeight: 52)
-                        .background(Color.gold, in: Capsule())
+                        .background(Color.accent, in: Capsule())
                 }
                 .padding(.top, 8)
             }

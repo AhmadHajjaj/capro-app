@@ -31,7 +31,7 @@ struct TextResultView: View {
             }
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
-        .background(Color.ink)
+        .background(Color.bg)
         .navigationTitle("النص المستخرج")
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {

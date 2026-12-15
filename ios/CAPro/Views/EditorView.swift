@@ -64,7 +64,7 @@ struct EditorView: View {
                 }
             }
         }
-        .background(Color.ink)
+        .background(Color.bg)
         .navigationTitle(doc.title)
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {
@@ -149,7 +149,7 @@ struct EditorView: View {
                     .font(.footnote.weight(.semibold))
                     .padding(.horizontal, 12)
                     .padding(.vertical, 5)
-                    .background(Color.ink.opacity(0.85), in: Capsule())
+                    .background(Color.bg.opacity(0.85), in: Capsule())
                     .padding(.bottom, 10)
             }
         }

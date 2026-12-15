@@ -24,7 +24,7 @@ struct SettingsView: View {
             if !TextReader.supportsArabic {
                 Section {
                     Label("قراءة النص العربي تتطلب تحديث نظام الجهاز", systemImage: "exclamationmark.triangle")
-                        .foregroundStyle(Color.gold)
+                        .foregroundStyle(Color.accent)
                 }
             }
 
@@ -42,7 +42,7 @@ struct SettingsView: View {
             }
         }
         .scrollContentBackground(.hidden)
-        .background(Color.ink)
+        .background(Color.bg)
         .navigationTitle("الإعدادات")
     }
 
@@ -75,13 +75,13 @@ struct LockView: View {
             } label: {
                 Label("فتح", systemImage: "faceid")
             }
-            .buttonStyle(GoldButtonStyle())
+            .buttonStyle(AccentButtonStyle())
             .frame(maxWidth: 240)
             .padding(.top, 20)
             .disabled(trying)
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
-        .background(Color.ink)
+        .background(Color.bg)
         .task { await unlock() }
     }
 

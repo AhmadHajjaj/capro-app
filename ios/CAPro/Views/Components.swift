@@ -45,7 +45,7 @@ struct BusyOverlay: View {
         ZStack {
             Color.black.opacity(0.45).ignoresSafeArea()
             HStack(spacing: 14) {
-                ProgressView().tint(.gold)
+                ProgressView().tint(.accent)
                 Text(label).font(.headline)
             }
             .padding(.horizontal, 24)
@@ -85,14 +85,14 @@ struct Chip: View {
     var body: some View {
         Button(action: action) {
             HStack(spacing: 6) {
-                if let symbol { Image(systemName: symbol).foregroundStyle(selected ? Color.ink : Color.gold) }
+                if let symbol { Image(systemName: symbol).foregroundStyle(selected ? Color.bg : Color.accent) }
                 Text(title).fontWeight(.semibold)
             }
             .font(.subheadline)
-            .foregroundStyle(selected ? Color.ink : Color.text)
+            .foregroundStyle(selected ? Color.bg : Color.text)
             .padding(.horizontal, 14)
             .frame(minHeight: 40)
-            .background(selected ? Color.gold : Color.surface, in: Capsule())
+            .background(selected ? Color.accent : Color.surface, in: Capsule())
             .overlay(Capsule().stroke(selected ? Color.clear : Color.line))
         }
         .buttonStyle(.plain)

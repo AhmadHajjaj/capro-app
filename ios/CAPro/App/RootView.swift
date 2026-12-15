@@ -43,7 +43,7 @@ struct RootView: View {
                         Button { flow.scan(.document) } label: {
                             Label("مسح جديد", systemImage: "doc.viewfinder")
                         }
-                        .buttonStyle(GoldButtonStyle())
+                        .buttonStyle(AccentButtonStyle())
                         .padding()
                     }
                 } detail: {

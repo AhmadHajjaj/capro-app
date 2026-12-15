@@ -39,6 +39,10 @@ targets:
         CFBundleLocalizations: [ar, en]
         NSCameraUsageDescription: نحتاج الكاميرا لتصوير المستندات
         NSFaceIDUsageDescription: لقفل مستنداتك ببصمة الوجه
+        UIAppFonts:
+          - alexandria_bold.ttf
+          - alexandria_medium.ttf
+          - alexandria_semibold.ttf
         UILaunchScreen:
           UIColorName: LaunchBackground
         UIUserInterfaceStyle: Dark

@@ -59,14 +59,14 @@ struct MergeView: View {
                 Section {
                     TextField("اسم الملف", text: $title)
                     Button("دمج \(items.count) صفحة", action: merge)
-                        .buttonStyle(GoldButtonStyle())
+                        .buttonStyle(AccentButtonStyle())
                         .listRowBackground(Color.clear)
                         .listRowInsets(EdgeInsets())
                 }
             }
         }
         .scrollContentBackground(.hidden)
-        .background(Color.ink)
+        .background(Color.bg)
         .environment(\.editMode, .constant(items.isEmpty ? .inactive : .active))
         .navigationTitle("دمج PDF")
         .sheet(isPresented: $pickingDocs) {

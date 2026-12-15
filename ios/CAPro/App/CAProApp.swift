@@ -21,7 +21,7 @@ struct CAProApp: App {
             .environmentObject(flow)
             .environment(\.layoutDirection, .rightToLeft)
             .environment(\.locale, Locale(identifier: "ar"))
-            .tint(.gold)
+            .tint(.accent)
             .preferredColorScheme(.dark)
         }
     }
@@ -43,7 +43,7 @@ struct LockGate<Content: View>: View {
     var body: some View {
         Group {
             switch locked {
-            case .none: Color.ink.ignoresSafeArea()
+            case .none: Color.bg.ignoresSafeArea()
             case .some(true): LockView { locked = false }
             case .some(false): content
             }
@@ -74,7 +74,7 @@ struct CaptureShield: ViewModifier {
             .overlay {
                 if captured {
                     ZStack {
-                        Color.ink.ignoresSafeArea()
+                        Color.bg.ignoresSafeArea()
                         VStack(spacing: 14) {
                             CaproMark(size: 72)
                             Text("المحتوى مخفي أثناء تسجيل الشاشة").foregroundStyle(Color.muted)
