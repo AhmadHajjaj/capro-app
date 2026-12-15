@@ -97,7 +97,7 @@ fun SettingsScreen() {
                         if (!on) {
                             app.updateLock(false)
                         } else if (activity == null || !AppLock.available(activity)) {
-                            app.message = "هذا الجهاز لا يدعم القفل"
+                            app.message = "الجهاز لا يدعم القفل"
                         } else {
                             // نتأكد من صاحب الجهاز قبل التفعيل
                             scope.launch { if (AppLock.unlock(activity)) app.updateLock(true) }
@@ -166,7 +166,7 @@ fun SettingsScreen() {
                 Spacer(Modifier.width(14.dp))
                 Column(Modifier.weight(1f)) {
                     Text("أصوات التطبيق", fontWeight = FontWeight.SemiBold)
-                    Text("تتوقف تلقائيا في الوضع الصامت", fontSize = 13.sp, color = Brand.Muted)
+                    Text("تتوقف في الوضع الصامت", fontSize = 13.sp, color = Brand.Muted)
                 }
                 Switch(
                     checked = app.sounds,

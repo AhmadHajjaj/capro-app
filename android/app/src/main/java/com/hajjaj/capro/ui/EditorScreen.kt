@@ -162,7 +162,7 @@ fun EditorScreen(docId: String) {
     val askStorage = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { ok ->
         if (ok) app.scope.launch {
             val saved = withContext(Dispatchers.IO) { Gallery.save(context, app.library.storage.file(page.output), doc.title) }
-            app.message = if (saved) "تم حفظ الصورة في معرض الصور" else "تعذر حفظ الصورة"
+            app.message = if (saved) "تم حفظ الصورة" else "تعذر حفظ الصورة"
         }
     }
     fun saveToGallery() {
@@ -175,7 +175,7 @@ fun EditorScreen(docId: String) {
         app.scope.launch {
             val saved = withContext(Dispatchers.IO) { Gallery.save(context, app.library.storage.file(page.output), doc.title) }
             if (saved) Sounds.play(Sound.Success)
-            app.message = if (saved) "تم حفظ الصورة في معرض الصور" else "تعذر حفظ الصورة"
+            app.message = if (saved) "تم حفظ الصورة" else "تعذر حفظ الصورة"
         }
     }
 
@@ -193,7 +193,7 @@ fun EditorScreen(docId: String) {
         }
     }
 
-    val addFromFiles = rememberImporter { uris -> app.scope.launch { app.run("جار إضافة الصفحات") { app.library.addPages(doc.id, uris, app.filter) } } }
+    val addFromFiles = rememberImporter { uris -> app.scope.launch { app.run("جار الإضافة") { app.library.addPages(doc.id, uris, app.filter) } } }
 
     val tools = buildList {
         add(Tool(Icons.Outlined.Crop, "قص") { cropping = true })
@@ -345,7 +345,7 @@ fun EditorScreen(docId: String) {
                 if (stampAll && fresh != null) {
                     stampAll = false
                     app.scope.launch {
-                        val ok = app.run("جار تطبيق العلامة على كل الصفحات") { app.library.stampAll(doc.id, page.copy(stamps = stamps), fresh) }
+                        val ok = app.run("جار تطبيق العلامة") { app.library.stampAll(doc.id, page.copy(stamps = stamps), fresh) }
                         if (ok != null) Sounds.play(Sound.Success)
                     }
                 } else {
@@ -377,7 +377,7 @@ fun EditorScreen(docId: String) {
         val last = doc.pages.size == 1
         Confirm(
             if (last) "حذف المستند" else "حذف الصفحة ${index + 1}",
-            if (last) "هذه آخر صفحة وسيحذف المستند بالكامل" else "لا يمكن استعادتها بعد الحذف",
+            if (last) "آخر صفحة وسيُحذف المستند" else "لا يمكن التراجع عن الحذف",
             onDismiss = { deleting = false },
         ) {
             Sounds.play(Sound.Delete)
@@ -477,7 +477,7 @@ private fun PagesSheet(doc: ScanDoc, onDismiss: () -> Unit) {
     ) { from, to -> pages.add(to, pages.removeAt(from)) }
 
     ModalBottomSheet(onDismissRequest = onDismiss, containerColor = Brand.Surface) {
-        Text("اضغط مطولا على الصفحة واسحبها لتغيير الترتيب", fontSize = 12.sp, color = Brand.Muted, modifier = Modifier.padding(horizontal = 20.dp, vertical = 4.dp))
+        Text("اسحب الصفحة لتغيير ترتيبها", fontSize = 12.sp, color = Brand.Muted, modifier = Modifier.padding(horizontal = 20.dp, vertical = 4.dp))
         LazyColumn(
             Modifier.padding(horizontal = 16.dp).dragContainer(drag),
             state = listState,

@@ -34,7 +34,7 @@ object TextReader {
             return images.filter { it.exists() }.map { f ->
                 api.setImage(f)
                 clean(api.getUTF8Text().orEmpty()).also { api.clear() }
-            }.filter { it.isNotBlank() }.joinToString("\n\n— — —\n\n")
+            }.filter { it.isNotBlank() }.joinToString("\n\n")
         } finally {
             api.recycle()
         }

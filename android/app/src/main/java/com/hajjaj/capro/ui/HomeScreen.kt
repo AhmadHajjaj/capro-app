@@ -258,7 +258,7 @@ fun FolderScreen(folder: DocFolder) {
         if (docs.isEmpty()) {
             Box(Modifier.padding(pad).fillMaxSize(), contentAlignment = Alignment.Center) {
                 Text(
-                    if (folder == DocFolder.Images) "تحفظ الصور المستوردة في هذا المجلد" else "تحفظ المستندات الممسوحة وملفات PDF في هذا المجلد",
+                    if (folder == DocFolder.Images) "مجلد الصور المستوردة" else "مجلد المستندات وملفات PDF",
                     color = Brand.Muted,
                     textAlign = TextAlign.Center,
                     modifier = Modifier.padding(32.dp),
@@ -328,7 +328,7 @@ private fun Empty(searching: Boolean) {
         Spacer(Modifier.height(6.dp))
         Text(if (searching) "لا توجد نتائج" else "لا توجد مستندات بعد", fontSize = 18.sp, fontWeight = FontWeight.Bold)
         Text(
-            if (searching) "جرب كلمة بحث أخرى" else "اضغط على زر المسح لتصوير مستندك الأول",
+            if (searching) "جرّب كلمة أخرى" else "اضغط مسح لتصوير أول مستند",
             color = Brand.Muted,
             textAlign = TextAlign.Center,
         )
@@ -370,7 +370,7 @@ fun DocMenu(doc: ScanDoc, onDismiss: () -> Unit) {
     }
 
     if (deleting) {
-        Confirm("حذف ${doc.title}", "لا يمكن استعادته بعد الحذف", onDismiss = { deleting = false; onDismiss() }) {
+        Confirm("حذف ${doc.title}", "لا يمكن التراجع عن الحذف", onDismiss = { deleting = false; onDismiss() }) {
             Sounds.play(Sound.Delete)
             app.scope.launch { app.library.delete(doc.id) }
         }
@@ -443,7 +443,7 @@ fun ShareSheet(doc: ScanDoc, onDismiss: () -> Unit) {
                     onValueChange = { v -> password = v.filter { it.code in 33..126 }.take(32) },
                     singleLine = true,
                     label = { Text("كلمة السر") },
-                    supportingText = { Text("أحرف إنجليزية أو أرقام ولا تقل عن 4") },
+                    supportingText = { Text("4 أحرف أو أرقام على الأقل") },
                     visualTransformation = PasswordVisualTransformation(),
                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password),
                     modifier = Modifier.fillMaxWidth(),

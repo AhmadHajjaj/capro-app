@@ -48,9 +48,9 @@ private class Intro(val icon: ImageVector, val title: String, val body: String)
 
 // التعريف: يظهر مرة وحدة عند أول تشغيل
 private val intro = listOf(
-    Intro(Icons.Outlined.DocumentScanner, "مسح ذكي", "صور المستند ويضبط التطبيق الحواف والأبعاد تلقائيا"),
-    Intro(Icons.Outlined.Draw, "توقيع وختم وقوالب", "وقع على مستنداتك وأضف ختمك وجهز معاملاتك بخطوات واضحة"),
-    Intro(Icons.Outlined.Lock, "خصوصية تامة", "كل المعالجة على جهازك ويمكنك قفل التطبيق بالبصمة"),
+    Intro(Icons.Outlined.DocumentScanner, "مسح ذكي", "ضبط الحواف والأبعاد تلقائيا"),
+    Intro(Icons.Outlined.Draw, "توقيع وختم وعلامة مائية", "وقّع وختم مستنداتك بسهولة"),
+    Intro(Icons.Outlined.Lock, "خصوصية تامة", "كل المعالجة تتم على جهازك"),
 )
 
 @Composable

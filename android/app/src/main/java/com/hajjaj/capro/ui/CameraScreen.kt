@@ -188,7 +188,7 @@ fun CameraScreen(addTo: String?) {
         app.back()
         app.scope.launch {
             if (addTo != null) {
-                if (app.run("جار إضافة الصفحات") { app.library.addPages(addTo, list, app.filter) } != null) Sounds.play(Sound.Success)
+                if (app.run("جار الإضافة") { app.library.addPages(addTo, list, app.filter) } != null) Sounds.play(Sound.Success)
             } else {
                 app.finish(list, scanMode)
             }
@@ -227,7 +227,7 @@ fun CameraScreen(addTo: String?) {
 
                 override fun onError(e: ImageCaptureException) {
                     busy = false
-                    app.message = "تعذر التصوير يرجى المحاولة مرة أخرى"
+                    app.message = "فشل التصوير"
                 }
             },
         )
@@ -263,7 +263,7 @@ fun CameraScreen(addTo: String?) {
                     AndroidView({ preview }, Modifier.fillMaxSize())
                 } else {
                     Text(
-                        "يلزم السماح باستخدام الكاميرا للتصوير",
+                        "يلزم السماح باستخدام الكاميرا",
                         color = Brand.Muted,
                         textAlign = TextAlign.Center,
                         modifier = Modifier.align(Alignment.Center).padding(32.dp).clickable { askCamera.launch(Manifest.permission.CAMERA) },

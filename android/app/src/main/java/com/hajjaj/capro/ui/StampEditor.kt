@@ -102,7 +102,7 @@ fun StampEditor(page: ScanPage, newMark: Pair<String, Float>?, onCancel: () -> U
             .systemBarsPadding(),
     ) {
         Text(
-            "اسحب بإصبع واحد وكبّر أو دوّر بإصبعين",
+            "تحريك وتكبير وتدوير بالأصابع",
             color = Brand.Muted,
             fontSize = 13.sp,
             modifier = Modifier.align(Alignment.CenterHorizontally).padding(top = 12.dp),

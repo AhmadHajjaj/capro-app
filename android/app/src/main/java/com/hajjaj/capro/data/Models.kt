@@ -62,7 +62,7 @@ data class ScanDoc(
 
 // أوضاع المسح
 enum class ScanMode(val label: String, val hint: String) {
-    Document("مستند", "صفحة أو أكثر مع ضبط تلقائي"),
+    Document("مستند", "صفحة أو أكثر"),
     Text("قراءة نص", "استخراج النص من الصورة"),
 }
 

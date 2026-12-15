@@ -120,7 +120,7 @@ fun MergeScreen() {
 
             if (items.isEmpty()) {
                 Text(
-                    "اختر المستندات أو ملفات PDF ثم رتبها وادمجها في ملف واحد",
+                    "اختر الملفات ورتبها ثم ادمجها",
                     color = Brand.Muted,
                     textAlign = TextAlign.Center,
                     modifier = Modifier.fillMaxWidth().padding(top = 80.dp),
@@ -128,7 +128,7 @@ fun MergeScreen() {
             } else {
                 val listState = rememberLazyListState()
                 val drag = rememberDragState(listState) { from, to -> items.add(to, items.removeAt(from)) }
-                Text("اضغط مطولا على الصفحة واسحبها لتغيير الترتيب", fontSize = 12.sp, color = Brand.Muted, modifier = Modifier.padding(top = 12.dp))
+                Text("اسحب الصفحة لتغيير ترتيبها", fontSize = 12.sp, color = Brand.Muted, modifier = Modifier.padding(top = 12.dp))
                 LazyColumn(
                     Modifier.weight(1f).dragContainer(drag),
                     state = listState,
@@ -188,7 +188,7 @@ fun MergeScreen() {
         DocPicker(app.library.docs, onDismiss = { picking = false }) { docs ->
             docs.forEach { doc ->
                 doc.pages.forEachIndexed { i, p ->
-                    items += MergeItem(app.library.storage.file(p.output), "${doc.title} · ${i + 1}")
+                    items += MergeItem(app.library.storage.file(p.output), "${doc.title} ${i + 1}")
                 }
             }
         }

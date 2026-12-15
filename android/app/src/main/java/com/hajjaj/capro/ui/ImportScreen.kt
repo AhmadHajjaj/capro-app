@@ -163,7 +163,7 @@ fun ImportScreen(picked: List<Uri>) {
         Column(Modifier.padding(pad).fillMaxSize()) {
             Text(
                 if (picked1 != null) "اختر الصورة التي تريد تبديل مكانها مع الصورة ${picked1!! + 1}"
-                else "اسحب الصورة فوق أخرى لتبديل مكانيهما أو المس صورتين بالتتابع",
+                else "اسحب صورة فوق أخرى أو المس صورتين",
                 color = Brand.Muted,
                 fontSize = 13.sp,
                 modifier = Modifier.padding(horizontal = 20.dp, vertical = 8.dp),

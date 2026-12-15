@@ -159,11 +159,11 @@ class AppState(context: Context) {
         } catch (e: CancellationException) {
             throw e
         } catch (e: OutOfMemoryError) {
-            message = "حجم الصورة أكبر من ذاكرة الجهاز المتاحة"
+            message = "ذاكرة الجهاز لا تكفي"
             null
         } catch (e: Exception) {
             Sounds.play(Sound.Error)
-            message = "حدث خطأ يرجى المحاولة مرة أخرى"
+            message = "حدث خطأ أثناء العملية"
             null
         } finally {
             busy = null
