@@ -126,7 +126,7 @@ fun HomeScreen() {
                 ExtendedFloatingActionButton(
                     onClick = { app.open(Screen.Camera()) },
                     containerColor = Brand.Accent,
-                    contentColor = Brand.Ink,
+                    contentColor = Brand.OnAccent,
                     icon = { Icon(Icons.Filled.DocumentScanner, null) },
                     text = { Text("مسح", fontWeight = FontWeight.Bold) },
                 )
@@ -436,7 +436,7 @@ fun ShareSheet(doc: ScanDoc, onDismiss: () -> Unit) {
                 Switch(
                     checked = locking,
                     onCheckedChange = { locking = it },
-                    colors = SwitchDefaults.colors(checkedTrackColor = Brand.Accent, checkedThumbColor = Brand.Ink),
+                    colors = SwitchDefaults.colors(checkedTrackColor = Brand.Accent, checkedThumbColor = Brand.OnAccent),
                 )
             }
             if (locking) {
@@ -460,7 +460,7 @@ fun ShareSheet(doc: ScanDoc, onDismiss: () -> Unit) {
                 enabled = valid,
                 modifier = Modifier.fillMaxWidth().height(54.dp),
                 shape = RoundedCornerShape(16.dp),
-                colors = ButtonDefaults.buttonColors(containerColor = Brand.Accent, contentColor = Brand.Ink),
+                colors = ButtonDefaults.buttonColors(containerColor = Brand.Accent, contentColor = Brand.OnAccent),
             ) {
                 Icon(Icons.Outlined.IosShare, null)
                 Spacer(Modifier.width(8.dp))

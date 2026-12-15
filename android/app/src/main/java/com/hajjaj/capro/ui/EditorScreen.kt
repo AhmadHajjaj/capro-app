@@ -547,7 +547,7 @@ private fun SignDialog(onDismiss: () -> Unit, onDone: (Bitmap) -> Unit) {
                     onClick = { exportSignature(strokes, ink)?.let(onDone) },
                     modifier = Modifier.fillMaxWidth().height(52.dp),
                     shape = RoundedCornerShape(16.dp),
-                    colors = ButtonDefaults.buttonColors(containerColor = Brand.Accent, contentColor = Brand.Ink),
+                    colors = ButtonDefaults.buttonColors(containerColor = Brand.Accent, contentColor = Brand.OnAccent),
                 ) { Text("اعتماد التوقيع", fontWeight = FontWeight.Bold) }
             }
         }

@@ -385,7 +385,7 @@ fun CameraScreen(addTo: String?) {
                     val on = app.filter == f
                     Text(
                         f.label,
-                        color = if (on) Brand.Ink else Color.White,
+                        color = if (on) Brand.OnAccent else Color.White,
                         fontSize = 13.sp,
                         fontWeight = FontWeight.SemiBold,
                         modifier = Modifier
@@ -456,7 +456,7 @@ fun CameraScreen(addTo: String?) {
                         Button(
                             onClick = { finishNormal(shots.toList()); shots.clear() },
                             shape = RoundedCornerShape(14.dp),
-                            colors = ButtonDefaults.buttonColors(containerColor = Brand.Accent, contentColor = Brand.Ink),
+                            colors = ButtonDefaults.buttonColors(containerColor = Brand.Accent, contentColor = Brand.OnAccent),
                         ) { Text("تم ${shots.size}", fontWeight = FontWeight.Bold) }
                     }
                 }
@@ -501,7 +501,7 @@ fun CameraScreen(addTo: String?) {
 private fun Toggle(label: String, on: Boolean, onClick: () -> Unit) {
     Text(
         label,
-        color = if (on) Brand.Ink else Color.White,
+        color = if (on) Brand.OnAccent else Color.White,
         fontSize = 13.sp,
         fontWeight = FontWeight.SemiBold,
         modifier = Modifier

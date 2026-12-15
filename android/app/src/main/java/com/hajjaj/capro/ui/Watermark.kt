@@ -139,7 +139,7 @@ fun WatermarkDialog(pages: Int, onDismiss: () -> Unit, onDone: (Bitmap, Boolean)
                     Switch(
                         checked = all,
                         onCheckedChange = { all = it },
-                        colors = SwitchDefaults.colors(checkedTrackColor = Brand.Accent, checkedThumbColor = Brand.Ink),
+                        colors = SwitchDefaults.colors(checkedTrackColor = Brand.Accent, checkedThumbColor = Brand.OnAccent),
                     )
                 }
             }

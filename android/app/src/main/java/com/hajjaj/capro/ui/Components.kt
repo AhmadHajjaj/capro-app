@@ -124,14 +124,14 @@ fun Chip(title: String, selected: Boolean = false, icon: ImageVector? = null, on
         onClick = onClick,
         label = { Text(title, fontWeight = FontWeight.SemiBold) },
         leadingIcon = if (icon == null) null else {
-            { Icon(icon, null, Modifier.size(18.dp), tint = if (selected) Brand.Ink else Brand.Accent) }
+            { Icon(icon, null, Modifier.size(18.dp), tint = if (selected) Brand.OnAccent else Brand.Accent) }
         },
         shape = RoundedCornerShape(50),
         colors = FilterChipDefaults.filterChipColors(
             containerColor = Brand.Surface,
             labelColor = Brand.Text,
             selectedContainerColor = Brand.Accent,
-            selectedLabelColor = Brand.Ink,
+            selectedLabelColor = Brand.OnAccent,
         ),
         border = FilterChipDefaults.filterChipBorder(
             enabled = true,

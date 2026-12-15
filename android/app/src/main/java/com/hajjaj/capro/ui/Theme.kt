@@ -46,20 +46,22 @@ import kotlin.math.atan2
 object Brand {
     var dark by mutableStateOf(true)
 
-    // الحبر ثابت: لون الكتابة فوق الأزرق
+    // الحبر ثابت للخلفية الداكنة
     val Ink = Color(0xFF0F1115)
-    // أزرق العدسة من الأيقونة
-    val Lens get() = if (dark) Color(0xFF38BDF8) else Color(0xFF0B8CC7)
-    val Bg get() = if (dark) Ink else Color(0xFFF4F5F8)
-    val Surface get() = if (dark) Color(0xFF121722) else Color(0xFFFFFFFF)
-    val Raised get() = if (dark) Color(0xFF1A2030) else Color(0xFFEDEFF4)
-    val Line get() = if (dark) Color(0xFF222936) else Color(0xFFDCE0E8)
-    // لون التمييز: أزرق العدسة
-    val Accent get() = if (dark) Color(0xFF3AA9DF) else Color(0xFF0B8CC7)
-    val Teal get() = if (dark) Color(0xFF3CC9B8) else Color(0xFF1F9E8F)
-    val Text get() = if (dark) Color(0xFFF3F5F9) else Color(0xFF131824)
-    val Muted get() = if (dark) Color(0xFFAEB6C6) else Color(0xFF5C6577)
-    val Danger get() = if (dark) Color(0xFFFF6B6B) else Color(0xFFD64242)
+    // الفاتح رمادي ناعم بدل الأبيض الساطع حتى لا يرهق العين
+    val Bg get() = if (dark) Ink else Color(0xFFE8EBF0)
+    val Surface get() = if (dark) Color(0xFF121722) else Color(0xFFF3F5F8)
+    val Raised get() = if (dark) Color(0xFF1A2030) else Color(0xFFDDE2E9)
+    val Line get() = if (dark) Color(0xFF222936) else Color(0xFFCCD3DD)
+    // لون التمييز: أزرق العدسة، وبالفاتح أزرق أعمق وأهدأ
+    val Accent get() = if (dark) Color(0xFF3AA9DF) else Color(0xFF2B6E9E)
+    // الكتابة فوق لون التمييز
+    val OnAccent get() = if (dark) Ink else Color.White
+    val Lens get() = if (dark) Color(0xFF38BDF8) else Color(0xFF2B79AE)
+    val Teal get() = if (dark) Color(0xFF3CC9B8) else Color(0xFF2A8A7E)
+    val Text get() = if (dark) Color(0xFFF3F5F9) else Color(0xFF1A2130)
+    val Muted get() = if (dark) Color(0xFFAEB6C6) else Color(0xFF586274)
+    val Danger get() = if (dark) Color(0xFFFF6B6B) else Color(0xFFBF3A30)
 }
 
 // خط الإسكندرية للعناوين
@@ -85,9 +87,9 @@ private val CaproType = Typography().let { t ->
 fun CaproTheme(content: @Composable () -> Unit) {
     val scheme = if (Brand.dark) darkColorScheme(
             primary = Brand.Accent,
-            onPrimary = Brand.Ink,
+            onPrimary = Brand.OnAccent,
             secondary = Brand.Teal,
-            onSecondary = Brand.Ink,
+            onSecondary = Brand.OnAccent,
             background = Brand.Bg,
             onBackground = Brand.Text,
             surface = Brand.Surface,
@@ -101,9 +103,9 @@ fun CaproTheme(content: @Composable () -> Unit) {
             error = Brand.Danger,
         ) else lightColorScheme(
             primary = Brand.Accent,
-            onPrimary = Brand.Ink,
+            onPrimary = Brand.OnAccent,
             secondary = Brand.Teal,
-            onSecondary = Brand.Ink,
+            onSecondary = Brand.OnAccent,
             background = Brand.Bg,
             onBackground = Brand.Text,
             surface = Brand.Surface,

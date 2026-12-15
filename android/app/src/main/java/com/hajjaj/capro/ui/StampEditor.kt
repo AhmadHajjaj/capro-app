@@ -143,7 +143,7 @@ fun StampEditor(page: ScanPage, newMark: Pair<String, Float>?, onCancel: () -> U
                 },
                 enabled = base != null,
                 shape = RoundedCornerShape(14.dp),
-                colors = ButtonDefaults.buttonColors(containerColor = Brand.Accent, contentColor = Brand.Ink),
+                colors = ButtonDefaults.buttonColors(containerColor = Brand.Accent, contentColor = Brand.OnAccent),
                 modifier = Modifier.height(48.dp),
             ) { Text("تم", fontWeight = FontWeight.Bold) }
         }

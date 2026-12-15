@@ -155,7 +155,7 @@ fun ImportScreen(picked: List<Uri>) {
                     enabled = items.isNotEmpty(),
                     modifier = Modifier.weight(1f).height(52.dp),
                     shape = RoundedCornerShape(16.dp),
-                    colors = ButtonDefaults.buttonColors(containerColor = Brand.Accent, contentColor = Brand.Ink),
+                    colors = ButtonDefaults.buttonColors(containerColor = Brand.Accent, contentColor = Brand.OnAccent),
                 ) { Text("دمج في PDF", fontWeight = FontWeight.Bold) }
             }
         },
@@ -209,7 +209,7 @@ fun ImportScreen(picked: List<Uri>) {
                                     .size(26.dp)
                                     .background(Brand.Accent, CircleShape),
                                 contentAlignment = Alignment.Center,
-                            ) { Text("$number", color = Brand.Ink, fontSize = 12.sp, fontWeight = FontWeight.Bold) }
+                            ) { Text("$number", color = Brand.OnAccent, fontSize = 12.sp, fontWeight = FontWeight.Bold) }
                         }
                         if (!lifted) {
                             Box(
@@ -245,7 +245,7 @@ fun ImportScreen(picked: List<Uri>) {
                         Box(
                             Modifier.align(Alignment.TopStart).padding(6.dp).size(26.dp).background(Brand.Accent, CircleShape),
                             contentAlignment = Alignment.Center,
-                        ) { Text("${f + 1}", color = Brand.Ink, fontSize = 12.sp, fontWeight = FontWeight.Bold) }
+                        ) { Text("${f + 1}", color = Brand.OnAccent, fontSize = 12.sp, fontWeight = FontWeight.Bold) }
                     }
                 }
             }

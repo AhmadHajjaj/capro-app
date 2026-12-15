@@ -89,7 +89,7 @@ fun WelcomeScreen(onDone: () -> Unit) {
                     Box(
                         Modifier.size(92.dp).background(Brand.Accent, CircleShape),
                         contentAlignment = Alignment.Center,
-                    ) { Icon(item.icon, null, tint = Brand.Ink, modifier = Modifier.size(44.dp)) }
+                    ) { Icon(item.icon, null, tint = Brand.OnAccent, modifier = Modifier.size(44.dp)) }
                 }
                 Spacer(Modifier.height(36.dp))
                 Text(item.title, fontSize = 26.sp, fontFamily = Alexandria, fontWeight = FontWeight.Bold, color = Brand.Text)
@@ -127,7 +127,7 @@ fun WelcomeScreen(onDone: () -> Unit) {
             },
             modifier = Modifier.fillMaxWidth().widthIn(max = 420.dp).height(56.dp),
             shape = RoundedCornerShape(18.dp),
-            colors = ButtonDefaults.buttonColors(containerColor = Brand.Accent, contentColor = Brand.Ink),
+            colors = ButtonDefaults.buttonColors(containerColor = Brand.Accent, contentColor = Brand.OnAccent),
         ) {
             if (last) Icon(Icons.Outlined.AutoAwesome, null, Modifier.size(20.dp))
             if (last) Spacer(Modifier.width(8.dp))

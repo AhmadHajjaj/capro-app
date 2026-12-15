@@ -120,7 +120,7 @@ fun CropView(source: File, onCancel: () -> Unit, turns: Int = 0, autoDetect: Boo
                 },
                 enabled = !saving && bitmap != null,
                 shape = RoundedCornerShape(14.dp),
-                colors = ButtonDefaults.buttonColors(containerColor = Brand.Accent, contentColor = Brand.Ink),
+                colors = ButtonDefaults.buttonColors(containerColor = Brand.Accent, contentColor = Brand.OnAccent),
                 modifier = Modifier.height(48.dp),
             ) { Text("تم", fontWeight = FontWeight.Bold) }
         }

@@ -103,7 +103,7 @@ fun SettingsScreen() {
                             scope.launch { if (AppLock.unlock(activity)) app.updateLock(true) }
                         }
                     },
-                    colors = SwitchDefaults.colors(checkedTrackColor = Brand.Accent, checkedThumbColor = Brand.Ink),
+                    colors = SwitchDefaults.colors(checkedTrackColor = Brand.Accent, checkedThumbColor = Brand.OnAccent),
                 )
             }
 
@@ -128,7 +128,7 @@ fun SettingsScreen() {
                             },
                         contentAlignment = Alignment.Center,
                     ) {
-                        Text(t.label, fontWeight = FontWeight.SemiBold, color = if (on) Brand.Ink else Brand.Text)
+                        Text(t.label, fontWeight = FontWeight.SemiBold, color = if (on) Brand.OnAccent else Brand.Text)
                     }
                 }
             }
@@ -150,7 +150,7 @@ fun SettingsScreen() {
                 Switch(
                     checked = app.autoRead,
                     onCheckedChange = { app.updateAutoRead(it) },
-                    colors = SwitchDefaults.colors(checkedTrackColor = Brand.Accent, checkedThumbColor = Brand.Ink),
+                    colors = SwitchDefaults.colors(checkedTrackColor = Brand.Accent, checkedThumbColor = Brand.OnAccent),
                 )
             }
 
@@ -174,7 +174,7 @@ fun SettingsScreen() {
                         app.updateSounds(on)
                         if (on) Sounds.play(Sound.Success)
                     },
-                    colors = SwitchDefaults.colors(checkedTrackColor = Brand.Accent, checkedThumbColor = Brand.Ink),
+                    colors = SwitchDefaults.colors(checkedTrackColor = Brand.Accent, checkedThumbColor = Brand.OnAccent),
                 )
             }
 
@@ -241,7 +241,7 @@ fun LockScreen(onUnlock: () -> Unit) {
             onClick = ::unlock,
             enabled = !trying,
             shape = RoundedCornerShape(16.dp),
-            colors = ButtonDefaults.buttonColors(containerColor = Brand.Accent, contentColor = Brand.Ink),
+            colors = ButtonDefaults.buttonColors(containerColor = Brand.Accent, contentColor = Brand.OnAccent),
             modifier = Modifier.height(52.dp).widthIn(min = 200.dp),
         ) {
             Icon(Icons.Outlined.Fingerprint, null)
