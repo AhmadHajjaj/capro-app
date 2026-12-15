@@ -1,11 +1,11 @@
-# فيديو تجريبي من محاكي iPhone وiPad
+# جولة مسجلة على محاكي iPhone وiPad
 name: iOS Demo
 
 on:
   workflow_dispatch:
 
 jobs:
-  demo:
+  tour:
     runs-on: macos-latest
     steps:
       - uses: actions/checkout@v4
@@ -16,35 +16,32 @@ jobs:
           brew install xcodegen
           xcodegen
 
-      - name: Build
+      - name: Tour on iPhone and iPad
         working-directory: ios
         run: |
-          set -o pipefail
-          xcodebuild build \
-            -project CAPro.xcodeproj \
-            -scheme CAPro \
-            -sdk iphonesimulator \
-            -destination 'generic/platform=iOS Simulator' \
-            -derivedDataPath "$RUNNER_TEMP/dd" \
-            CODE_SIGNING_ALLOWED=NO | tail -3
-
-      - name: Record
-        run: |
-          APP=$(find "$RUNNER_TEMP/dd" -name "CAPro.app" -path "*iphonesimulator*" | head -1)
-          for KIND in iPhone iPad; do
-            UDID=$(xcrun simctl list devices available | grep -m1 "$KIND" | grep -oE '[0-9A-F]{8}-[0-9A-F]{4}-[0-9A-F]{4}-[0-9A-F]{4}-[0-9A-F]{12}')
+          for KIND in "iPhone 16 Pro Max" "iPad Pro 13-inch (M4)"; do
+            TAG=$(echo "$KIND" | tr ' ()' '-' | tr -s '-' | tr 'A-Z' 'a-z')
+            UDID=$(xcrun simctl list devices available | grep -m1 "$KIND (" | grep -oE '[0-9A-F]{8}-[0-9A-F]{4}-[0-9A-F]{4}-[0-9A-F]{4}-[0-9A-F]{12}')
+            if [ -z "$UDID" ]; then
+              UDID=$(xcrun simctl list devices available | grep -m1 "$(echo $KIND | cut -d' ' -f1)" | grep -oE '[0-9A-F]{8}-[0-9A-F]{4}-[0-9A-F]{4}-[0-9A-F]{4}-[0-9A-F]{12}')
+            fi
             xcrun simctl boot "$UDID" || true
             xcrun simctl bootstatus "$UDID" -b
-            xcrun simctl install "$UDID" "$APP"
-            xcrun simctl launch "$UDID" com.hajjaj.capro
-            (xcrun simctl io "$UDID" recordVideo --codec=h264 "$GITHUB_WORKSPACE/demo-$KIND.mp4" &)
-            sleep 30
+            (xcrun simctl io "$UDID" recordVideo --codec=h264 --force "$GITHUB_WORKSPACE/demo-$TAG.mp4" &)
+            sleep 3
+            xcodebuild test \
+              -project CAPro.xcodeproj \
+              -scheme CAPro \
+              -destination "platform=iOS Simulator,id=$UDID" \
+              -only-testing:CAProUITests/CAProUITests/testTour \
+              CODE_SIGNING_ALLOWED=NO | tail -5 || true
+            sleep 2
             pkill -INT -f "simctl io" || true
-            sleep 5
+            sleep 6
             xcrun simctl shutdown "$UDID" || true
           done
 
       - uses: actions/upload-artifact@v4
         with:
-          name: demo
+          name: tour
           path: demo-*.mp4

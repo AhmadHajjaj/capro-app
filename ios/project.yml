@@ -15,6 +15,17 @@ settings:
     CURRENT_PROJECT_VERSION: "1"
 
 targets:
+  CAProUITests:
+    type: bundle.ui-testing
+    platform: iOS
+    sources:
+      - CAProUITests
+    dependencies:
+      - target: CAPro
+    settings:
+      base:
+        GENERATE_INFOPLIST_FILE: YES
+        TEST_TARGET_NAME: CAPro
   CAPro:
     type: application
     platform: iOS
@@ -53,3 +64,13 @@ targets:
           - UIInterfaceOrientationPortraitUpsideDown
           - UIInterfaceOrientationLandscapeLeft
           - UIInterfaceOrientationLandscapeRight
+
+schemes:
+  CAPro:
+    build:
+      targets:
+        CAPro: all
+        CAProUITests: [test]
+    test:
+      targets:
+        - CAProUITests
