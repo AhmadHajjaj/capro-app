@@ -32,12 +32,16 @@ jobs:
             xcrun simctl bootstatus "$UDID" -b
             (xcrun simctl io "$UDID" recordVideo --codec=h264 --force "$GITHUB_WORKSPACE/demo-$TAG.mp4" &)
             sleep 3
+            rm -rf "$RUNNER_TEMP/$TAG.xcresult"
             xcodebuild test \
               -project CAPro.xcodeproj \
               -scheme CAPro \
               -destination "platform=iOS Simulator,id=$UDID" \
               -only-testing:CAProUITests/CAProUITests/testTour \
+              -resultBundlePath "$RUNNER_TEMP/$TAG.xcresult" \
               CODE_SIGNING_ALLOWED=NO 2>&1 | grep -E "Test Case|Executed|error:|SUCCEEDED|FAILED" | tail -15
+            mkdir -p "$GITHUB_WORKSPACE/shots-$TAG"
+            xcrun xcresulttool export attachments --path "$RUNNER_TEMP/$TAG.xcresult" --output-path "$GITHUB_WORKSPACE/shots-$TAG" || true
             sleep 2
             pkill -INT -f "simctl io" || true
             sleep 6
@@ -47,4 +51,6 @@ jobs:
       - uses: actions/upload-artifact@v4
         with:
           name: tour
-          path: demo-*.mp4
+          path: |
+            demo-*.mp4
+            shots-*/**

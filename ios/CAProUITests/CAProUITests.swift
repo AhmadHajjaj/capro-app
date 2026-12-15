@@ -10,6 +10,14 @@ final class CAProUITests: XCTestCase {
         app.launch()
     }
 
+    // لقطة شاشة تُحفظ في نتائج الاختبار
+    private func snap(_ name: String) {
+        let attachment = XCTAttachment(screenshot: XCUIScreen.main.screenshot())
+        attachment.name = name
+        attachment.lifetime = .keepAlways
+        add(attachment)
+    }
+
     private func pause(_ seconds: TimeInterval) {
         Thread.sleep(forTimeInterval: seconds)
     }
@@ -37,27 +45,32 @@ final class CAProUITests: XCTestCase {
 
     func testTour() throws {
         pause(4)
+        snap("01-home")
 
         open("الإعدادات")
         pause(4)
+        snap("02-settings")
 
         open("دمج PDF")
         pause(4)
+        snap("03-merge")
 
         open("المستندات")
         pause(3)
-
         open("مستند")
         pause(4)
+        snap("04-camera")
         close()
         pause(2)
 
         open("قراءة نص")
         pause(4)
+        snap("05-text-mode")
         close()
         pause(2)
 
         open("المستندات")
         pause(3)
+        snap("06-home-again")
     }
 }
