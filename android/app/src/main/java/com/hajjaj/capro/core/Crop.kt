@@ -35,9 +35,13 @@ object Crop {
         val smooth = blur(blur(luma, w, h), w, h)
 
         // المحاولة الأولى: الورقة أفتح
+        // نجرب عدة عتبات حول أوتسو
         val t = otsu(smooth)
-        val bright = BooleanArray(smooth.size) { smooth[it] > t }
-        quad(largest(bright, w, h), w, h)?.let { return it }
+        for (shift in intArrayOf(0, 25, -25)) {
+            val th = (t + shift).coerceIn(0, 255)
+            val bright = BooleanArray(smooth.size) { smooth[it] > th }
+            quad(largest(bright, w, h), w, h)?.let { return it }
+        }
 
         // المحاولة الثانية: منطقة تحيطها
         quad(largest(enclosed(smooth, w, h), w, h), w, h, minArea = 0.3f)?.let { return it }
@@ -205,7 +209,7 @@ object Crop {
     }
 
     // عتبة Otsu لفصل الورقة
-    private fun otsu(values: IntArray): Int {
+    internal fun otsu(values: IntArray): Int {
         val hist = IntArray(256)
         values.forEach { hist[it.coerceIn(0, 255)]++ }
         val total = values.size

@@ -84,7 +84,7 @@ class ScreensTest {
                 val rel = page(storage, id, i * 10 + n, card)
                 ScanPage(original = rel, output = rel, filter = PageFilter.Enhanced)
             }
-            ScanDoc(id, title, System.currentTimeMillis() - i * 3_600_000L, pages, if (card) DocKind.IdCard else DocKind.Document,
+            ScanDoc(id, title, System.currentTimeMillis() - i * 3_600_000L, pages, DocKind.Document,
                 folder = if (i >= 6) DocFolder.Images else DocFolder.Pdf,
                 text = if (i == 0) "عقد إيجار\n\nإنه في يوم الأحد الموافق ١٤ ديسمبر ٢٠٢٦ تم الاتفاق بين كل من:\nالطرف الأول (المؤجر): ...\nالطرف الثاني (المستأجر): ...\n\nالبند الأول: مدة العقد سنة واحدة تبدأ من تاريخ توقيعه.\nالبند الثاني: قيمة الإيجار الشهري ... دينار كويتي." else null)
         }

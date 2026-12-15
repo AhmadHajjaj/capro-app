@@ -137,47 +137,80 @@ object Imaging {
     // الفلاتر
     private fun apply(filter: PageFilter, src: Bitmap): Bitmap = when (filter) {
         PageFilter.Original -> src
-        PageFilter.Enhanced -> flatten(src, gray = false, threshold = null)
-        PageFilter.Gray -> flatten(src, gray = true, threshold = null)
-        PageFilter.Mono -> flatten(src, gray = true, threshold = 172)
+        PageFilter.Enhanced -> flatten(src, gray = false, mono = false)
+        PageFilter.Gray -> flatten(src, gray = true, mono = false)
+        PageFilter.Mono -> flatten(src, gray = true, mono = true)
         PageFilter.Vivid -> matrix(src, saturation = 1.45f, contrast = 1.18f)
     }
 
-    // إزالة الظلال: كل بكسل
-    private fun flatten(src: Bitmap, gray: Boolean, threshold: Int?): Bitmap {
+    // إزالة الظلال: الورق أفتح من الحبر
+    private fun flatten(src: Bitmap, gray: Boolean, mono: Boolean): Bitmap {
         val w = src.width
         val h = src.height
-        val small = Bitmap.createScaledBitmap(src, max(1, w / 24), max(1, h / 24), true)
-        val bg = Bitmap.createScaledBitmap(small, w, h, true)
-
         val px = IntArray(w * h)
-        val bgPx = IntArray(w * h)
         src.getPixels(px, 0, w, 0, 0, w, h)
-        bg.getPixels(bgPx, 0, w, 0, 0, w, h)
+        val paper = paperLayer(src, w, h)
 
+        val r = IntArray(px.size)
+        val g = IntArray(px.size)
+        val b = IntArray(px.size)
         for (i in px.indices) {
             val c = px[i]
-            val b = bgPx[i]
-            var r = lift(Color.red(c), Color.red(b))
-            var g = lift(Color.green(c), Color.green(b))
-            var bl = lift(Color.blue(c), Color.blue(b))
-            if (gray) {
-                var y = (r * 0.299f + g * 0.587f + bl * 0.114f).roundToInt()
-                if (threshold != null) y = if (y < threshold) 0 else 255
-                r = y; g = y; bl = y
-            }
-            px[i] = Color.rgb(r, g, bl)
+            val p = paper[i]
+            r[i] = lift(Color.red(c), Color.red(p))
+            g[i] = lift(Color.green(c), Color.green(p))
+            b[i] = lift(Color.blue(c), Color.blue(p))
         }
 
+        if (gray || mono) {
+            for (i in px.indices) {
+                val y = (r[i] * 299 + g[i] * 587 + b[i] * 114) / 1000
+                r[i] = y; g[i] = y; b[i] = y
+            }
+        }
+        if (mono) {
+            val t = Crop.otsu(r)
+            for (i in px.indices) {
+                val v = if (r[i] < t) 0 else 255
+                r[i] = v; g[i] = v; b[i] = v
+            }
+        }
+
+        for (i in px.indices) px[i] = Color.rgb(r[i], g[i], b[i])
         val out = Bitmap.createBitmap(w, h, Bitmap.Config.ARGB_8888)
         out.setPixels(px, 0, w, 0, 0, w, h)
+        return out
+    }
+
+    // لون الورق المحلي: أفتح قيمة حول كل نقطة، فيتجاهل الحروف
+    private fun paperLayer(src: Bitmap, w: Int, h: Int): IntArray {
+        val sw = max(1, w / 24)
+        val sh = max(1, h / 24)
+        val small = Bitmap.createScaledBitmap(src, sw, sh, true)
+        val sp = IntArray(sw * sh)
+        small.getPixels(sp, 0, sw, 0, 0, sw, sh)
+        val mx = IntArray(sw * sh)
+        for (y in 0 until sh) for (x in 0 until sw) {
+            var br = 0; var bg = 0; var bb = 0
+            for (dy in -2..2) for (dx in -2..2) {
+                val xx = x + dx; val yy = y + dy
+                if (xx !in 0 until sw || yy !in 0 until sh) continue
+                val c = sp[yy * sw + xx]
+                br = max(br, Color.red(c)); bg = max(bg, Color.green(c)); bb = max(bb, Color.blue(c))
+            }
+            mx[y * sw + x] = Color.rgb(br, bg, bb)
+        }
+        val low = Bitmap.createBitmap(mx, sw, sh, Bitmap.Config.ARGB_8888)
+        val full = Bitmap.createScaledBitmap(low, w, h, true)
+        val out = IntArray(w * h)
+        full.getPixels(out, 0, w, 0, 0, w, h)
         return out
     }
 
     // نرفع اللون نحو الأبيض
     private fun lift(v: Int, bg: Int): Int {
         val n = v * 255f / max(bg, 40)
-        val contrasted = (n - 128f) * 1.12f + 128f
+        val contrasted = (n - 128f) * 1.25f + 128f
         return contrasted.roundToInt().coerceIn(0, 255)
     }
 
