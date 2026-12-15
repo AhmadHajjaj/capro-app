@@ -1,14 +1,13 @@
 import SwiftUI
 
 enum AppSection: String, CaseIterable, Identifiable {
-    case docs, templates, merge, settings
+    case docs, merge, settings
 
     var id: Self { self }
 
     var title: String {
         switch self {
         case .docs: "المستندات"
-        case .templates: "القوالب"
         case .merge: "دمج PDF"
         case .settings: "الإعدادات"
         }
@@ -17,7 +16,6 @@ enum AppSection: String, CaseIterable, Identifiable {
     var symbol: String {
         switch self {
         case .docs: "folder"
-        case .templates: "square.grid.2x2"
         case .merge: "doc.on.doc"
         case .settings: "gearshape"
         }
@@ -62,11 +60,11 @@ struct RootView: View {
             }
         }
         .fullScreenCover(item: $flow.scanning) { mode in
-            DocumentScanner { images in
+            CameraView(mode: mode) { images in
                 flow.scanning = nil
+                guard !images.isEmpty else { return }
                 Task { await flow.finish(images.map(PageSource.image), mode: mode, library: library, settings: settings) }
             }
-            .ignoresSafeArea()
         }
         .fileImporter(isPresented: $flow.importing, allowedContentTypes: [.pdf, .image], allowsMultipleSelection: true) { result in
             guard case .success(let urls) = result else { return }
@@ -97,7 +95,6 @@ struct RootView: View {
     private func screen(_ s: AppSection) -> some View {
         switch s {
         case .docs: HomeView()
-        case .templates: TemplatesView()
         case .merge: MergeView()
         case .settings: SettingsView()
         }

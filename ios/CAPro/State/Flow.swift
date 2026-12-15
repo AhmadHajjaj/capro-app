@@ -1,6 +1,5 @@
 import Combine
 import UIKit
-import VisionKit
 
 // تدفق المسح وحالة الانتظار المشتركة بين الشاشات
 @MainActor
@@ -13,12 +12,7 @@ final class Flow: ObservableObject {
     @Published var reading: ScanDoc?
 
     func scan(_ mode: ScanMode) {
-        if VNDocumentCameraViewController.isSupported {
-            scanning = mode
-        } else {
-            // المحاكي ما فيه كاميرا
-            importing = true
-        }
+        scanning = mode
     }
 
     func run(_ label: String, _ work: @escaping () async throws -> Void) async {
@@ -34,10 +28,6 @@ final class Flow: ObservableObject {
     // بعد الكاميرا أو الاستيراد
     func finish(_ sources: [PageSource], mode: ScanMode, library: Library, settings: Settings) async {
         guard !sources.isEmpty else { return }
-
-        if mode == .idCard, sources.count < 2 {
-            message = "تم تصوير وجه واحد فقط من الهوية"
-        }
 
         var created: ScanDoc?
         await run("جار تجهيز المستند") {

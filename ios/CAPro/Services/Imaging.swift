@@ -111,37 +111,6 @@ enum Imaging {
             }
         }
     }
-
-    // البطاقة أو الجواز على صفحة A4
-    static func composeA4(_ sides: [String], in doc: UUID) async throws -> String {
-        try await Task.detached(priority: .userInitiated) {
-            let page = CGSize(width: 1654, height: 2339)
-            let format = UIGraphicsImageRendererFormat()
-            format.scale = 1
-            format.opaque = true
-
-            let cardWidth: CGFloat = sides.count > 1 ? 1100 : 1300
-            let image = UIGraphicsImageRenderer(size: page, format: format).image { ctx in
-                UIColor.white.setFill()
-                ctx.fill(CGRect(origin: .zero, size: page))
-
-                var top: CGFloat = 180
-                for rel in sides {
-                    guard var side = UIImage(contentsOfFile: Storage.shared.url(rel).path) else { continue }
-                    // البطاقة دائماً أفقية
-                    if sides.count > 1, side.size.height > side.size.width {
-                        side = side.rotated90()
-                    }
-                    let h = cardWidth * side.size.height / max(side.size.width, 1)
-                    side.draw(in: CGRect(x: (page.width - cardWidth) / 2, y: top, width: cardWidth, height: h))
-                    top += h + 140
-                }
-            }
-
-            guard let data = image.jpegData(compressionQuality: 0.92) else { throw ImagingError.unreadable }
-            return try Storage.shared.write(data, in: doc)
-        }.value
-    }
 }
 
 extension UIImage {

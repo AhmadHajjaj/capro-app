@@ -112,11 +112,10 @@ struct EditorView: View {
             Button("من الملفات") { addImporting = true }
         }
         .fullScreenCover(isPresented: $addScanning) {
-            DocumentScanner { images in
+            CameraView(mode: .document) { images in
                 addScanning = false
-                add(images.map(PageSource.image), to: doc)
+                if !images.isEmpty { add(images.map(PageSource.image), to: doc) }
             }
-            .ignoresSafeArea()
         }
         .fileImporter(isPresented: $addImporting, allowedContentTypes: [.pdf, .image], allowsMultipleSelection: true) { result in
             if case .success(let urls) = result { add(urls.map(PageSource.file), to: doc) }

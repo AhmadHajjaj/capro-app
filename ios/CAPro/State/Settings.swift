@@ -11,9 +11,14 @@ final class Settings: ObservableObject {
         didSet { UserDefaults.standard.set(filter.rawValue, forKey: "filter") }
     }
 
+    @Published var captureQuality: CaptureQuality {
+        didSet { UserDefaults.standard.set(captureQuality.rawValue, forKey: "captureQuality") }
+    }
+
     init() {
         let defaults = UserDefaults.standard
         lock = defaults.bool(forKey: "lock")
         filter = PageFilter(rawValue: defaults.string(forKey: "filter") ?? "") ?? .enhanced
+        captureQuality = CaptureQuality(rawValue: defaults.string(forKey: "captureQuality") ?? "") ?? .standard
     }
 }

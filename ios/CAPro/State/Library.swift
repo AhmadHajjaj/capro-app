@@ -28,10 +28,7 @@ final class Library: ObservableObject {
     @discardableResult
     func create(_ sources: [PageSource], mode: ScanMode, filter: PageFilter, title: String? = nil) async throws -> ScanDoc {
         let id = UUID()
-        var originals = try expand(sources, into: id)
-        if mode.onA4 {
-            originals = [try await Imaging.composeA4(Array(originals.prefix(mode.maxPages)), in: id)]
-        }
+        let originals = try expand(sources, into: id)
 
         var pages: [ScanPage] = []
         for rel in originals {
@@ -40,13 +37,7 @@ final class Library: ObservableObject {
             pages.append(page)
         }
 
-        let kind: DocKind = switch mode {
-        case .idCard: .idCard
-        case .passport: .passport
-        default: .document
-        }
-
-        let doc = ScanDoc(id: id, title: title ?? Self.title(for: mode), createdAt: .now, pages: pages, kind: kind)
+        let doc = ScanDoc(id: id, title: title ?? Self.title(for: mode), createdAt: .now, pages: pages, kind: .document)
         docs.insert(doc, at: 0)
         commit()
         return doc

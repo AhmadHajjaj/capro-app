@@ -1,38 +1,4 @@
 import SwiftUI
-import VisionKit
-
-// كاميرا Apple للمستندات: قص الحواف تلقائي
-struct DocumentScanner: UIViewControllerRepresentable {
-    var onFinish: ([UIImage]) -> Void
-
-    func makeUIViewController(context: Context) -> VNDocumentCameraViewController {
-        let vc = VNDocumentCameraViewController()
-        vc.delegate = context.coordinator
-        return vc
-    }
-
-    func updateUIViewController(_ vc: VNDocumentCameraViewController, context: Context) {}
-
-    func makeCoordinator() -> Coordinator { Coordinator(onFinish: onFinish) }
-
-    final class Coordinator: NSObject, VNDocumentCameraViewControllerDelegate {
-        let onFinish: ([UIImage]) -> Void
-
-        init(onFinish: @escaping ([UIImage]) -> Void) { self.onFinish = onFinish }
-
-        func documentCameraViewController(_ controller: VNDocumentCameraViewController, didFinishWith scan: VNDocumentCameraScan) {
-            onFinish((0..<scan.pageCount).map(scan.imageOfPage(at:)))
-        }
-
-        func documentCameraViewControllerDidCancel(_ controller: VNDocumentCameraViewController) {
-            onFinish([])
-        }
-
-        func documentCameraViewController(_ controller: VNDocumentCameraViewController, didFailWithError error: Error) {
-            onFinish([])
-        }
-    }
-}
 
 // صورة مصغّرة تتحمّل بالخلفية
 struct Thumb: View {

@@ -8,11 +8,11 @@ enum PageFilter: String, Codable, CaseIterable, Identifiable {
 
     var label: String {
         switch self {
-        case .original: "الأصلي"
-        case .enhanced: "محسّن"
-        case .gray: "رمادي"
-        case .mono: "أبيض وأسود"
-        case .vivid: "ألوان زاهية"
+        case .original: return "الأصلي"
+        case .enhanced: return "محسّن"
+        case .gray: return "رمادي"
+        case .mono: return "أبيض وأسود"
+        case .vivid: return "ألوان زاهية"
         }
     }
 }
@@ -25,9 +25,9 @@ enum StampSpot: String, Codable, CaseIterable, Identifiable {
 
     var label: String {
         switch self {
-        case .bottomRight: "أسفل يمين"
-        case .bottomCenter: "أسفل الوسط"
-        case .bottomLeft: "أسفل يسار"
+        case .bottomRight: return "أسفل يمين"
+        case .bottomCenter: return "أسفل الوسط"
+        case .bottomLeft: return "أسفل يسار"
         }
     }
 }
@@ -49,7 +49,7 @@ struct ScanPage: Codable, Hashable, Identifiable {
 }
 
 enum DocKind: String, Codable {
-    case document, idCard, passport, merged, template
+    case document, merged
 }
 
 struct ScanDoc: Codable, Hashable, Identifiable {
@@ -63,46 +63,53 @@ struct ScanDoc: Codable, Hashable, Identifiable {
     var cover: String? { pages.first?.output }
 }
 
-// أوضاع المسح
-enum ScanMode: String, CaseIterable, Identifiable {
-    case document, idCard, passport, text
+// جودة الالتقاط
+enum CaptureQuality: String, CaseIterable, Identifiable {
+    case high, standard, fast
 
     var id: Self { self }
 
     var label: String {
         switch self {
-        case .document: "مستند"
-        case .idCard: "هوية"
-        case .passport: "جواز سفر"
-        case .text: "قراءة نص"
+        case .high: return "عالية"
+        case .standard: return "متوسطة"
+        case .fast: return "سريعة"
         }
     }
 
     var hint: String {
         switch self {
-        case .document: "صفحة أو أكثر مع ضبط تلقائي"
-        case .idCard: "الوجهان في صفحة واحدة"
-        case .passport: "صفحة البيانات بحجم A4"
-        case .text: "استخراج النص من الصورة"
+        case .high: return "أوضح صورة وأثقل"
+        case .standard: return "مناسبة لأغلب المستندات"
+        case .fast: return "أخف وأسرع"
+        }
+    }
+}
+
+// أوضاع المسح
+enum ScanMode: String, CaseIterable, Identifiable {
+    case document, text
+
+    var id: Self { self }
+
+    var label: String {
+        switch self {
+        case .document: return "مستند"
+        case .text: return "قراءة نص"
+        }
+    }
+
+    var hint: String {
+        switch self {
+        case .document: return "صفحة أو أكثر"
+        case .text: return "استخراج النص من الصورة"
         }
     }
 
     var symbol: String {
         switch self {
-        case .document: "doc.viewfinder"
-        case .idCard: "person.text.rectangle"
-        case .passport: "book.closed"
-        case .text: "text.viewfinder"
+        case .document: return "doc.viewfinder"
+        case .text: return "text.viewfinder"
         }
     }
-
-    var maxPages: Int {
-        switch self {
-        case .document: 50
-        case .idCard: 2
-        case .passport, .text: 1
-        }
-    }
-
-    var onA4: Bool { self == .idCard || self == .passport }
 }
