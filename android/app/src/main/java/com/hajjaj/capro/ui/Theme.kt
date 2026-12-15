@@ -47,21 +47,22 @@ object Brand {
     var dark by mutableStateOf(true)
 
     // الحبر ثابت للخلفية الداكنة
+    // الداكن: طبقات متدرجة بلمسة زرقاء خفيفة، ونص أبيض غير حاد
     val Ink = Color(0xFF0F1115)
     // الفاتح رمادي ناعم بدل الأبيض الساطع حتى لا يرهق العين
-    val Bg get() = if (dark) Ink else Color(0xFFE8EBF0)
-    val Surface get() = if (dark) Color(0xFF121722) else Color(0xFFF3F5F8)
-    val Raised get() = if (dark) Color(0xFF1A2030) else Color(0xFFDDE2E9)
-    val Line get() = if (dark) Color(0xFF222936) else Color(0xFFCCD3DD)
+    val Bg get() = if (dark) Color(0xFF0D1015) else Color(0xFFE8EBF0)
+    val Surface get() = if (dark) Color(0xFF151A22) else Color(0xFFF3F5F8)
+    val Raised get() = if (dark) Color(0xFF1D2430) else Color(0xFFDDE2E9)
+    val Line get() = if (dark) Color(0xFF262E3A) else Color(0xFFCCD3DD)
     // لون التمييز: أزرق العدسة، وبالفاتح أزرق أعمق وأهدأ
-    val Accent get() = if (dark) Color(0xFF3AA9DF) else Color(0xFF2B6E9E)
+    val Accent get() = if (dark) Color(0xFF4BA6D6) else Color(0xFF2B6E9E)
     // الكتابة فوق لون التمييز
-    val OnAccent get() = if (dark) Ink else Color.White
+    val OnAccent get() = if (dark) Color(0xFF0A1219) else Color.White
     val Lens get() = if (dark) Color(0xFF38BDF8) else Color(0xFF2B79AE)
-    val Teal get() = if (dark) Color(0xFF3CC9B8) else Color(0xFF2A8A7E)
-    val Text get() = if (dark) Color(0xFFF3F5F9) else Color(0xFF1A2130)
-    val Muted get() = if (dark) Color(0xFFAEB6C6) else Color(0xFF586274)
-    val Danger get() = if (dark) Color(0xFFFF6B6B) else Color(0xFFBF3A30)
+    val Teal get() = if (dark) Color(0xFF45B8A9) else Color(0xFF2A8A7E)
+    val Text get() = if (dark) Color(0xFFE6EAF0) else Color(0xFF1A2130)
+    val Muted get() = if (dark) Color(0xFF939DAE) else Color(0xFF586274)
+    val Danger get() = if (dark) Color(0xFFEF7069) else Color(0xFFBF3A30)
 }
 
 // خط الإسكندرية للعناوين
