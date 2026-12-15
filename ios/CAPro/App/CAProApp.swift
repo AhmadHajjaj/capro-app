@@ -26,7 +26,7 @@ struct CAProApp: App {
             .environment(\.layoutDirection, .rightToLeft)
             .environment(\.locale, Locale(identifier: "ar"))
             .tint(.accent)
-            .preferredColorScheme(.dark)
+            .preferredColorScheme(settings.theme.scheme)
         }
     }
 }
