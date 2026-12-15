@@ -78,7 +78,7 @@ fun Modifier.dragContainer(state: DragState): Modifier = pointerInput(state) {
     )
 }
 
-// العنصر المسحوب يرتفع ويتبع الإصبع
+// العنصر المسحوب يرتفع ويتبع
 fun Modifier.dragItem(state: DragState, index: Int): Modifier =
     if (state.dragging == index) {
         zIndex(1f).graphicsLayer {
@@ -101,7 +101,7 @@ class GridSwapState(val grid: LazyGridState) {
     var size by mutableStateOf(Size.Zero)
         private set
 
-    // أماكن الصور على الشاشة نسبة للشبكة
+    // أماكن الصور على الشاشة
     val rects = HashMap<Int, Rect>()
 
     private fun hit(at: Offset): Int? {
@@ -142,7 +142,7 @@ fun rememberGridSwapState(grid: LazyGridState, onSwap: (Int, Int) -> Unit): Grid
     val swap by rememberUpdatedState(onSwap)
     val state = remember(grid) { GridSwapState(grid) }
     val dragging = state.from != null
-    // نزول وصعود تلقائي قرب الحواف
+    // نزول وصعود تلقائي قرب
     LaunchedEffect(dragging) {
         if (!dragging) return@LaunchedEffect
         while (state.from != null) {
@@ -178,7 +178,7 @@ fun Modifier.gridSwapContainer(state: GridSwapState): Modifier = pointerInput(st
     )
 }
 
-// تسجيل مكان كل صورة نسبة للشبكة
+// تسجيل مكان كل صورة
 fun Modifier.gridSwapItem(state: GridSwapState, index: Int, gridOrigin: () -> Offset): Modifier =
     onGloballyPositioned {
         val p = it.positionInRoot() - gridOrigin()

@@ -6,7 +6,7 @@ import org.json.JSONArray
 import java.io.File
 import java.util.UUID
 
-// التخزين داخل مجلد التطبيق الخاص فقط
+// التخزين داخل مجلد التطبيق
 class Storage(context: Context) {
     val root = File(context.filesDir, "capro").apply { mkdirs() }
     private val cache = File(context.cacheDir, "share").apply { mkdirs() }
@@ -58,7 +58,7 @@ class Storage(context: Context) {
         JSONArray(index.readText()).objects().map { it.toDoc() }
     }.getOrDefault(emptyList())
 
-    // كتابة آمنة: ملف مؤقت ثم إعادة تسمية
+    // كتابة آمنة: ملف مؤقت
     fun save(docs: List<ScanDoc>) {
         val tmp = File(root, "index.json.tmp")
         tmp.writeText(JSONArray(docs.map { it.toJson() }).toString())

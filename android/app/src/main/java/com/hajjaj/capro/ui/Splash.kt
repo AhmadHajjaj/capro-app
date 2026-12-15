@@ -83,7 +83,7 @@ fun SplashScreen(onDone: () -> Unit) {
             .background(SplashBg),
         contentAlignment = Alignment.Center,
     ) {
-        // توهج أزرق خفيف خلف العدسة
+        // توهج أزرق خفيف خلف
         Canvas(Modifier.fillMaxSize().graphicsLayer { alpha = glow.value }) {
             val c = Offset(size.width / 2, size.height * 0.45f)
             val r = size.minDimension * 0.62f
@@ -144,7 +144,7 @@ fun SplashScreen(onDone: () -> Unit) {
     }
 }
 
-// الحلقة ترتسم من مكان الفلاش وترجع له
+// الحلقة ترتسم من مكان
 private fun DrawScope.drawRing(c: Offset, r: Float, u: Float, p: Float) {
     if (p <= 0f) return
     val tl = Offset(c.x - r, c.y - r)

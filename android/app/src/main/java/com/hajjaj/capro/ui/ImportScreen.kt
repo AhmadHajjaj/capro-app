@@ -73,7 +73,7 @@ fun rememberSmartImporter(closeCurrent: Boolean = false): () -> Unit {
     val context = LocalContext.current
     val launcher = rememberLauncherForActivityResult(ActivityResultContracts.OpenMultipleDocuments()) { uris ->
         if (uris.isEmpty()) return@rememberLauncherForActivityResult
-        // من الكاميرا نرجع للمستندات أول
+        // من الكاميرا نرجع للمستندات
         if (closeCurrent) app.back()
         val (pdfs, images) = uris.partition {
             context.contentResolver.getType(it) == "application/pdf" || it.path.orEmpty().endsWith(".pdf", true)
@@ -91,7 +91,7 @@ fun rememberSmartImporter(closeCurrent: Boolean = false): () -> Unit {
     return remember { { latest.launch(arrayOf("image/*", "application/pdf")) } }
 }
 
-// ترتيب الصور المستوردة ثم حفظها أو دمجها
+// ترتيب الصور المستوردة ثم
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun ImportScreen(picked: List<Uri>) {
@@ -99,7 +99,7 @@ fun ImportScreen(picked: List<Uri>) {
     val items = remember { mutableStateListOf<Uri>().apply { addAll(picked) } }
     val gridState = rememberLazyGridState()
     var gridOrigin by remember { mutableStateOf(Offset.Zero) }
-    // صورة مختارة بانتظار صورة ثانية للتبديل
+    // صورة مختارة بانتظار صورة
     var picked1 by remember { mutableStateOf<Int?>(null) }
 
     fun swap(a: Int, b: Int) {

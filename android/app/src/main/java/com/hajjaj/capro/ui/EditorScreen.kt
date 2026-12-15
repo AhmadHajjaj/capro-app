@@ -147,7 +147,7 @@ fun EditorScreen(docId: String) {
 
     var signing by remember { mutableStateOf(false) }
     var watermarking by remember { mutableStateOf(false) }
-    // العلامة الجديدة تنطبق على كل الصفحات
+    // العلامة الجديدة تنطبق على
     var stampAll by remember { mutableStateOf(false) }
     var pending by remember { mutableStateOf<PendingMark?>(null) }
     var placing by remember { mutableStateOf<Pair<String, Float>?>(null) }
@@ -158,7 +158,7 @@ fun EditorScreen(docId: String) {
     var deleting by remember { mutableStateOf(false) }
     var cropping by remember { mutableStateOf(false) }
 
-    // حفظ الصفحة الحالية في معرض الصور
+    // حفظ الصفحة الحالية في
     val askStorage = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { ok ->
         if (ok) app.scope.launch {
             val saved = withContext(Dispatchers.IO) { Gallery.save(context, app.library.storage.file(page.output), doc.title) }
@@ -179,7 +179,7 @@ fun EditorScreen(docId: String) {
         }
     }
 
-    // كل تعديل يُطبّق على نسخة ثم يُحفظ
+    // كل تعديل يُطبّق على
     fun edit(change: (ScanPage) -> ScanPage) {
         val next = change(page)
         app.scope.launch { app.run("جار تطبيق التعديل") { app.library.update(doc.id, next) } }
@@ -554,7 +554,7 @@ private fun SignDialog(onDismiss: () -> Unit, onDone: (Bitmap) -> Unit) {
     }
 }
 
-// التوقيع كصورة شفافة بحدود الرسم فقط
+// التوقيع كصورة شفافة بحدود
 private fun exportSignature(strokes: List<List<Offset>>, ink: Color): Bitmap? {
     val points = strokes.flatten()
     if (points.size < 2) return null

@@ -42,7 +42,7 @@ data class ScanPage(
 
 enum class DocKind { Document, Merged, Image }
 
-// المجلدات: كل ملف حسب نوعه
+// المجلدات: كل ملف حسب
 enum class DocFolder(val label: String) {
     Images("صوري"),
     Pdf("ملفات PDF"),

@@ -54,7 +54,7 @@ import java.util.UUID
 import kotlin.math.hypot
 import kotlin.math.min
 
-// شاشة القص: أربع زوايا تنسحب
+// شاشة القص: أربع زوايا
 @Composable
 fun CropView(source: File, onCancel: () -> Unit, turns: Int = 0, autoDetect: Boolean = true, onDone: (File) -> Unit) {
     val scope = rememberCoroutineScope()
@@ -64,7 +64,7 @@ fun CropView(source: File, onCancel: () -> Unit, turns: Int = 0, autoDetect: Boo
     val bitmap by produceState<Bitmap?>(null, source) {
         value = withContext(Dispatchers.IO) {
             runCatching { Imaging.decode(source) }.getOrNull()?.let { raw ->
-                // نعرض الصفحة بنفس تدويرها في المحرر
+                // نعرض الصفحة بنفس تدويرها
                 if (turns % 4 == 0) raw else android.graphics.Bitmap.createBitmap(
                     raw, 0, 0, raw.width, raw.height, android.graphics.Matrix().apply { postRotate(90f * (turns % 4)) }, true,
                 )
@@ -87,7 +87,7 @@ fun CropView(source: File, onCancel: () -> Unit, turns: Int = 0, autoDetect: Boo
             if (bmp == null || corners.size < 4) {
                 CircularProgressIndicator(color = Brand.Accent)
             } else {
-                // اتجاه الرسم ثابت حتى ما تنعكس الإحداثيات
+                // اتجاه الرسم ثابت حتى
                 CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) {
                     CropArea(bmp, corners)
                 }

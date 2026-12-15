@@ -11,7 +11,7 @@ import kotlin.math.hypot
 import kotlin.math.max
 import kotlin.math.roundToInt
 
-// القص بأربع زوايا مع تعديل المنظور
+// القص بأربع زوايا مع
 object Crop {
     // زوايا افتراضية بنسب من
     fun inset(): List<PointF> = listOf(PointF(0.06f, 0.06f), PointF(0.94f, 0.06f), PointF(0.94f, 0.94f), PointF(0.06f, 0.94f))
@@ -34,7 +34,7 @@ object Crop {
         }
         val smooth = blur(blur(luma, w, h), w, h)
 
-        // المحاولة الأولى: الورقة أفتح من الخلفية
+        // المحاولة الأولى: الورقة أفتح
         val t = otsu(smooth)
         val bright = BooleanArray(smooth.size) { smooth[it] > t }
         quad(largest(bright, w, h), w, h)?.let { return it }
@@ -45,7 +45,7 @@ object Crop {
         return inset()
     }
 
-    // أكبر رباعي داخل الغلاف المحدب للمنطقة
+    // أكبر رباعي داخل الغلاف
     private fun quad(region: IntArray?, w: Int, h: Int, minArea: Float = 0.15f): List<PointF>? {
         if (region == null) return null
         val area = region.size.toFloat() / (w * h)
@@ -73,7 +73,7 @@ object Crop {
         val n = hp.size
         if (n < 4) return null
 
-        // أكبر مساحة بأربع نقاط مرتبة على الغلاف
+        // أكبر مساحة بأربع نقاط
         var best = 0f
         var bi = 0; var bj = 1; var bk = 2; var bl = 3
         for (a in 0 until n) for (c in a + 2 until n) {
@@ -93,7 +93,7 @@ object Crop {
             }
         }
 
-        // ورقة حقيقية تملأ أغلب الغلاف
+        // ورقة حقيقية تملأ أغلب
         val hullArea = polyArea(hull)
         if (hullArea <= 0f || best / hullArea < 0.8f) return null
 
@@ -186,7 +186,7 @@ object Crop {
             }
         }
 
-        // كل ما يوصل للإطار يعتبر خلفية
+        // كل ما يوصل للإطار
         val outside = BooleanArray(l.size)
         val queue = IntArray(l.size)
         var head = 0; var tail = 0
@@ -204,7 +204,7 @@ object Crop {
         return BooleanArray(l.size) { !outside[it] }
     }
 
-    // عتبة Otsu لفصل الورقة عن الخلفية
+    // عتبة Otsu لفصل الورقة
     private fun otsu(values: IntArray): Int {
         val hist = IntArray(256)
         values.forEach { hist[it.coerceIn(0, 255)]++ }

@@ -34,7 +34,7 @@ enum class Section(val title: String) {
     Settings("الإعدادات"),
 }
 
-// الشاشات اللي تنفتح فوق الأقسام
+// الشاشات اللي تنفتح فوق
 sealed interface Screen {
     data class Editor(val docId: String) : Screen
     data class Text(val docId: String) : Screen
@@ -112,7 +112,8 @@ class AppState(context: Context) {
     fun readPending() {
         if (!autoRead || reading?.isActive == true) return
         reading = scope.launch {
-            delay(1500)
+            // نترك الواجهة تفتح أول،
+            delay(10_000)
             while (autoRead) {
                 val doc = library.docs.firstOrNull { it.text == null } ?: break
                 val pages = doc.pages.map { it.output }
@@ -122,11 +123,13 @@ class AppState(context: Context) {
                 // نحفظ فقط إذا المستند
                 val now = library.doc(doc.id) ?: continue
                 if (now.pages.map { it.output } == pages) library.setText(doc.id, text)
+                delay(2_000)
             }
         }
     }
 
     init {
+        scope.launch(Dispatchers.IO) { library.sweepAll() }
         scope.launch {
             snapshotFlow { library.docs.count { it.text == null } }.collect { if (it > 0) readPending() }
         }

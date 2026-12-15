@@ -46,7 +46,7 @@ import kotlinx.coroutines.launch
 
 private class Intro(val icon: ImageVector, val title: String, val body: String)
 
-// التعريف: يظهر مرة وحدة عند أول تشغيل
+// التعريف: يظهر مرة وحدة
 private val intro = listOf(
     Intro(Icons.Outlined.DocumentScanner, "مسح ذكي", "ضبط الحواف والأبعاد تلقائيا"),
     Intro(Icons.Outlined.Draw, "توقيع وختم وعلامة مائية", "وقّع وختم مستنداتك بسهولة"),

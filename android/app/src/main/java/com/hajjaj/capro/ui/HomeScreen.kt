@@ -377,7 +377,7 @@ fun DocMenu(doc: ScanDoc, onDismiss: () -> Unit) {
     }
 }
 
-// الصور تتشارك صور، والباقي PDF
+// الصور تتشارك صور، والباقي
 suspend fun shareDoc(app: com.hajjaj.capro.AppState, context: android.content.Context, doc: ScanDoc, password: String? = null) {
     if (doc.folder == DocFolder.Images) {
         Pdf.shareImages(context, doc.pages.map { app.library.storage.file(it.output) })
@@ -388,7 +388,7 @@ suspend fun shareDoc(app: com.hajjaj.capro.AppState, context: android.content.Co
     }
 }
 
-// قبل المشاركة: الجودة وقفل الملف
+// قبل المشاركة: الجودة وقفل
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun ShareSheet(doc: ScanDoc, onDismiss: () -> Unit) {

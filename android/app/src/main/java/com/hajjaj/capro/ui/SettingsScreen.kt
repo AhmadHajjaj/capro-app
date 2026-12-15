@@ -99,7 +99,7 @@ fun SettingsScreen() {
                         } else if (activity == null || !AppLock.available(activity)) {
                             app.message = "الجهاز لا يدعم القفل"
                         } else {
-                            // نتأكد من صاحب الجهاز قبل التفعيل
+                            // نتأكد من صاحب الجهاز
                             scope.launch { if (AppLock.unlock(activity)) app.updateLock(true) }
                         }
                     },

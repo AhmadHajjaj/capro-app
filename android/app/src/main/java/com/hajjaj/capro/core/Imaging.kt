@@ -24,7 +24,7 @@ import kotlin.math.max
 import kotlin.math.min
 import kotlin.math.roundToInt
 
-// معالجة الصور، تُستدعى من خيط خلفي
+// معالجة الصور، تُستدعى من
 object Imaging {
     // الأجهزة الضعيفة تشتغل بحجم
     var maxSide = 2200

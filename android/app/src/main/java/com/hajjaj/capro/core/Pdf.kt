@@ -13,7 +13,7 @@ import com.hajjaj.capro.data.Storage
 import java.io.File
 import kotlin.math.min
 
-// جودة الملف: الحجم مقابل الوضوح
+// جودة الملف: الحجم مقابل
 enum class PdfQuality(val label: String, val hint: String, val maxSide: Int, val jpeg: Int) {
     High("عالية", "أوضح صورة", 2200, 90),
     Medium("متوسطة", "مناسبة للطباعة والبريد", 1600, 80),
@@ -46,7 +46,7 @@ object Pdf {
         return file
     }
 
-    // صفحات PDF خارجي كصور، عشان ندمجها
+    // صفحات PDF خارجي كصور،
     fun pages(context: Context, uri: Uri): List<Bitmap> {
         val fd = context.contentResolver.openFileDescriptor(uri, "r") ?: return emptyList()
         return PdfRenderer(fd).use { renderer ->

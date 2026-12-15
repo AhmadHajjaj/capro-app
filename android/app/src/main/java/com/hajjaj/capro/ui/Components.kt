@@ -81,7 +81,7 @@ fun Thumb(file: File?, modifier: Modifier = Modifier, maxSide: Int = 480, fit: B
     }
 }
 
-// صورة مصغّرة من ملف خارجي
+// صورة مصغّرة من ملف
 @Composable
 fun UriThumb(uri: Uri, modifier: Modifier = Modifier) {
     val context = androidx.compose.ui.platform.LocalContext.current

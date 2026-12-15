@@ -54,7 +54,7 @@ class MainActivity : FragmentActivity() {
         Sounds.init(this)
         Sounds.enabled = state.sounds
         locked = state.lock
-        // شاشة البداية مرة وحدة عند الفتح
+        // شاشة البداية مرة وحدة
         val fresh = savedInstanceState == null
 
         setContent {

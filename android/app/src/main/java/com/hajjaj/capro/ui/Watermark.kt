@@ -194,7 +194,7 @@ private fun OpacityCounter(value: Int, onChange: (Int) -> Unit) {
     }
 }
 
-// زر يكرر الخطوة طالما الإصبع ضاغط
+// زر يكرر الخطوة طالما
 @Composable
 private fun StepButton(label: String, onStep: () -> Unit) {
     val step by rememberUpdatedState(onStep)

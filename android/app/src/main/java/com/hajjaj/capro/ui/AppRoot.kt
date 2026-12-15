@@ -50,7 +50,7 @@ val Section.icon: ImageVector
         Section.Settings -> Icons.Outlined.Settings
     }
 
-// الجوال: شريط سفلي، والتابلت: شريط جانبي
+// الجوال: شريط سفلي، والتابلت:
 @Composable
 fun isWide(): Boolean = LocalConfiguration.current.screenWidthDp >= 600
 

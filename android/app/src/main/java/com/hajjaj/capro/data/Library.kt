@@ -34,7 +34,6 @@ class Library(private val context: Context) {
 
     init {
         storage.cleanOrphans(docs.map { it.id }.toSet())
-        docs.forEach { sweepFiles(it) }
 
         // الجوالات اللي رامها قليل
         val am = context.getSystemService(Context.ACTIVITY_SERVICE) as ActivityManager
@@ -69,6 +68,11 @@ class Library(private val context: Context) {
         history.remove(id)
         undoable.remove(id)
         doc(id)?.let { d -> withContext(Dispatchers.IO) { sweepFiles(d) } }
+    }
+
+    // تنظيف الملفات اليتيمة بالخلفية
+    suspend fun sweepAll() = withContext(Dispatchers.IO) {
+        docs.forEach { sweepFiles(it) }
     }
 
     private fun sweepFiles(doc: ScanDoc) {
@@ -109,7 +113,7 @@ class Library(private val context: Context) {
         return created.size
     }
 
-    // صور بالترتيب في ملف PDF واحد
+    // صور بالترتيب في ملف
     suspend fun mergeImages(sources: List<Uri>): ScanDoc {
         val id = UUID.randomUUID().toString()
         val pages = withContext(Dispatchers.Default) {
@@ -158,8 +162,8 @@ class Library(private val context: Context) {
         change(id) { it.copy(pages = it.pages + added, text = null) }
     }
 
-    // كل تعديل يعيد رسم الصفحة من الأصل
-    // الملفات القديمة تبقى حتى يمكن التراجع
+    // كل تعديل يعيد رسم
+    // الملفات القديمة تبقى حتى
     suspend fun update(id: String, page: ScanPage) = edits.withLock {
         snapshot(id)
         render(id, page)
@@ -210,7 +214,7 @@ class Library(private val context: Context) {
         withContext(Dispatchers.IO) { storage.removeFolder(id) }
     }
 
-    // الدمج: صفحات جاهزة في مستند جديد
+    // الدمج: صفحات جاهزة في
     suspend fun merge(files: List<File>, title: String): ScanDoc {
         val id = UUID.randomUUID().toString()
         val pages = withContext(Dispatchers.IO) {
@@ -231,7 +235,7 @@ class Library(private val context: Context) {
         if (isPdf(uri)) {
             Pdf.pages(context, uri).map { storage.writeJpeg(it, id) }
         } else {
-            // كل الصيغ (حتى HEIC) تتحول JPEG
+            // كل الصيغ (حتى HEIC)
             listOfNotNull(runCatching { storage.writeJpeg(Imaging.decode(context.contentResolver, uri), id, 92) }.getOrNull())
         }
     }

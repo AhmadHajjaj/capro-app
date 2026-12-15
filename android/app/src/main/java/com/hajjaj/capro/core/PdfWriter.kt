@@ -118,7 +118,7 @@ class PdfWriter(private val out: OutputStream, password: String?) {
         }
 
         companion object {
-            // كل الصلاحيات مسموحة بعد فتح الملف
+            // كل الصلاحيات مسموحة بعد
             const val P = -4
             val PAD = intArrayOf(
                 0x28, 0xBF, 0x4E, 0x5E, 0x4E, 0x75, 0x8A, 0x41, 0x64, 0x00, 0x4E, 0x56, 0xFF, 0xFA, 0x01, 0x08,

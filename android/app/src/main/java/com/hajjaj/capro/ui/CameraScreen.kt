@@ -137,7 +137,7 @@ fun CameraScreen(addTo: String?) {
         }
     }
     val capture = remember {
-        // الأجهزة الضعيفة تصوّر بدقة أقل
+        // الأجهزة الضعيفة تصوّر بدقة
         val target = if (Imaging.maxSide <= 1400) Size(1600, 1200) else Size(2592, 1944)
         ImageCapture.Builder()
             .setCaptureMode(ImageCapture.CAPTURE_MODE_MINIMIZE_LATENCY)
@@ -270,7 +270,7 @@ fun CameraScreen(addTo: String?) {
                     )
                 }
 
-                // فردي أو دفعة، للمستندات فقط
+                // فردي أو دفعة، للمستندات
                 if (mode == CamMode.Document || addTo != null) {
                     Row(
                         Modifier

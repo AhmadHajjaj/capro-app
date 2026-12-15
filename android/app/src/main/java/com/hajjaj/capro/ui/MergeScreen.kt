@@ -76,7 +76,7 @@ fun MergeScreen() {
     var title by remember { mutableStateOf("ملف مدمج") }
     var picking by remember { mutableStateOf(false) }
 
-    // الملفات الخارجية تتحول صفحات مؤقتة
+    // الملفات الخارجية تتحول صفحات
     val importer = rememberImporter { uris: List<Uri> ->
         app.scope.launch {
             val added = app.run("جار قراءة الملفات") {

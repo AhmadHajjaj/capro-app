@@ -57,7 +57,7 @@ import kotlin.math.min
 import kotlin.math.roundToInt
 import kotlin.math.sin
 
-// توقيع أو ختم أثناء التعديل
+// توقيع أو ختم أثناء
 private class Mark(val file: String, val image: Bitmap, cx: Float, cy: Float, scale: Float, rotation: Float) {
     var cx by androidx.compose.runtime.mutableFloatStateOf(cx)
     var cy by androidx.compose.runtime.mutableFloatStateOf(cy)
@@ -173,7 +173,7 @@ private fun Canvas(bg: Bitmap, marks: List<Mark>, selected: Int, onSelect: (Int)
                             val m = marks[i]
                             val mw = m.scale * w
                             val mh = mw * m.image.height / m.image.width
-                            // نرجع اللمسة لاتجاه التوقيع قبل الميلان
+                            // نرجع اللمسة لاتجاه التوقيع
                             val dx = at.x - (left + m.cx * w)
                             val dy = at.y - (top + m.cy * h)
                             val r = Math.toRadians(-m.rotation.toDouble())

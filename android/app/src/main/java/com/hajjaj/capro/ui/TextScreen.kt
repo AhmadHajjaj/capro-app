@@ -51,7 +51,7 @@ fun TextScreen(docId: String) {
     var text by remember { mutableStateOf(saved) }
     val nothing = remember { saved.isBlank() }
 
-    // نحفظ أي تعديل عند الخروج
+    // نحفظ أي تعديل عند
     val latest by rememberUpdatedState(text)
     DisposableEffect(docId) {
         onDispose {

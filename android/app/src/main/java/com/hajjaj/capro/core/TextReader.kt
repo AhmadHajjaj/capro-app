@@ -4,11 +4,11 @@ import android.content.Context
 import com.googlecode.tesseract.android.TessBaseAPI
 import java.io.File
 
-// قراءة النص العربي والإنجليزي على الجهاز
+// قراءة النص العربي والإنجليزي
 object TextReader {
     private val langs = listOf("ara", "eng")
 
-    // ملفات اللغات تُنسخ من التطبيق أول مرة
+    // ملفات اللغات تُنسخ من
     private fun dataPath(context: Context): String {
         val dir = File(context.filesDir, "tesseract/tessdata").apply { mkdirs() }
         for (lang in langs) {
