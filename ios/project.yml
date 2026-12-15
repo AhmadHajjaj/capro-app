@@ -24,6 +24,8 @@ targets:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.hajjaj.capro
         PRODUCT_NAME: CAPro
+        DEVELOPMENT_TEAM: 3LRYZQ2JJ2
+        CODE_SIGN_STYLE: Automatic
         TARGETED_DEVICE_FAMILY: "1,2"
         ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
         ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME: AccentColor
@@ -33,6 +35,7 @@ targets:
       properties:
         CFBundleDisplayName: CAPro
         CFBundleDevelopmentRegion: ar
+        ITSAppUsesNonExemptEncryption: false
         CFBundleLocalizations: [ar, en]
         NSCameraUsageDescription: نحتاج الكاميرا لتصوير المستندات
         NSFaceIDUsageDescription: لقفل مستنداتك ببصمة الوجه
