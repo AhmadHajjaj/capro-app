@@ -61,6 +61,13 @@ data class ScanDoc(
 }
 
 // أوضاع المسح
+// جودة الالتقاط
+enum class CaptureQuality(val label: String, val hint: String, val width: Int, val height: Int) {
+    High("عالية", "أوضح صورة وأثقل", 2592, 1944),
+    Standard("متوسطة", "مناسبة لأغلب المستندات", 1600, 1200),
+    Fast("سريعة", "أخف وأسرع", 1280, 960),
+}
+
 enum class ScanMode(val label: String, val hint: String) {
     Document("مستند", "صفحة أو أكثر"),
     Text("قراءة نص", "استخراج النص من الصورة"),

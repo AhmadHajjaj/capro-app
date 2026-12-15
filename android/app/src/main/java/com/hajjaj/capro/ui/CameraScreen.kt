@@ -76,12 +76,14 @@ import androidx.compose.ui.unit.sp
 import androidx.compose.ui.viewinterop.AndroidView
 import androidx.core.content.ContextCompat
 import androidx.lifecycle.LifecycleOwner
+import com.hajjaj.capro.AppState
 import com.hajjaj.capro.LocalApp
 import com.hajjaj.capro.Screen
 import com.hajjaj.capro.core.Crop
 import com.hajjaj.capro.core.Imaging
 import com.hajjaj.capro.core.Sound
 import com.hajjaj.capro.core.Sounds
+import com.hajjaj.capro.data.CaptureQuality
 import com.hajjaj.capro.data.DocKind
 import com.hajjaj.capro.data.Library
 import com.hajjaj.capro.data.PageFilter
@@ -123,6 +125,7 @@ fun CameraScreen(addTo: String?) {
     var mode by remember { mutableStateOf(CamMode.Document) }
     var batch by remember { mutableStateOf(false) }
     var flash by remember { mutableStateOf(Flash.Off) }
+    var showQuality by remember { mutableStateOf(false) }
     var cropping by remember { mutableStateOf<File?>(null) }
     var busy by remember { mutableStateOf(false) }
     val shots = remember { mutableStateListOf<File>() }
@@ -136,9 +139,10 @@ fun CameraScreen(addTo: String?) {
             implementationMode = PreviewView.ImplementationMode.COMPATIBLE
         }
     }
-    val capture = remember {
-        // الأجهزة الضعيفة تصوّر بدقة
-        val target = if (Imaging.maxSide <= 1400) Size(1600, 1200) else Size(2592, 1944)
+    val capture = remember(app.captureQuality) {
+        // الأجهزة الضعيفة تصوّر بدقة أقل
+        val q = if (Imaging.maxSide <= 1400 && app.captureQuality == CaptureQuality.High) CaptureQuality.Standard else app.captureQuality
+        val target = Size(q.width, q.height)
         ImageCapture.Builder()
             .setCaptureMode(ImageCapture.CAPTURE_MODE_MINIMIZE_LATENCY)
             .setResolutionSelector(
@@ -150,7 +154,7 @@ fun CameraScreen(addTo: String?) {
             .build()
     }
 
-    LaunchedEffect(granted) {
+    LaunchedEffect(granted, capture) {
         if (!granted) return@LaunchedEffect
         val provider = suspendCancellableCoroutine { cont ->
             val future = ProcessCameraProvider.getInstance(context)
@@ -174,6 +178,8 @@ fun CameraScreen(addTo: String?) {
     LaunchedEffect(flash) { capture.flashMode = flash.mode }
 
     val scanMode = mode.scan
+
+    if (showQuality) QualitySheet(app) { showQuality = false }
 
     fun close() {
         shots.forEach { it.delete() }
@@ -269,6 +275,18 @@ fun CameraScreen(addTo: String?) {
                         modifier = Modifier.align(Alignment.Center).padding(32.dp).clickable { askCamera.launch(Manifest.permission.CAMERA) },
                     )
                 }
+
+                // الجودة الحالية، تفتح الخيارات
+                Text(
+                    app.captureQuality.label,
+                    color = Color.White,
+                    modifier = Modifier
+                        .align(Alignment.TopEnd)
+                        .padding(12.dp)
+                        .background(Color.Black.copy(alpha = 0.6f), RoundedCornerShape(50))
+                        .clickable { showQuality = true }
+                        .padding(horizontal = 14.dp, vertical = 6.dp),
+                )
 
                 // فردي أو دفعة، للمستندات
                 if (mode == CamMode.Document || addTo != null) {
@@ -409,3 +427,31 @@ private fun SmallAction(icon: ImageVector, label: String, onClick: () -> Unit) {
         Text(label, color = Color.White, fontSize = 11.sp)
     }
 }
+
+// ورقة اختيار الجودة
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+private fun QualitySheet(app: AppState, onDismiss: () -> Unit) {
+    ModalBottomSheet(onDismissRequest = onDismiss, containerColor = Brand.Surface) {
+        Column(
+            Modifier.padding(start = 20.dp, end = 20.dp, bottom = 28.dp),
+            verticalArrangement = Arrangement.spacedBy(10.dp),
+        ) {
+            Text("جودة الالتقاط", color = Brand.Text)
+            CaptureQuality.entries.forEach { q ->
+                val on = app.captureQuality == q
+                Column(
+                    Modifier
+                        .fillMaxWidth()
+                        .background(if (on) Brand.Accent else Brand.Raised, RoundedCornerShape(14.dp))
+                        .clickable { app.changeCaptureQuality(q); onDismiss() }
+                        .padding(14.dp),
+                ) {
+                    Text(q.label, color = if (on) Brand.OnAccent else Brand.Text)
+                    Text(q.hint, color = if (on) Brand.OnAccent else Brand.Muted)
+                }
+            }
+        }
+    }
+}
+

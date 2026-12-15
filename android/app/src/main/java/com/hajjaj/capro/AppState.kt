@@ -12,6 +12,7 @@ import com.hajjaj.capro.core.Sound
 import com.hajjaj.capro.core.Sounds
 import com.hajjaj.capro.core.PdfQuality
 import com.hajjaj.capro.core.TextReader
+import com.hajjaj.capro.data.CaptureQuality
 import com.hajjaj.capro.data.DocFolder
 import com.hajjaj.capro.data.Library
 import com.hajjaj.capro.data.PageFilter
@@ -77,6 +78,13 @@ class AppState(context: Context) {
         private set
     var pdfQuality by mutableStateOf(enumOr(prefs.getString("pdfQuality", null), PdfQuality.Medium))
         private set
+    var captureQuality by mutableStateOf(enumOr(prefs.getString("captureQuality", null), CaptureQuality.Standard))
+
+    fun changeCaptureQuality(q: CaptureQuality) {
+        captureQuality = q
+        prefs.edit().putString("captureQuality", q.name).apply()
+    }
+
     var autoRead by mutableStateOf(prefs.getBoolean("autoRead", true))
         private set
     var welcomed by mutableStateOf(prefs.getBoolean("welcomed", false))
