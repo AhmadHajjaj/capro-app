@@ -140,7 +140,7 @@ fun CameraScreen(addTo: String?) {
         }
     }
     val capture = remember(app.captureQuality) {
-        // الأجهزة الضعيفة تصوّر بدقة أقل
+        // أجهزة ضعيفة: دقة أقل
         val q = if (Imaging.maxSide <= 1400 && app.captureQuality == CaptureQuality.High) CaptureQuality.Standard else app.captureQuality
         val target = Size(q.width, q.height)
         ImageCapture.Builder()

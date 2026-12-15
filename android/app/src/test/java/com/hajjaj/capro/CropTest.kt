@@ -17,7 +17,7 @@ import java.io.File
 import kotlin.math.hypot
 import kotlin.random.Random
 
-// اختبار الضبط التلقائي على صور مصنوعة بزوايا وميلان مختلف
+// اختبار القص التلقائي
 @RunWith(AndroidJUnit4::class)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
 @Config(sdk = [35])
@@ -38,7 +38,7 @@ class CropTest {
         return b
     }
 
-    // صورة مثل صورة الجوال: خلفية وورقة مايلة بمنظور
+    // ورقة مائلة بمنظور
     private fun photo(bg: Int, dst: FloatArray): Pair<Bitmap, FloatArray> {
         val pg = page()
         val W = 1500; val H = 2000

@@ -35,7 +35,7 @@ object Crop {
         val smooth = blur(blur(luma, w, h), w, h)
 
         // المحاولة الأولى: الورقة أفتح
-        // نجرب عدة عتبات حول أوتسو
+        // عدة عتبات حول أوتسو
         val t = otsu(smooth)
         for (shift in intArrayOf(0, 25, -25)) {
             val th = (t + shift).coerceIn(0, 255)

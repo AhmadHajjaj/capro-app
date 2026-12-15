@@ -143,7 +143,7 @@ object Imaging {
         PageFilter.Vivid -> matrix(src, saturation = 1.45f, contrast = 1.18f)
     }
 
-    // إزالة الظلال: الورق أفتح من الحبر
+    // إزالة الظلال
     private fun flatten(src: Bitmap, gray: Boolean, mono: Boolean): Bitmap {
         val w = src.width
         val h = src.height
@@ -182,7 +182,7 @@ object Imaging {
         return out
     }
 
-    // لون الورق المحلي: أفتح قيمة حول كل نقطة، فيتجاهل الحروف
+    // لون الورق المحلي
     private fun paperLayer(src: Bitmap, w: Int, h: Int): IntArray {
         val sw = max(1, w / 24)
         val sh = max(1, h / 24)
