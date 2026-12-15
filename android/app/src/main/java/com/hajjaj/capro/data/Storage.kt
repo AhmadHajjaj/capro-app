@@ -47,7 +47,7 @@ class Storage(context: Context) {
         folder(docId).deleteRecursively()
     }
 
-    // مجلدات ما لها مستند (مسودات القوالب مثلاً)
+    // مجلدات ما لها مستند
     fun cleanOrphans(keep: Set<String>) {
         File(root, "docs").listFiles()?.filter { it.name !in keep }?.forEach { it.deleteRecursively() }
     }

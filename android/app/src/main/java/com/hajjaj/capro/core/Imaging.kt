@@ -26,7 +26,7 @@ import kotlin.math.roundToInt
 
 // معالجة الصور، تُستدعى من خيط خلفي
 object Imaging {
-    // الأجهزة الضعيفة تشتغل بحجم أصغر حتى ما تعلّق
+    // الأجهزة الضعيفة تشتغل بحجم
     var maxSide = 2200
 
     fun decode(file: File, maxSide: Int = this.maxSide): Bitmap =
@@ -54,7 +54,7 @@ object Imaging {
             if (s < 1f) decoder.setTargetSize((w * s).roundToInt(), (h * s).roundToInt())
         }
 
-    // أندرويد 7 و 8: نقرأ الأبعاد أول، وبعدين نصغّر ونصحح الاتجاه
+    // أندرويد 7 و 8:
     private fun legacy(open: () -> InputStream, maxSide: Int): Bitmap {
         val bounds = BitmapFactory.Options().apply { inJustDecodeBounds = true }
         open().use { BitmapFactory.decodeStream(it, null, bounds) }
@@ -84,7 +84,7 @@ object Imaging {
     fun render(storage: Storage, page: ScanPage, docId: String): String =
         storage.writeJpeg(bitmap(storage, page), docId)
 
-    // الصفحة بعد التدوير والفلتر والتواقيع، بدون حفظ
+    // الصفحة بعد التدوير والفلتر
     fun bitmap(storage: Storage, page: ScanPage): Bitmap {
         var bmp = decode(storage.file(page.original))
 
@@ -118,7 +118,7 @@ object Imaging {
         return bmp
     }
 
-    // مركز التوقيع بالبكسل، والتواقيع القديمة تتحول من المواضع الثابتة
+    // مركز التوقيع بالبكسل، والتواقيع
     fun center(s: com.hajjaj.capro.data.Stamp, pw: Int, ph: Int, mark: Bitmap): Pair<Float, Float> {
         if (s.cx >= 0f) return s.cx * pw to s.cy * ph
         val w = pw * s.scale
@@ -143,7 +143,7 @@ object Imaging {
         PageFilter.Vivid -> matrix(src, saturation = 1.45f, contrast = 1.18f)
     }
 
-    // إزالة الظلال: كل بكسل يتقسم على خلفية مموّهة
+    // إزالة الظلال: كل بكسل
     private fun flatten(src: Bitmap, gray: Boolean, threshold: Int?): Bitmap {
         val w = src.width
         val h = src.height
@@ -174,7 +174,7 @@ object Imaging {
         return out
     }
 
-    // نرفع اللون نحو الأبيض حسب الخلفية، مع تباين خفيف
+    // نرفع اللون نحو الأبيض
     private fun lift(v: Int, bg: Int): Int {
         val n = v * 255f / max(bg, 40)
         val contrasted = (n - 128f) * 1.12f + 128f

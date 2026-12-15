@@ -24,7 +24,7 @@ import androidx.compose.material.icons.outlined.ArrowDownward
 import androidx.compose.material.icons.outlined.ArrowUpward
 import androidx.compose.material.icons.outlined.Close
 import androidx.compose.material.icons.outlined.Folder
-import androidx.compose.material.icons.outlined.MergeType
+import androidx.compose.material.icons.automirrored.outlined.MergeType
 import androidx.compose.material.icons.outlined.UploadFile
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
@@ -175,7 +175,7 @@ fun MergeScreen() {
                     shape = RoundedCornerShape(16.dp),
                     colors = ButtonDefaults.buttonColors(containerColor = Brand.Accent, contentColor = Brand.OnAccent),
                 ) {
-                    Icon(Icons.Outlined.MergeType, null)
+                    Icon(Icons.AutoMirrored.Outlined.MergeType, null)
                     Spacer(Modifier.width(8.dp))
                     Text("دمج ${items.size} صفحة", fontWeight = FontWeight.Bold)
                 }

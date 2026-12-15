@@ -8,7 +8,7 @@ import android.os.Environment
 import android.provider.MediaStore
 import java.io.File
 
-// حفظ صورة في معرض الجوال، داخل ألبوم CAPro
+// حفظ صورة في معرض
 object Gallery {
     fun save(context: Context, source: File, title: String): Boolean = runCatching {
         val name = "${title.replace(Regex("[\\\\/:*?\"<>|]"), "-").trim().ifEmpty { "CAPro" }} ${System.currentTimeMillis() % 100000}.jpg"

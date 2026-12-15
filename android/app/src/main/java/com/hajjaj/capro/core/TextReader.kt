@@ -24,7 +24,7 @@ object TextReader {
     // تُستدعى من خيط خلفي
     fun read(context: Context, image: File): String = readAll(context, listOf(image))
 
-    // عدة صفحات بتهيئة واحدة، والصفحات مفصولة بخط
+    // عدة صفحات بتهيئة واحدة،
     fun readAll(context: Context, images: List<File>): String {
         val api = TessBaseAPI()
         try {

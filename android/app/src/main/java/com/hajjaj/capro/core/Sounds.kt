@@ -40,7 +40,7 @@ object Sounds {
             .also { p -> Sound.entries.forEach { ids[it] = p.load(app, it.res, 1) } }
     }
 
-    // ما نصدر صوت إذا الجوال على الصامت أو الهزاز
+    // ما نصدر صوت إذا
     fun play(sound: Sound) {
         if (!enabled || audio?.ringerMode != AudioManager.RINGER_MODE_NORMAL) return
         val id = ids[sound] ?: return

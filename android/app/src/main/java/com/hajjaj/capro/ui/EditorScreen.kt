@@ -53,8 +53,8 @@ import androidx.compose.material.icons.outlined.IosShare
 import androidx.compose.material.icons.outlined.LayersClear
 import androidx.compose.material.icons.outlined.OpenWith
 import androidx.compose.material.icons.outlined.Place
-import androidx.compose.material.icons.outlined.RotateRight
-import androidx.compose.material.icons.outlined.TextSnippet
+import androidx.compose.material.icons.automirrored.outlined.RotateRight
+import androidx.compose.material.icons.automirrored.outlined.TextSnippet
 import androidx.compose.material.icons.outlined.Verified
 import androidx.compose.material.icons.outlined.ViewAgenda
 import androidx.compose.material3.Button
@@ -103,7 +103,7 @@ import com.hajjaj.capro.core.Gallery
 import com.hajjaj.capro.core.Pdf
 import androidx.compose.material.icons.automirrored.outlined.Undo
 import androidx.compose.runtime.DisposableEffect
-import androidx.compose.material.icons.outlined.BrandingWatermark
+import androidx.compose.material.icons.automirrored.outlined.BrandingWatermark
 import com.hajjaj.capro.data.DocFolder
 import com.hajjaj.capro.core.Sound
 import com.hajjaj.capro.core.Sounds
@@ -130,7 +130,7 @@ private class PendingMark(val image: Bitmap, val scale: Float)
 @Composable
 fun EditorScreen(docId: String) {
     val app = LocalApp.current
-    // عند الخروج: ينتهي التراجع وتنظف الملفات القديمة
+    // عند الخروج: ينتهي التراجع
     DisposableEffect(docId) { onDispose { app.scope.launch { app.library.endEditing(docId) } } }
     var sharingPdf by remember { mutableStateOf(false) }
     val doc = app.library.doc(docId)
@@ -197,11 +197,11 @@ fun EditorScreen(docId: String) {
 
     val tools = buildList {
         add(Tool(Icons.Outlined.Crop, "قص") { cropping = true })
-        add(Tool(Icons.Outlined.RotateRight, "تدوير") { edit { it.copy(turns = (it.turns + 1) % 4) } })
+        add(Tool(Icons.AutoMirrored.Outlined.RotateRight, "تدوير") { edit { it.copy(turns = (it.turns + 1) % 4) } })
         add(Tool(Icons.Outlined.Draw, "توقيع") { signing = true })
         add(Tool(Icons.Outlined.Verified, "ختم") { sealPicker.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly)) })
-        add(Tool(Icons.Outlined.BrandingWatermark, "علامة مائية") { watermarking = true })
-        add(Tool(Icons.Outlined.TextSnippet, "قراءة النص") {
+        add(Tool(Icons.AutoMirrored.Outlined.BrandingWatermark, "علامة مائية") { watermarking = true })
+        add(Tool(Icons.AutoMirrored.Outlined.TextSnippet, "قراءة النص") {
             app.scope.launch {
                 val ok = app.run("جار قراءة النص") {
                     val text = withContext(Dispatchers.Default) {
@@ -324,7 +324,7 @@ fun EditorScreen(docId: String) {
         }
     }
 
-    // التوقيع الجديد ينحفظ ثم يفتح محرر التحريك
+    // التوقيع الجديد ينحفظ ثم
     pending?.let { mark ->
         LaunchedEffect(mark) {
             val file = withContext(Dispatchers.IO) { app.library.storage.writePng(mark.image, doc.id) }
@@ -468,7 +468,7 @@ private fun SidePanel(page: ScanPage, tools: List<Tool>, onFilter: (PageFilter) 
 @Composable
 private fun PagesSheet(doc: ScanDoc, onDismiss: () -> Unit) {
     val app = LocalApp.current
-    // نسخة محلية تتحرك مع الإصبع، وتنحفظ لما تترك
+    // نسخة محلية تتحرك مع
     val pages = remember { mutableStateListOf<ScanPage>().apply { addAll(app.library.doc(doc.id)?.pages.orEmpty()) } }
     val listState = rememberLazyListState()
     val drag = rememberDragState(

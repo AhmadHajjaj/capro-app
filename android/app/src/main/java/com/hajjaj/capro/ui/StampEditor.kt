@@ -65,7 +65,7 @@ private class Mark(val file: String, val image: Bitmap, cx: Float, cy: Float, sc
     var rotation by androidx.compose.runtime.mutableFloatStateOf(rotation)
 }
 
-// تحريك التواقيع والأختام بحرية: سحب بإصبع، وتكبير وتدوير بإصبعين
+// تحريك التواقيع والأختام بحرية:
 @Composable
 fun StampEditor(page: ScanPage, newMark: Pair<String, Float>?, onCancel: () -> Unit, onDone: (List<Stamp>) -> Unit) {
     val app = LocalApp.current
@@ -73,7 +73,7 @@ fun StampEditor(page: ScanPage, newMark: Pair<String, Float>?, onCancel: () -> U
     val marks = remember { mutableStateListOf<Mark>() }
     var selected by remember { mutableIntStateOf(-1) }
 
-    // الصفحة بدون تواقيع، والتواقيع فوقها كعناصر تتحرك
+    // الصفحة بدون تواقيع، والتواقيع
     val base by produceState<Bitmap?>(null, page) {
         value = withContext(Dispatchers.Default) {
             val bg = Imaging.bitmap(storage, page.copy(stamps = emptyList()))

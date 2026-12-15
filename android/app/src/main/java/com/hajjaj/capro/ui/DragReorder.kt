@@ -24,7 +24,7 @@ import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.zIndex
 
-// الترتيب بالسحب: ضغطة مطولة ثم اسحب للمكان اللي تبيه
+// الترتيب بالسحب: ضغطة مطولة
 class DragState(val list: LazyListState, private val move: () -> (Int, Int) -> Unit, private val end: () -> () -> Unit) {
     var dragging by mutableStateOf<Int?>(null)
         private set
@@ -89,7 +89,7 @@ fun Modifier.dragItem(state: DragState, index: Int): Modifier =
         }
     } else this
 
-// الشبكة: تبديل صورتين بالسحب، مع نزول تلقائي للصور البعيدة
+// الشبكة: تبديل صورتين بالسحب،
 class GridSwapState(val grid: LazyGridState) {
     var onDrop: (Pair<Int, Int>?) -> Unit = {}
     var from by mutableStateOf<Int?>(null)

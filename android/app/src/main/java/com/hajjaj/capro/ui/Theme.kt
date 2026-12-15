@@ -47,14 +47,14 @@ object Brand {
     var dark by mutableStateOf(true)
 
     // الحبر ثابت للخلفية الداكنة
-    // الداكن: طبقات متدرجة بلمسة زرقاء خفيفة، ونص أبيض غير حاد
+    // الداكن: طبقات متدرجة بلمسة
     val Ink = Color(0xFF0F1115)
-    // الفاتح رمادي ناعم بدل الأبيض الساطع حتى لا يرهق العين
+    // الفاتح رمادي ناعم بدل
     val Bg get() = if (dark) Color(0xFF0D1015) else Color(0xFFE8EBF0)
     val Surface get() = if (dark) Color(0xFF151A22) else Color(0xFFF3F5F8)
     val Raised get() = if (dark) Color(0xFF1D2430) else Color(0xFFDDE2E9)
     val Line get() = if (dark) Color(0xFF262E3A) else Color(0xFFCCD3DD)
-    // لون التمييز: أزرق العدسة، وبالفاتح أزرق أعمق وأهدأ
+    // لون التمييز: أزرق العدسة،
     val Accent get() = if (dark) Color(0xFF4BA6D6) else Color(0xFF2B6E9E)
     // الكتابة فوق لون التمييز
     val OnAccent get() = if (dark) Color(0xFF0A1219) else Color.White
@@ -128,7 +128,7 @@ fun CaproTheme(content: @Composable () -> Unit) {
     )
 }
 
-// رمز CAPro: عدسة بحلقة زرقاء، نفس أيقونة التطبيق
+// رمز CAPro: عدسة بحلقة
 @Composable
 fun CaproMark(size: Dp = 40.dp, tile: Boolean = true) {
     Image(painterResource(R.drawable.capro_icon), "CAPro", Modifier.size(size))

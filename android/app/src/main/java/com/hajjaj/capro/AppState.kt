@@ -54,7 +54,7 @@ class AppState(context: Context) {
     val app: Context = context.applicationContext
     val library = Library(app)
 
-    // نطاق يعيش مع التطبيق، حتى ما ينقطع الحفظ لما تتسكر الشاشة
+    // نطاق يعيش مع التطبيق،
     val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
     private val prefs = app.getSharedPreferences("settings", Context.MODE_PRIVATE)
 
@@ -103,7 +103,7 @@ class AppState(context: Context) {
         prefs.edit().putBoolean("welcomed", true).apply()
     }
 
-    // قراءة النص بالخلفية لكل مستند جديد، بأقل أولوية حتى ما يثقل الجهاز
+    // قراءة النص بالخلفية لكل
     private val reader = Executors.newSingleThreadExecutor { r ->
         Thread(r, "capro-text").apply { priority = Thread.MIN_PRIORITY }
     }.asCoroutineDispatcher()
@@ -119,7 +119,7 @@ class AppState(context: Context) {
                 val text = withContext(reader) {
                     runCatching { TextReader.readAll(app, pages.take(40).map { library.storage.file(it) }) }.getOrDefault("")
                 }
-                // نحفظ فقط إذا المستند ما تغير أثناء القراءة
+                // نحفظ فقط إذا المستند
                 val now = library.doc(doc.id) ?: continue
                 if (now.pages.map { it.output } == pages) library.setText(doc.id, text)
             }

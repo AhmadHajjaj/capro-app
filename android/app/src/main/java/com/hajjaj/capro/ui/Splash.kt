@@ -51,7 +51,7 @@ private val SplashBg = Color(0xFF0F1115)
 private val LensBlue = Color(0xFF38BDF8)
 private val LensDeep = Color(0xFF0EA5E9)
 
-// شاشة البداية: العدسة تظهر، الحلقة الزرقاء ترتسم، ثم يلمع الفلاش والاسم
+// شاشة البداية: العدسة تظهر،
 @Composable
 fun SplashScreen(onDone: () -> Unit) {
     val done by rememberUpdatedState(onDone)
@@ -157,7 +157,7 @@ private fun DrawScope.drawRing(c: Offset, r: Float, u: Float, p: Float) {
     )
 }
 
-// نجمة الفلاش: نواة بيضاء وأشعة متقاطعة وتوهج
+// نجمة الفلاش: نواة بيضاء
 private fun DrawScope.drawFlare(at: Offset, u: Float, p: Float) {
     val k = p.coerceAtLeast(0f)
     translate(at.x, at.y) {

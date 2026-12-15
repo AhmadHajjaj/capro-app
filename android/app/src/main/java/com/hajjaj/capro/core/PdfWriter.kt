@@ -8,7 +8,7 @@ import javax.crypto.Cipher
 import javax.crypto.spec.IvParameterSpec
 import javax.crypto.spec.SecretKeySpec
 
-// كاتب PDF صغير: صفحات صور JPEG، مع قفل بكلمة سر AES-128 اختياري
+// كاتب PDF صغير: صفحات
 class PdfWriter(private val out: OutputStream, password: String?) {
     private class Counting(val target: OutputStream) : OutputStream() {
         var count = 0L
@@ -44,7 +44,7 @@ class PdfWriter(private val out: OutputStream, password: String?) {
         write("\nendstream\nendobj\n")
     }
 
-    // صفحة بمقاس النقاط، والصورة في المستطيل المحدد
+    // صفحة بمقاس النقاط، والصورة
     fun page(jpeg: ByteArray, px: Int, py: Int, pageW: Float, pageH: Float, x: Float, y: Float, w: Float, h: Float) {
         val image = next++
         val content = next++
@@ -81,7 +81,7 @@ class PdfWriter(private val out: OutputStream, password: String?) {
 
     private fun f(v: Float) = String.format(java.util.Locale.ROOT, "%.2f", v)
 
-    // معيار التشفير القياسي في PDF، المراجعة 4 مع AES
+    // معيار التشفير القياسي في
     private class Crypt(password: String, id: ByteArray, random: SecureRandom) {
         val o: ByteArray
         val u: ByteArray
@@ -125,7 +125,7 @@ class PdfWriter(private val out: OutputStream, password: String?) {
                 0x2E, 0x2E, 0x00, 0xB6, 0xD0, 0x68, 0x3E, 0x80, 0x2F, 0x0C, 0xA9, 0xFE, 0x64, 0x53, 0x69, 0x7A,
             ).map { it.toByte() }.toByteArray()
 
-            // كلمة السر بترميز لاتيني، والأحرف العربية تتحول UTF-8 أولاً
+            // كلمة السر بترميز لاتيني،
             fun pad(pw: String): ByteArray = (pw.toByteArray(Charsets.UTF_8).take(32).toByteArray() + PAD).copyOf(32)
 
             fun md5(b: ByteArray): ByteArray = MessageDigest.getInstance("MD5").digest(b)

@@ -37,7 +37,7 @@ import com.hajjaj.capro.ui.CaproTheme
 import com.hajjaj.capro.ui.LockScreen
 import com.hajjaj.capro.ui.SplashScreen
 
-// FragmentActivity لأن نافذة البصمة تحتاجها
+// FragmentActivity لأن نافذة البصمة
 class MainActivity : FragmentActivity() {
     private lateinit var state: AppState
     private var locked by mutableStateOf(false)
@@ -47,7 +47,7 @@ class MainActivity : FragmentActivity() {
         enableEdgeToEdge()
         super.onCreate(savedInstanceState)
 
-        // منع تصوير الشاشة وتسجيلها، وإخفاء المحتوى في قائمة التطبيقات الأخيرة
+        // منع تصوير الشاشة وتسجيلها،
         window.setFlags(WindowManager.LayoutParams.FLAG_SECURE, WindowManager.LayoutParams.FLAG_SECURE)
 
         state = AppState(this)
@@ -73,7 +73,7 @@ class MainActivity : FragmentActivity() {
                 CaproTheme {
                     var splash by rememberSaveable { mutableStateOf(fresh) }
 
-                    // انتقال ناعم: الشعار يكبر ويختفي، والرئيسية تطلع
+                    // انتقال ناعم: الشعار يكبر
                     AnimatedContent(
                         targetState = splash,
                         transitionSpec = {
@@ -94,7 +94,7 @@ class MainActivity : FragmentActivity() {
         }
     }
 
-    // الماسح والملفات تخرجنا مؤقتاً، فلا نقفل إلا بعد غياب فعلي
+    // الماسح والملفات تخرجنا مؤقتاً،
     override fun onStop() {
         super.onStop()
         leftAt = SystemClock.elapsedRealtime()

@@ -20,7 +20,7 @@ enum class StampSpot(val label: String) {
     BottomLeft("أسفل يسار"),
 }
 
-// الموضع حر: المركز بنسبة من الصفحة، والعرض نسبة من عرضها، والميلان بالدرجات
+// الموضع حر: المركز بنسبة
 data class Stamp(
     val file: String,
     val spot: StampSpot = StampSpot.BottomLeft,
@@ -30,7 +30,7 @@ data class Stamp(
     val rotation: Float = 0f,
 )
 
-// الأصل يبقى كما هو، والتعديلات تُطبّق فوقه
+// الأصل يبقى كما هو،
 data class ScanPage(
     val id: String = UUID.randomUUID().toString(),
     val original: String,

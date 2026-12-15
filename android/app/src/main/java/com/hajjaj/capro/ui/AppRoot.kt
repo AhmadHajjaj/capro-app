@@ -13,7 +13,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.DocumentScanner
 import androidx.compose.material.icons.outlined.Dashboard
 import androidx.compose.material.icons.outlined.Folder
-import androidx.compose.material.icons.outlined.MergeType
+import androidx.compose.material.icons.automirrored.outlined.MergeType
 import androidx.compose.material.icons.outlined.Settings
 import androidx.compose.material3.FloatingActionButton
 import androidx.compose.material3.Icon
@@ -46,7 +46,7 @@ import kotlinx.coroutines.launch
 val Section.icon: ImageVector
     get() = when (this) {
         Section.Docs -> Icons.Outlined.Folder
-        Section.Merge -> Icons.Outlined.MergeType
+        Section.Merge -> Icons.AutoMirrored.Outlined.MergeType
         Section.Settings -> Icons.Outlined.Settings
     }
 

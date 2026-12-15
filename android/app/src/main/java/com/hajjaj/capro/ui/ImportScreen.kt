@@ -66,7 +66,7 @@ import com.hajjaj.capro.core.Sound
 import com.hajjaj.capro.core.Sounds
 import kotlinx.coroutines.launch
 
-// الاستيراد بلا حد: الصور تروح لشاشة الترتيب، وملفات PDF تنحفظ مباشرة
+// الاستيراد بلا حد: الصور
 @Composable
 fun rememberSmartImporter(closeCurrent: Boolean = false): () -> Unit {
     val app = LocalApp.current

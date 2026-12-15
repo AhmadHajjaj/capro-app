@@ -13,13 +13,13 @@ import kotlin.math.roundToInt
 
 // القص بأربع زوايا مع تعديل المنظور
 object Crop {
-    // زوايا افتراضية بنسب من الصورة: فوق يسار، فوق يمين، تحت يمين، تحت يسار
+    // زوايا افتراضية بنسب من
     fun inset(): List<PointF> = listOf(PointF(0.06f, 0.06f), PointF(0.94f, 0.06f), PointF(0.94f, 0.94f), PointF(0.06f, 0.94f))
 
     fun full(): List<PointF> = listOf(PointF(0f, 0f), PointF(1f, 0f), PointF(1f, 1f), PointF(0f, 1f))
 
     // كشف حواف الورقة تلقائياً
-    // الخطوات: تصغير، ثم منطقة الورقة، ثم الغلاف المحدب، ثم أكبر رباعي داخله
+    // الخطوات: تصغير، ثم منطقة
     fun detect(src: Bitmap): List<PointF> {
         val scale = 320f / max(src.width, src.height)
         val w = max(1, (src.width * scale).roundToInt())
@@ -39,7 +39,7 @@ object Crop {
         val bright = BooleanArray(smooth.size) { smooth[it] > t }
         quad(largest(bright, w, h), w, h)?.let { return it }
 
-        // المحاولة الثانية: منطقة تحيطها حواف واضحة، ولازم تكون كبيرة حتى ما نمسك جدول داخل الورقة
+        // المحاولة الثانية: منطقة تحيطها
         quad(largest(enclosed(smooth, w, h), w, h), w, h, minArea = 0.3f)?.let { return it }
 
         return inset()
@@ -51,7 +51,7 @@ object Crop {
         val area = region.size.toFloat() / (w * h)
         if (area < minArea || area > 0.985f) return null
 
-        // نكتفي بنقاط الحافة لكل صف حتى يكون الحساب خفيف
+        // نكتفي بنقاط الحافة لكل
         val left = IntArray(h) { Int.MAX_VALUE }
         val right = IntArray(h) { -1 }
         for (i in region) {
@@ -101,7 +101,7 @@ object Crop {
         return order(corners)
     }
 
-    // الترتيب: فوق يسار، فوق يمين، تحت يمين، تحت يسار
+    // الترتيب: فوق يسار، فوق
     private fun order(p: List<PointF>): List<PointF> {
         val tl = p.minBy { it.x + it.y }
         val br = p.maxBy { it.x + it.y }
@@ -164,7 +164,7 @@ object Crop {
         return best
     }
 
-    // ما داخل الحواف القوية، بعد استبعاد ما يتصل بإطار الصورة
+    // ما داخل الحواف القوية،
     private fun enclosed(l: IntArray, w: Int, h: Int): BooleanArray {
         val mag = IntArray(l.size)
         for (y in 1 until h - 1) for (x in 1 until w - 1) {
@@ -239,13 +239,13 @@ object Crop {
         return out
     }
 
-    // يقص ويعدّل المنظور، ويحفظ النتيجة في ملف جديد
+    // يقص ويعدّل المنظور، ويحفظ
     fun apply(src: Bitmap, corners: List<PointF>, out: File): File {
         val p = corners.map { PointF(it.x * src.width, it.y * src.height) }
         var w = max(dist(p[0], p[1]), dist(p[3], p[2]))
         var h = max(dist(p[0], p[3]), dist(p[1], p[2]))
 
-        // ضبط الأبعاد: إذا قريبة من مقاس معروف نعتمده بالضبط
+        // ضبط الأبعاد: إذا قريبة
         val ratio = h / w
         val known = listOf(1.4142f, 1.2941f, 1f / 1.4142f, 1f / 1.2941f, 1f / 1.5858f, 1.5858f)
         known.minBy { kotlin.math.abs(it - ratio) }.let { k ->
@@ -272,7 +272,7 @@ object Crop {
         return out
     }
 
-    // ضبط تلقائي كامل بدون شاشة، للتصوير بالدفعة
+    // ضبط تلقائي كامل بدون
     fun auto(file: File): File {
         val bmp = Imaging.decode(file)
         val dir = File(file.parentFile, "crop").apply { mkdirs() }

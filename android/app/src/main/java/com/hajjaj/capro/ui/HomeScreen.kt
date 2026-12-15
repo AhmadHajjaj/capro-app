@@ -55,7 +55,7 @@ import androidx.compose.material.icons.outlined.DriveFileRenameOutline
 import androidx.compose.material.icons.outlined.IosShare
 import androidx.compose.material.icons.outlined.MenuBook
 import androidx.compose.material.icons.outlined.Search
-import androidx.compose.material.icons.outlined.TextSnippet
+import androidx.compose.material.icons.automirrored.outlined.TextSnippet
 import androidx.compose.material.icons.outlined.UploadFile
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -100,7 +100,7 @@ val ScanMode.icon: ImageVector
     get() = when (this) {
         ScanMode.Document -> Icons.Outlined.DocumentScanner
         ScanMode.IdCard -> Icons.Outlined.Badge
-        ScanMode.Text -> Icons.Outlined.TextSnippet
+        ScanMode.Text -> Icons.AutoMirrored.Outlined.TextSnippet
     }
 
 // المستندات: مجلدين واستيراد
@@ -398,7 +398,7 @@ fun ShareSheet(doc: ScanDoc, onDismiss: () -> Unit) {
     val context = LocalContext.current
     var locking by remember { mutableStateOf(false) }
     var password by remember { mutableStateOf("") }
-    // كلمة السر بالإنجليزي والأرقام حتى تفتح على كل البرامج
+    // كلمة السر بالإنجليزي والأرقام
     val valid = !locking || password.length >= 4
 
     ModalBottomSheet(onDismissRequest = onDismiss, containerColor = Brand.Surface) {

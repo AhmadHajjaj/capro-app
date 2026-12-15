@@ -3,7 +3,7 @@ package com.hajjaj.capro.ui
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
-import androidx.compose.material.icons.outlined.ManageSearch
+import androidx.compose.material.icons.automirrored.outlined.ManageSearch
 import androidx.compose.ui.platform.LocalContext
 import com.hajjaj.capro.ThemeMode
 import androidx.activity.compose.LocalActivity
@@ -54,7 +54,7 @@ import com.hajjaj.capro.LocalApp
 import com.hajjaj.capro.core.AppLock
 import com.hajjaj.capro.core.Sound
 import com.hajjaj.capro.core.Sounds
-import androidx.compose.material.icons.outlined.VolumeUp
+import androidx.compose.material.icons.automirrored.outlined.VolumeUp
 import com.hajjaj.capro.data.PageFilter
 import kotlinx.coroutines.launch
 
@@ -141,7 +141,7 @@ fun SettingsScreen() {
                     .padding(16.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
-                Icon(Icons.Outlined.ManageSearch, null, tint = Brand.Accent)
+                Icon(Icons.AutoMirrored.Outlined.ManageSearch, null, tint = Brand.Accent)
                 Spacer(Modifier.width(14.dp))
                 Column(Modifier.weight(1f)) {
                     Text("قراءة النص تلقائيا", fontWeight = FontWeight.SemiBold)
@@ -162,7 +162,7 @@ fun SettingsScreen() {
                     .padding(16.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
-                Icon(Icons.Outlined.VolumeUp, null, tint = Brand.Accent)
+                Icon(Icons.AutoMirrored.Outlined.VolumeUp, null, tint = Brand.Accent)
                 Spacer(Modifier.width(14.dp))
                 Column(Modifier.weight(1f)) {
                     Text("أصوات التطبيق", fontWeight = FontWeight.SemiBold)

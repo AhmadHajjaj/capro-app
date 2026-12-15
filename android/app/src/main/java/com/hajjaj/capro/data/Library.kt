@@ -20,14 +20,14 @@ import java.util.Locale
 import java.util.UUID
 
 // مكتبة المستندات
-// الحالة تتغير على الخيط الرئيسي فقط، والشغل الثقيل بالخلفية
+// الحالة تتغير على الخيط
 class Library(private val context: Context) {
     val storage = Storage(context)
 
     var docs by mutableStateOf(storage.load().sortedByDescending { it.createdAt })
         private set
 
-    // التراجع: نسخ سابقة لكل مستند أثناء تحريره
+    // التراجع: نسخ سابقة لكل
     private val history = HashMap<String, ArrayDeque<ScanDoc>>()
     val undoable = mutableStateMapOf<String, Int>()
     private val edits = Mutex()
@@ -64,7 +64,7 @@ class Library(private val context: Context) {
         true
     }
 
-    // بعد الخروج من المحرر: نمسح الملفات اللي ما عاد لها استخدام
+    // بعد الخروج من المحرر:
     suspend fun endEditing(id: String) = edits.withLock {
         history.remove(id)
         undoable.remove(id)
@@ -86,7 +86,7 @@ class Library(private val context: Context) {
         commit(docs.map { if (it.id == id) block(it) else it })
     }
 
-    // الاستيراد: الصور لمجلد صوري، وكل PDF لمجلد ملفات PDF
+    // الاستيراد: الصور لمجلد صوري،
     suspend fun importFiles(sources: List<Uri>): Int {
         val created = withContext(Dispatchers.Default) {
             sources.mapNotNull { uri ->
@@ -120,7 +120,7 @@ class Library(private val context: Context) {
         return doc
     }
 
-    // القص: الأصل يتبدل بالصورة المقصوصة، والتعديلات تنعاد عليه
+    // القص: الأصل يتبدل بالصورة
     suspend fun replaceOriginal(id: String, page: ScanPage, cropped: File) = edits.withLock {
         snapshot(id)
         val rel = withContext(Dispatchers.IO) { storage.copy(cropped, id) }
@@ -171,7 +171,7 @@ class Library(private val context: Context) {
         render(id, page)
     }
 
-    // عنصر واحد على كل الصفحات بنفس المكان النسبي، وخطوة تراجع واحدة
+    // عنصر واحد على كل
     suspend fun stampAll(id: String, current: ScanPage, stamp: Stamp) = edits.withLock {
         val doc = doc(id) ?: return@withLock
         snapshot(id)
@@ -191,16 +191,6 @@ class Library(private val context: Context) {
         if (doc(id)?.pages?.any { it.id == pageId } != true) return@withLock
         snapshot(id)
         change(id) { doc -> doc.copy(pages = doc.pages.filterNot { it.id == pageId }, text = null) }
-    }
-
-    suspend fun movePage(id: String, from: Int, to: Int) {
-        snapshot(id)
-        change(id) { doc ->
-            val list = doc.pages.toMutableList()
-            if (from !in list.indices || to !in list.indices) return@change doc
-            list.add(to, list.removeAt(from))
-            doc.copy(pages = list)
-        }
     }
 
     suspend fun setPageOrder(id: String, ids: List<String>) {
@@ -242,7 +232,7 @@ class Library(private val context: Context) {
         return page.copy(output = Imaging.render(storage, page, id))
     }
 
-    // صور وملفات PDF إلى صفحات محفوظة، من خيط خلفي
+    // صور وملفات PDF إلى
     fun expand(sources: List<Uri>, id: String): List<String> = sources.flatMap { uri ->
         if (isPdf(uri)) {
             Pdf.pages(context, uri).map { storage.writeJpeg(it, id) }

@@ -65,7 +65,7 @@ private val inks = listOf(
     Color(0xFF111111) to "أسود",
 )
 
-// العلامة المائية: نص يكتبه المستخدم بلون وشفافية، ثم يتحرك مثل التوقيع
+// العلامة المائية: نص يكتبه
 @Composable
 fun WatermarkDialog(pages: Int, onDismiss: () -> Unit, onDone: (Bitmap, Boolean) -> Unit) {
     val context = LocalContext.current
@@ -123,7 +123,7 @@ fun WatermarkDialog(pages: Int, onDismiss: () -> Unit, onDone: (Bitmap, Boolean)
                     }
                 }
                 OpacityCounter(level) { level = it }
-                // خيار اختياري: نفس العلامة بنفس المكان على كل الصفحات
+                // خيار اختياري: نفس العلامة
                 if (pages > 1) Row(
                     Modifier
                         .fillMaxWidth()
@@ -154,7 +154,7 @@ fun WatermarkDialog(pages: Int, onDismiss: () -> Unit, onDone: (Bitmap, Boolean)
     )
 }
 
-// عداد الشفافية من 1 إلى 100: زر ناقص وزائد مع ضغط مستمر، وشريط للتغيير السريع
+// عداد الشفافية من 1
 @Composable
 private fun OpacityCounter(value: Int, onChange: (Int) -> Unit) {
     val current by rememberUpdatedState(value)
@@ -223,12 +223,12 @@ private fun StepButton(label: String, onStep: () -> Unit) {
     ) { Text(label, fontSize = 22.sp, fontWeight = FontWeight.Bold, color = Brand.Accent) }
 }
 
-// النص يُرسم بصورة شفافة الخلفية بدقة عالية حتى يبقى واضحا عند التكبير
+// النص يُرسم بصورة شفافة
 fun watermarkBitmap(context: Context, text: String, argb: Int): Bitmap {
     val paint = Paint(Paint.ANTI_ALIAS_FLAG or Paint.SUBPIXEL_TEXT_FLAG).apply {
         typeface = runCatching { ResourcesCompat.getFont(context, R.font.alexandria_bold) }.getOrNull() ?: Typeface.DEFAULT_BOLD
         textSize = 160f
-        // اللون كامل، والشفافية تنطبق على الطبقة كلها حتى لا تغمق نقاط اتصال الحروف
+        // اللون كامل، والشفافية تنطبق
         color = argb or (0xFF shl 24)
     }
     val fm = paint.fontMetrics

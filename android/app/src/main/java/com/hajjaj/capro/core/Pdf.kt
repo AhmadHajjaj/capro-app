@@ -20,7 +20,7 @@ enum class PdfQuality(val label: String, val hint: String, val maxSide: Int, val
     Small("صغيرة", "للمراسلة والمواقع الحكومية", 1100, 62),
 }
 
-// ملفات PDF نظيفة بدون أي شعار أو علامة مائية
+// ملفات PDF نظيفة بدون
 object Pdf {
     private const val A4_W = 595
     private const val A4_H = 842
@@ -74,7 +74,7 @@ object Pdf {
 
     fun shareImages(context: Context, files: List<File>) {
         val uris = ArrayList(files.map { copy ->
-            // نسخة في مجلد المشاركة حتى يقدر يقراها التطبيق الثاني
+            // نسخة في مجلد المشاركة
             val out = File(File(context.cacheDir, "share").apply { mkdirs() }, "${copy.nameWithoutExtension}.jpg")
             copy.copyTo(out, overwrite = true)
             FileProvider.getUriForFile(context, "${context.packageName}.files", out)

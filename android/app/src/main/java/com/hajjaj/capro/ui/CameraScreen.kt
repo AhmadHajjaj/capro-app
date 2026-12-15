@@ -116,7 +116,7 @@ private class TemplateRun(val template: DocTemplate, val draft: String = UUID.ra
     val filled = mutableStateMapOf<Int, List<String>>()
 }
 
-// شاشة الكاميرا: الأوضاع والفلاتر والقوالب في مكان واحد
+// شاشة الكاميرا: الأوضاع والفلاتر
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun CameraScreen(addTo: String?) {
@@ -175,7 +175,12 @@ fun CameraScreen(addTo: String?) {
         }.onFailure { app.message = "تعذر تشغيل الكاميرا" }
     }
     DisposableEffect(Unit) {
-        onDispose { runCatching { ProcessCameraProvider.getInstance(context).get().unbindAll() } }
+        onDispose {
+            try {
+                ProcessCameraProvider.getInstance(context).get().unbindAll()
+            } catch (_: Exception) {
+            }
+        }
     }
 
     LaunchedEffect(flash) { capture.flashMode = flash.mode }
@@ -271,7 +276,7 @@ fun CameraScreen(addTo: String?) {
             object : ImageCapture.OnImageSavedCallback {
                 override fun onImageSaved(output: ImageCapture.OutputFileResults) {
                     busy = false
-                    // الدفعة تنضبط تلقائياً، والباقي يمر على شاشة القص بالحواف المكتشفة
+                    // الدفعة تنضبط تلقائياً، والباقي
                     if (batch && run == null && scanMode == ScanMode.Document) {
                         app.scope.launch {
                             val out = withContext(Dispatchers.Default) { runCatching { Crop.auto(file) }.getOrDefault(file) }
@@ -291,7 +296,7 @@ fun CameraScreen(addTo: String?) {
         )
     }
 
-    // الاستيراد من الكاميرا: بلا حد، والصور تروح لشاشة الترتيب
+    // الاستيراد من الكاميرا: بلا
     val pickFiles = rememberSmartImporter(closeCurrent = true)
 
     BackHandler {

@@ -69,7 +69,7 @@ fun CropView(source: File, onCancel: () -> Unit, turns: Int = 0, autoDetect: Boo
                     raw, 0, 0, raw.width, raw.height, android.graphics.Matrix().apply { postRotate(90f * (turns % 4)) }, true,
                 )
             }?.also { bmp ->
-                // الصفحة المقصوصة سابقاً تبدأ كاملة، والصورة الجديدة تنكشف حوافها
+                // الصفحة المقصوصة سابقاً تبدأ
                 val found = if (autoDetect) Crop.detect(bmp) else Crop.full()
                 withContext(Dispatchers.Main) { corners.clear(); corners.addAll(found) }
             }
