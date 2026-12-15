@@ -196,28 +196,4 @@ object Imaging {
         Canvas(out).drawBitmap(src, 0f, 0f, Paint().apply { colorFilter = ColorMatrixColorFilter(cm) })
         return out
     }
-
-    // البطاقة أو الجواز على صفحة A4
-    fun composeA4(storage: Storage, sides: List<String>, docId: String): String {
-        val page = Bitmap.createBitmap(1654, 2339, Bitmap.Config.ARGB_8888)
-        val canvas = Canvas(page)
-        canvas.drawColor(Color.WHITE)
-        val paint = Paint(Paint.FILTER_BITMAP_FLAG or Paint.ANTI_ALIAS_FLAG)
-
-        val cardW = if (sides.size > 1) 1100f else 1300f
-        var top = 180f
-        for (rel in sides) {
-            var side = runCatching { decode(storage.file(rel)) }.getOrNull() ?: continue
-            // البطاقة دائماً أفقية
-            if (sides.size > 1 && side.height > side.width) {
-                side = Bitmap.createBitmap(side, 0, 0, side.width, side.height, Matrix().apply { postRotate(90f) }, true)
-            }
-            val h = cardW * side.height / side.width
-            val left = (page.width - cardW) / 2
-            canvas.drawBitmap(side, null, RectF(left, top, left + cardW, top + h), paint)
-            top += h + 140f
-        }
-
-        return storage.writeJpeg(page, docId, 92)
-    }
 }

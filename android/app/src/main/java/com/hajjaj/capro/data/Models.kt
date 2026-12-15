@@ -40,7 +40,7 @@ data class ScanPage(
     val stamps: List<Stamp> = emptyList(),
 )
 
-enum class DocKind { Document, IdCard, Passport, Merged, Template, Image }
+enum class DocKind { Document, Merged, Image }
 
 // المجلدات: كل ملف حسب نوعه
 enum class DocFolder(val label: String) {
@@ -61,12 +61,9 @@ data class ScanDoc(
 }
 
 // أوضاع المسح
-enum class ScanMode(val label: String, val hint: String, val maxPages: Int) {
-    Document("مستند", "صفحة أو أكثر مع ضبط تلقائي", 50),
-    IdCard("هوية", "الوجهان في صفحة واحدة", 2),
-    Text("قراءة نص", "استخراج النص من الصورة", 1);
-
-    val onA4: Boolean get() = this == IdCard
+enum class ScanMode(val label: String, val hint: String) {
+    Document("مستند", "صفحة أو أكثر مع ضبط تلقائي"),
+    Text("قراءة نص", "استخراج النص من الصورة"),
 }
 
 // JSON

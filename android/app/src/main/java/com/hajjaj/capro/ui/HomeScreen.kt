@@ -48,7 +48,6 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.DocumentScanner
-import androidx.compose.material.icons.outlined.Badge
 import androidx.compose.material.icons.outlined.Delete
 import androidx.compose.material.icons.outlined.DocumentScanner
 import androidx.compose.material.icons.outlined.DriveFileRenameOutline
@@ -99,7 +98,6 @@ import kotlinx.coroutines.withContext
 val ScanMode.icon: ImageVector
     get() = when (this) {
         ScanMode.Document -> Icons.Outlined.DocumentScanner
-        ScanMode.IdCard -> Icons.Outlined.Badge
         ScanMode.Text -> Icons.AutoMirrored.Outlined.TextSnippet
     }
 

@@ -173,7 +173,6 @@ class AppState(context: Context) {
     // بعد الماسح أو الاستيراد
     suspend fun finish(sources: List<Uri>, mode: ScanMode) {
         if (sources.isEmpty()) return
-        if (mode == ScanMode.IdCard && sources.size < 2) message = "تم تصوير وجه واحد فقط من الهوية"
 
         val doc = run("جار تجهيز المستند") { library.create(sources, mode, filter) } ?: return
         Sounds.play(Sound.Success)

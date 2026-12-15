@@ -83,11 +83,9 @@ import com.hajjaj.capro.core.Imaging
 import com.hajjaj.capro.core.Sound
 import com.hajjaj.capro.core.Sounds
 import com.hajjaj.capro.data.DocKind
-import com.hajjaj.capro.data.DocTemplate
 import com.hajjaj.capro.data.Library
 import com.hajjaj.capro.data.PageFilter
 import com.hajjaj.capro.data.ScanMode
-import com.hajjaj.capro.data.templates
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.suspendCancellableCoroutine
@@ -97,10 +95,8 @@ import java.io.File
 import java.util.UUID
 
 // أوضاع شريط الكاميرا
-private enum class CamMode(val label: String, val scan: ScanMode?) {
-    Templates("القوالب", null),
+private enum class CamMode(val label: String, val scan: ScanMode) {
     Text("قراءة نص", ScanMode.Text),
-    IdCard("هوية", ScanMode.IdCard),
     Document("مستند", ScanMode.Document),
 }
 
@@ -108,12 +104,6 @@ private enum class Flash(val mode: Int, val icon: ImageVector) {
     Off(ImageCapture.FLASH_MODE_OFF, Icons.Outlined.FlashOff),
     Auto(ImageCapture.FLASH_MODE_AUTO, Icons.Outlined.FlashAuto),
     On(ImageCapture.FLASH_MODE_ON, Icons.Outlined.FlashOn),
-}
-
-// تشغيل قالب: خانة خانة
-private class TemplateRun(val template: DocTemplate, val draft: String = UUID.randomUUID().toString()) {
-    var slot by mutableIntStateOf(0)
-    val filled = mutableStateMapOf<Int, List<String>>()
 }
 
 // شاشة الكاميرا: الأوضاع والفلاتر
@@ -133,8 +123,6 @@ fun CameraScreen(addTo: String?) {
     var mode by remember { mutableStateOf(CamMode.Document) }
     var batch by remember { mutableStateOf(false) }
     var flash by remember { mutableStateOf(Flash.Off) }
-    var choosingTemplate by remember { mutableStateOf(false) }
-    var run by remember { mutableStateOf<TemplateRun?>(null) }
     var cropping by remember { mutableStateOf<File?>(null) }
     var busy by remember { mutableStateOf(false) }
     val shots = remember { mutableStateListOf<File>() }
@@ -185,11 +173,7 @@ fun CameraScreen(addTo: String?) {
 
     LaunchedEffect(flash) { capture.flashMode = flash.mode }
 
-    // الوضع الحالي، ومع القالب حسب الخانة
-    val current = run
-    val slot = current?.let { it.template.slots[it.slot] }
-    val scanMode = slot?.mode ?: mode.scan ?: ScanMode.Document
-    val needed = if (scanMode == ScanMode.IdCard) 2 else 1
+    val scanMode = mode.scan
 
     fun close() {
         shots.forEach { it.delete() }
@@ -211,58 +195,11 @@ fun CameraScreen(addTo: String?) {
         }
     }
 
-    // الخانة التالية، أو نجمع الملف إذا خلصت
-    fun advance(r: TemplateRun) {
-        if (r.slot < r.template.slots.lastIndex) {
-            r.slot++
-            return
-        }
-        val files = r.template.slots.indices.flatMap { r.filled[it].orEmpty() }.map { app.library.storage.file(it) }
-        if (files.isEmpty()) {
-            app.message = "لم يتم تصوير أي مستند"
-            run = null
-            return
-        }
-        run = null
-        app.back()
-        app.scope.launch {
-            val doc = app.run("جار تجميع الملف") { app.library.merge(files, "${r.template.title} ${Library.stamp()}", DocKind.Template) }
-            app.library.storage.removeFolder(r.draft)
-            if (doc != null) {
-                Sounds.play(Sound.Success)
-                app.open(Screen.Editor(doc.id))
-            }
-        }
-    }
-
-    // خانة القالب جاهزة
-    fun fillSlot(r: TemplateRun, files: List<File>) {
-        val s = r.template.slots[r.slot]
-        val filter = app.filter
-        busy = true
-        app.scope.launch {
-            val outputs = app.run("جار تجهيز ${s.label}") {
-                withContext(Dispatchers.Default) {
-                    var originals = app.library.expand(uris(files), r.draft)
-                    if (s.mode.onA4) originals = listOf(Imaging.composeA4(app.library.storage, originals.take(s.mode.maxPages), r.draft))
-                    originals.map { app.library.renderNew(it, filter, r.draft).output }
-                }
-            }
-            busy = false
-            if (outputs != null) r.filled[r.slot] = outputs
-            advance(r)
-        }
-    }
-
     fun handle(file: File) {
         shots += file
-        val r = run
-        when {
-            r != null && shots.size >= needed -> { fillSlot(r, shots.toList()); shots.clear() }
-            r != null -> Unit
-            batch && scanMode == ScanMode.Document -> Unit
-            shots.size >= needed -> { finishNormal(shots.toList()); shots.clear() }
-        }
+        if (batch && scanMode == ScanMode.Document) return
+        finishNormal(shots.toList())
+        shots.clear()
     }
 
     fun shoot() {
@@ -277,7 +214,7 @@ fun CameraScreen(addTo: String?) {
                 override fun onImageSaved(output: ImageCapture.OutputFileResults) {
                     busy = false
                     // الدفعة تنضبط تلقائياً، والباقي
-                    if (batch && run == null && scanMode == ScanMode.Document) {
+                    if (batch && scanMode == ScanMode.Document) {
                         app.scope.launch {
                             val out = withContext(Dispatchers.Default) { runCatching { Crop.auto(file) }.getOrDefault(file) }
                             if (out != file) file.delete()
@@ -300,11 +237,7 @@ fun CameraScreen(addTo: String?) {
     val pickFiles = rememberSmartImporter(closeCurrent = true)
 
     BackHandler {
-        when {
-            cropping != null -> cropping = null
-            run != null -> run = null
-            else -> close()
-        }
+        if (cropping != null) cropping = null else close()
     }
 
     Box(Modifier.fillMaxSize().background(Color.Black)) {
@@ -337,34 +270,8 @@ fun CameraScreen(addTo: String?) {
                     )
                 }
 
-                // إرشاد: القالب أو وجه البطاقة
-                val hint = when {
-                    current != null && slot != null ->
-                        "${slot.label}  ${current.slot + 1} من ${current.template.slots.size}" +
-                            if (needed == 2) (if (shots.isEmpty()) " الوجه الأمامي" else " الوجه الخلفي") else ""
-                    scanMode == ScanMode.IdCard -> if (shots.isEmpty()) "صوّر الوجه الأمامي للهوية" else "صوّر الوجه الخلفي للهوية"
-                    else -> null
-                }
-                if (hint != null) {
-                    Row(
-                        Modifier
-                            .align(Alignment.TopCenter)
-                            .padding(12.dp)
-                            .background(Color.Black.copy(alpha = 0.65f), RoundedCornerShape(50))
-                            .padding(horizontal = 16.dp, vertical = 8.dp),
-                        verticalAlignment = Alignment.CenterVertically,
-                    ) {
-                        Text(hint, color = Color.White, fontSize = 14.sp, fontWeight = FontWeight.SemiBold)
-                        if (current != null) {
-                            Spacer(Modifier.width(10.dp))
-                            Text("تخطٍ", color = Brand.Accent, fontSize = 14.sp, fontWeight = FontWeight.Bold,
-                                modifier = Modifier.clickable { shots.clear(); advance(current) })
-                        }
-                    }
-                }
-
                 // فردي أو دفعة، للمستندات فقط
-                if (run == null && (mode == CamMode.Document || addTo != null)) {
+                if (mode == CamMode.Document || addTo != null) {
                     Row(
                         Modifier
                             .align(Alignment.BottomCenter)
@@ -403,7 +310,7 @@ fun CameraScreen(addTo: String?) {
             }
 
             // شريط الأوضاع
-            if (addTo == null && run == null) {
+            if (addTo == null) {
                 Row(
                     Modifier
                         .fillMaxWidth()
@@ -415,7 +322,7 @@ fun CameraScreen(addTo: String?) {
                         Column(horizontalAlignment = Alignment.CenterHorizontally, modifier = Modifier.clickable {
                             shots.clear()
                             Sounds.play(Sound.Tick)
-                            if (m == CamMode.Templates) choosingTemplate = true else mode = m
+                            mode = m
                         }) {
                             Text(
                                 m.label,
@@ -439,7 +346,7 @@ fun CameraScreen(addTo: String?) {
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 Row(Modifier.weight(1f), horizontalArrangement = Arrangement.spacedBy(14.dp)) {
-                    if (addTo == null && run == null) {
+                    if (addTo == null) {
                         SmallAction(Icons.Outlined.UploadFile, "استيراد ملفات") { pickFiles() }
                         SmallAction(Icons.Outlined.PhotoLibrary, "استيراد صور") { pickFiles() }
                     }
@@ -457,7 +364,7 @@ fun CameraScreen(addTo: String?) {
                 )
 
                 Box(Modifier.weight(1f), contentAlignment = Alignment.CenterEnd) {
-                    if (batch && shots.isNotEmpty() && run == null) {
+                    if (batch && shots.isNotEmpty()) {
                         Button(
                             onClick = { finishNormal(shots.toList()); shots.clear() },
                             shape = RoundedCornerShape(14.dp),
@@ -475,29 +382,6 @@ fun CameraScreen(addTo: String?) {
                 onCancel = { file.delete(); cropping = null },
                 onDone = { out -> cropping = null; file.delete(); handle(out) },
             )
-        }
-    }
-
-    if (choosingTemplate) {
-        ModalBottomSheet(onDismissRequest = { choosingTemplate = false }, containerColor = Brand.Surface) {
-            Column(Modifier.padding(bottom = 24.dp)) {
-                Text("اختر القالب", fontWeight = FontWeight.Bold, modifier = Modifier.padding(horizontal = 24.dp, vertical = 8.dp))
-                templates.forEach { t ->
-                    Column(
-                        Modifier
-                            .fillMaxWidth()
-                            .clickable {
-                                choosingTemplate = false
-                                mode = CamMode.Templates
-                                run = TemplateRun(t)
-                            }
-                            .padding(horizontal = 24.dp, vertical = 12.dp)
-                    ) {
-                        Text(t.title, fontWeight = FontWeight.SemiBold)
-                        Text(t.slots.joinToString(" · ") { it.label }, color = Brand.Muted, fontSize = 13.sp)
-                    }
-                }
-            }
         }
     }
 }

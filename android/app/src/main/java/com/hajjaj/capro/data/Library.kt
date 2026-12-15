@@ -142,16 +142,10 @@ class Library(private val context: Context) {
     suspend fun create(sources: List<Uri>, mode: ScanMode, filter: PageFilter): ScanDoc {
         val id = UUID.randomUUID().toString()
         val pages = withContext(Dispatchers.Default) {
-            var originals = expand(sources, id)
-            if (mode.onA4) originals = listOf(Imaging.composeA4(storage, originals.take(mode.maxPages), id))
-            originals.map { rel -> renderNew(rel, filter, id) }
+            expand(sources, id).map { rel -> renderNew(rel, filter, id) }
         }
 
-        val kind = when (mode) {
-            ScanMode.IdCard -> DocKind.IdCard
-            else -> DocKind.Document
-        }
-        val doc = ScanDoc(id, titleFor(mode), System.currentTimeMillis(), pages, kind)
+        val doc = ScanDoc(id, titleFor(mode), System.currentTimeMillis(), pages, DocKind.Document)
         commit(listOf(doc) + docs)
         return doc
     }
@@ -217,12 +211,12 @@ class Library(private val context: Context) {
     }
 
     // الدمج: صفحات جاهزة في مستند جديد
-    suspend fun merge(files: List<File>, title: String, kind: DocKind = DocKind.Merged): ScanDoc {
+    suspend fun merge(files: List<File>, title: String): ScanDoc {
         val id = UUID.randomUUID().toString()
         val pages = withContext(Dispatchers.IO) {
             files.map { f -> storage.copy(f, id).let { ScanPage(original = it, output = it, filter = PageFilter.Original) } }
         }
-        val doc = ScanDoc(id, title, System.currentTimeMillis(), pages, kind)
+        val doc = ScanDoc(id, title, System.currentTimeMillis(), pages, DocKind.Merged)
         commit(listOf(doc) + docs)
         return doc
     }
