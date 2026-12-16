@@ -12,7 +12,7 @@ enum Sounds {
     static func setup() {
         try? AVAudioSession.sharedInstance().setCategory(.ambient, options: [.mixWithOthers])
         for s in Sound.allCases {
-            guard let url = Bundle.main.url(forResource: s.rawValue, withExtension: "m4a"),
+            guard let url = Bundle.main.url(forResource: s.rawValue, withExtension: "wav"),
                   let p = try? AVAudioPlayer(contentsOf: url) else { continue }
             p.prepareToPlay()
             players[s] = p

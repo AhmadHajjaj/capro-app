@@ -77,6 +77,23 @@ enum CaptureQuality: String, CaseIterable, Identifiable {
         }
     }
 
+    // أبعاد الالتقاط نفسها في Android
+    var width: Int32 {
+        switch self {
+        case .high: return 2592
+        case .standard: return 1600
+        case .fast: return 1280
+        }
+    }
+
+    var height: Int32 {
+        switch self {
+        case .high: return 1944
+        case .standard: return 1200
+        case .fast: return 960
+        }
+    }
+
     var hint: String {
         switch self {
         case .high: return "أوضح صورة وأثقل"

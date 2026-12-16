@@ -226,8 +226,10 @@ final class CameraModel: NSObject, ObservableObject {
     private let output = AVCapturePhotoOutput()
     private let queue = DispatchQueue(label: "capro.camera")
     private var pending: ((UIImage?) -> Void)?
+    private var quality: CaptureQuality = .standard
 
     func start(quality: CaptureQuality) async {
+        self.quality = quality
         guard await AVCaptureDevice.requestAccess(for: .video) else {
             denied = true
             return
@@ -251,6 +253,7 @@ final class CameraModel: NSObject, ObservableObject {
     }
 
     func reconfigure(_ quality: CaptureQuality) {
+        self.quality = quality
         let session = self.session
         queue.async {
             session.beginConfiguration()
@@ -269,8 +272,17 @@ final class CameraModel: NSObject, ObservableObject {
     func capture(_ done: @escaping (UIImage?) -> Void) {
         pending = done
         let output = self.output
+        let want = quality
         queue.async {
-            output.capturePhoto(with: AVCapturePhotoSettings(), delegate: self)
+            let settings = AVCapturePhotoSettings()
+            // أقرب دقة مدعومة لدقة Android
+            let target = Int(want.width) * Int(want.height)
+            if let best = output.supportedMaxPhotoDimensions.min(by: {
+                abs(Int($0.width) * Int($0.height) - target) < abs(Int($1.width) * Int($1.height) - target)
+            }) {
+                settings.maxPhotoDimensions = best
+            }
+            output.capturePhoto(with: settings, delegate: self)
         }
     }
 
