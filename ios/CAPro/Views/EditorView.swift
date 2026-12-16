@@ -15,6 +15,7 @@ struct EditorView: View {
     @State private var panel = true
     @State private var signing = false
     @State private var pickingSeal = false
+    @State private var watermarking = false
     @State private var sealItem: PhotosPickerItem?
     @State private var pending: PendingMark?
     @State private var showPages = false
@@ -29,6 +30,7 @@ struct EditorView: View {
     struct PendingMark {
         let image: UIImage
         let scale: Double
+        var allPages = false
     }
 
     var body: some View {
@@ -85,6 +87,12 @@ struct EditorView: View {
             }
         }
         // التوقيع
+        // علامة مائية
+        .sheet(isPresented: $watermarking) {
+            WatermarkSheet(pageCount: doc.pages.count) { image, all in
+                pending = PendingMark(image: image, scale: 0.6, allPages: all)
+            }
+        }
         .sheet(isPresented: $signing) {
             NavigationStack { SignView { pending = PendingMark(image: $0, scale: 0.28) } }
         }
@@ -161,6 +169,7 @@ struct EditorView: View {
             Tool(symbol: "ic_rotate_right", title: "تدوير") { edit(page, in: doc) { $0.turns = ($0.turns + 1) % 4 } },
             Tool(symbol: "ic_draw", title: "توقيع") { signing = true },
             Tool(symbol: "ic_verified", title: "ختم") { pickingSeal = true },
+            Tool(symbol: "ic_branding_watermark", title: "علامة مائية") { watermarking = true },
             Tool(symbol: "ic_description", title: "قراءة النص") { readText(doc) },
             Tool(symbol: "ic_add_photo_alternate", title: "إضافة صفحة") { adding = true },
             Tool(symbol: "ic_view_agenda", title: "الصفحات") { showPages = true },
@@ -237,7 +246,19 @@ struct EditorView: View {
         pending = nil
         do {
             let file = try library.saveStamp(mark.image, in: doc.id)
-            edit(page, in: doc) { $0.stamps.append(Stamp(file: file, spot: spot, scale: mark.scale)) }
+            let stamp = Stamp(file: file, spot: spot, scale: mark.scale)
+            if mark.allPages {
+                // نفس العلامة على كل الصفحات
+                let pages = doc.pages
+                Task {
+                    for var p in pages {
+                        p.stamps.append(stamp)
+                        try? await library.update(p, in: doc.id)
+                    }
+                }
+            } else {
+                edit(page, in: doc) { $0.stamps.append(stamp) }
+            }
         } catch {
             flow.message = "تعذر حفظ التوقيع"
         }
