@@ -114,8 +114,15 @@ struct HomeView: View {
 
     @ViewBuilder
     private func menu(for doc: ScanDoc) -> some View {
-        Button { sharing = doc } label: {
-            Label("مشاركة PDF", image: "ic_ios_share")
+        if doc.docFolder == .images {
+            // الصور تُشارك كصور كما في Android
+            ShareLink(items: doc.pages.map { Storage.shared.url($0.output) }) {
+                Label("مشاركة", image: "ic_ios_share")
+            }
+        } else {
+            Button { sharing = doc } label: {
+                Label("مشاركة PDF", image: "ic_ios_share")
+            }
         }
         Button {
             newName = doc.title

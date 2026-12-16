@@ -84,8 +84,14 @@ struct EditorView: View {
                     renaming = true
                 } label: { Image("ic_drive_file_rename_outline") }
                     .accessibilityLabel("إعادة تسمية")
-                Button { sharing = true } label: {
-                    Image("ic_ios_share")
+                if doc.docFolder == .images {
+                    ShareLink(items: doc.pages.map { Storage.shared.url($0.output) }) {
+                        Image("ic_ios_share")
+                    }
+                } else {
+                    Button { sharing = true } label: {
+                        Image("ic_ios_share")
+                    }
                 }
                 .accessibilityLabel("مشاركة PDF")
             }
