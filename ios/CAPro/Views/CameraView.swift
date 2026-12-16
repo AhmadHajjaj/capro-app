@@ -276,12 +276,18 @@ final class CameraModel: NSObject, ObservableObject {
         queue.async {
             let settings = AVCapturePhotoSettings()
             // أقرب دقة مدعومة لدقة Android
-            let target = Int(want.width) * Int(want.height)
-            if let best = output.supportedMaxPhotoDimensions.min(by: {
-                abs(Int($0.width) * Int($0.height) - target) < abs(Int($1.width) * Int($1.height) - target)
-            }) {
-                settings.maxPhotoDimensions = best
+            let dims = output.supportedMaxPhotoDimensions
+            let goal = Int(want.width) * Int(want.height)
+            var best: CMVideoDimensions?
+            var bestGap = Int.max
+            for d in dims {
+                let gap = abs(Int(d.width) * Int(d.height) - goal)
+                if gap < bestGap {
+                    bestGap = gap
+                    best = d
+                }
             }
+            if let best { settings.maxPhotoDimensions = best }
             output.capturePhoto(with: settings, delegate: self)
         }
     }
