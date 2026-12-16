@@ -19,7 +19,7 @@ struct EditorView: View {
     @State private var sharing = false
     @State private var cropping = false
     @State private var sealItem: PhotosPickerItem?
-    @State private var pending: PendingMark?
+    @State private var placing: PlacingMark?
     @State private var showPages = false
     @State private var showText = false
     @State private var adding = false
@@ -29,10 +29,12 @@ struct EditorView: View {
     @State private var newName = ""
     @State private var deletingPage = false
 
-    struct PendingMark {
-        let image: UIImage
+    // توقيع أو ختم ينتظر موضعه في المحرر
+    struct PlacingMark: Identifiable {
+        let id = UUID()
+        let file: String
         let scale: Double
-        var allPages = false
+        let allPages: Bool
     }
 
     var body: some View {
@@ -90,6 +92,14 @@ struct EditorView: View {
         }
         // التوقيع
         .sheet(isPresented: $sharing) { PDFShareSheet(doc: doc) }
+        .fullScreenCover(item: $placing) { mark in
+            StampEditor(page: page, newFile: mark.file, newScale: mark.scale) {
+                placing = nil
+            } onDone: { stamps in
+                placing = nil
+                applyStamps(stamps, on: page, in: doc, allPages: mark.allPages)
+            }
+        }
         .fullScreenCover(isPresented: $cropping) {
             CropSheet(url: Storage.shared.url(page.original), turns: page.turns) {
                 cropping = false
@@ -101,11 +111,11 @@ struct EditorView: View {
         // علامة مائية
         .sheet(isPresented: $watermarking) {
             WatermarkSheet(pageCount: doc.pages.count) { image, all in
-                pending = PendingMark(image: image, scale: 0.6, allPages: all)
+                beginPlacing(image, scale: 0.6, allPages: all)
             }
         }
         .sheet(isPresented: $signing) {
-            NavigationStack { SignView { pending = PendingMark(image: $0, scale: 0.28) } }
+            NavigationStack { SignView { beginPlacing($0, scale: 0.28) } }
         }
         // الختم
         .photosPicker(isPresented: $pickingSeal, selection: $sealItem, matching: .images)
@@ -113,19 +123,11 @@ struct EditorView: View {
             guard let item else { return }
             Task {
                 if let data = try? await item.loadTransferable(type: Data.self), let image = UIImage(data: data) {
-                    pending = PendingMark(image: image, scale: 0.22)
+                    beginPlacing(image, scale: 0.22)
                 }
                 sealItem = nil
             }
         }
-        .confirmationDialog("اختر الموضع في الصفحة", isPresented: Binding(get: { pending != nil }, set: { if !$0 { pending = nil } }), titleVisibility: .visible) {
-            ForEach(StampSpot.allCases) { spot in
-                Button(spot.label) { placeMark(spot, on: page, in: doc) }
-            }
-        }
-        .sheet(isPresented: $showPages) { PagesSheet(docID: docID) }
-        .sheet(isPresented: $showText) { NavigationStack { TextResultView(docID: docID) } }
-        // إضافة صفحات
         .confirmationDialog("إضافة صفحة", isPresented: $adding) {
             Button("من الكاميرا") { addScanning = true }
             Button("من الملفات") { addImporting = true }
@@ -253,27 +255,28 @@ struct EditorView: View {
         Task { await flow.run("جار تطبيق التعديل") { try await library.update(copy, in: doc.id) } }
     }
 
-    private func placeMark(_ spot: StampSpot, on page: ScanPage, in doc: ScanDoc) {
-        guard let mark = pending else { return }
-        pending = nil
+    // الصورة تُحفظ أولاً ثم يفتح المحرر لتحديد موضعها
+    private func beginPlacing(_ image: UIImage, scale: Double, allPages: Bool = false) {
         do {
-            let file = try library.saveStamp(mark.image, in: doc.id)
-            let stamp = Stamp(file: file, spot: spot, scale: mark.scale)
-            if mark.allPages {
-                // نفس العلامة على كل الصفحات
-                let pages = doc.pages
-                Task {
-                    for var p in pages {
-                        p.stamps.append(stamp)
-                        try? await library.update(p, in: doc.id)
-                    }
-                }
-            } else {
-                edit(page, in: doc) { $0.stamps.append(stamp) }
-            }
+            let file = try library.saveStamp(image, in: docID)
+            placing = PlacingMark(file: file, scale: scale, allPages: allPages)
         } catch {
             flow.message = "تعذر حفظ التوقيع"
         }
+    }
+
+    // الأختام المحددة تُطبق على الصفحة، ولكل الصفحات عند الطلب
+    private func applyStamps(_ stamps: [Stamp], on page: ScanPage, in doc: ScanDoc, allPages: Bool) {
+        if allPages, let added = stamps.last {
+            Task {
+                for other in doc.pages where other.id != page.id {
+                    var copy = other
+                    copy.stamps.append(added)
+                    try? await library.update(copy, in: doc.id)
+                }
+            }
+        }
+        edit(page, in: doc) { $0.stamps = stamps }
     }
 
     private func readText(_ doc: ScanDoc) {

@@ -34,8 +34,34 @@ enum StampSpot: String, Codable, CaseIterable, Identifiable {
 
 struct Stamp: Codable, Hashable {
     var file: String
-    var spot: StampSpot
+    var spot: StampSpot = .bottomLeft
     var scale: Double = 0.28
+    // موضع حر بنسبة من الصفحة، والدوران بالدرجات
+    var cx: Double = -1
+    var cy: Double = -1
+    var rotation: Double = 0
+
+    init(file: String, spot: StampSpot = .bottomLeft, scale: Double = 0.28, cx: Double = -1, cy: Double = -1, rotation: Double = 0) {
+        self.file = file
+        self.spot = spot
+        self.scale = scale
+        self.cx = cx
+        self.cy = cy
+        self.rotation = rotation
+    }
+
+    // الأختام القديمة بلا موضع حر تبقى صالحة
+    init(from decoder: Decoder) throws {
+        let c = try decoder.container(keyedBy: Keys.self)
+        file = try c.decode(String.self, forKey: .file)
+        spot = try c.decodeIfPresent(StampSpot.self, forKey: .spot) ?? .bottomLeft
+        scale = try c.decodeIfPresent(Double.self, forKey: .scale) ?? 0.28
+        cx = try c.decodeIfPresent(Double.self, forKey: .cx) ?? -1
+        cy = try c.decodeIfPresent(Double.self, forKey: .cy) ?? -1
+        rotation = try c.decodeIfPresent(Double.self, forKey: .rotation) ?? 0
+    }
+
+    private enum Keys: String, CodingKey { case file, spot, scale, cx, cy, rotation }
 }
 
 // الأصل يبقى كما هو، والتعديلات تُطبّق فوقه
