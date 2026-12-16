@@ -303,7 +303,7 @@ enum Crop {
             }
         }
 
-        guard let result = image(fromRGBA: out, outW, outH) else { return nil }
+        guard let result = makeImage(fromRGBA: out, outW, outH) else { return nil }
         return UIImage(cgImage: result).jpegData(compressionQuality: 0.92)
     }
 
@@ -345,7 +345,7 @@ enum Crop {
         return buffer
     }
 
-    private static func image(fromRGBA data: [UInt8], _ w: Int, _ h: Int) -> CGImage? {
+    private static func makeImage(fromRGBA data: [UInt8], _ w: Int, _ h: Int) -> CGImage? {
         guard let provider = CGDataProvider(data: Data(data) as CFData) else { return nil }
         return CGImage(
             width: w, height: h, bitsPerComponent: 8, bitsPerPixel: 32, bytesPerRow: w * 4,
