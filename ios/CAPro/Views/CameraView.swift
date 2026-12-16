@@ -273,10 +273,12 @@ final class CameraModel: NSObject, ObservableObject {
         pending = done
         let output = self.output
         let want = quality
+        let session = self.session
         queue.async {
             let settings = AVCapturePhotoSettings()
             // أقرب دقة مدعومة لدقة Android
-            let dims = output.supportedMaxPhotoDimensions
+            let camera = (session.inputs.first as? AVCaptureDeviceInput)?.device
+            let dims = camera?.activeFormat.supportedMaxPhotoDimensions ?? []
             let goal = Int(want.width) * Int(want.height)
             var best: CMVideoDimensions?
             var bestGap = Int.max
