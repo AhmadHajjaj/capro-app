@@ -25,7 +25,7 @@ struct Thumb: View {
             if let image {
                 Image(uiImage: image).resizable().aspectRatio(contentMode: fill ? .fill : .fit)
             } else {
-                Image(systemName: "doc").foregroundStyle(Color.muted)
+                Image("ic_description").foregroundStyle(Color.muted)
             }
         }
         .clipped()
@@ -64,7 +64,7 @@ struct EmptyState: View {
 
     var body: some View {
         VStack(spacing: 12) {
-            Image(systemName: symbol).font(.system(size: 40)).foregroundStyle(Color.muted)
+            Image(symbol).font(.system(size: 40)).foregroundStyle(Color.muted)
             Text(title).font(.title3.bold())
             if let message {
                 Text(message).foregroundStyle(Color.muted).multilineTextAlignment(.center)
@@ -85,7 +85,7 @@ struct Chip: View {
     var body: some View {
         Button(action: action) {
             HStack(spacing: 6) {
-                if let symbol { Image(systemName: symbol).foregroundStyle(selected ? Color.bg : Color.accent) }
+                if let symbol { Image(symbol).foregroundStyle(selected ? Color.bg : Color.accent) }
                 Text(title).fontWeight(.semibold)
             }
             .font(.subheadline)

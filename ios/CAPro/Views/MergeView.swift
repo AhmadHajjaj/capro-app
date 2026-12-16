@@ -21,11 +21,11 @@ struct MergeView: View {
             Section {
                 HStack(spacing: 10) {
                     Button { pickingDocs = true } label: {
-                        Label("من مستنداتي", systemImage: "folder").frame(maxWidth: .infinity, minHeight: 44)
+                        Label("من مستنداتي", image: "ic_folder").frame(maxWidth: .infinity, minHeight: 44)
                     }
                     .buttonStyle(.bordered)
                     Button { importing = true } label: {
-                        Label("من الملفات", systemImage: "square.and.arrow.down").frame(maxWidth: .infinity, minHeight: 44)
+                        Label("من الملفات", image: "ic_save_alt").frame(maxWidth: .infinity, minHeight: 44)
                     }
                     .buttonStyle(.bordered)
                 }
@@ -139,7 +139,7 @@ private struct DocPicker: View {
             .environment(\.editMode, .constant(.active))
             .overlay {
                 if library.docs.isEmpty {
-                    EmptyState(title: "لا توجد مستندات بعد", symbol: "folder")
+                    EmptyState(title: "لا توجد مستندات بعد", symbol: "ic_folder")
                 }
             }
             .navigationTitle("اختر المستندات")

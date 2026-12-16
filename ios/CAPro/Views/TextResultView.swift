@@ -16,7 +16,7 @@ struct TextResultView: View {
             if loaded && text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty && (library.doc(docID)?.text ?? "").isEmpty {
                 EmptyState(
                     title: "لم يتم العثور على نص واضح",
-                    symbol: "text.magnifyingglass",
+                    symbol: "ic_search",
                     message: "جرب فلتر أبيض وأسود مع إضاءة أفضل"
                 )
             } else {
@@ -43,10 +43,10 @@ struct TextResultView: View {
                     UIPasteboard.general.string = text
                     copied = true
                 } label: {
-                    Image(systemName: copied ? "checkmark" : "doc.on.doc")
+                    Image(copied ? "ic_check" : "ic_content_copy")
                 }
                 .accessibilityLabel("نسخ")
-                ShareLink(item: text) { Image(systemName: "square.and.arrow.up") }
+                ShareLink(item: text) { Image("ic_ios_share") }
                     .accessibilityLabel("مشاركة")
             }
         }

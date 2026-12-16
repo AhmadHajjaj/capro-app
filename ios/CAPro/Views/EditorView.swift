@@ -70,16 +70,16 @@ struct EditorView: View {
         .toolbar {
             ToolbarItemGroup(placement: .primaryAction) {
                 if size == .regular {
-                    Button { panel.toggle() } label: { Image(systemName: "sidebar.trailing") }
+                    Button { panel.toggle() } label: { Image("ic_view_agenda") }
                         .accessibilityLabel("الأدوات")
                 }
                 Button {
                     newName = doc.title
                     renaming = true
-                } label: { Image(systemName: "pencil") }
+                } label: { Image("ic_drive_file_rename_outline") }
                     .accessibilityLabel("إعادة تسمية")
                 ShareLink(item: PDFExport(doc: doc), preview: SharePreview(doc.title)) {
-                    Image(systemName: "square.and.arrow.up")
+                    Image("ic_ios_share")
                 }
                 .accessibilityLabel("مشاركة PDF")
             }
@@ -158,17 +158,17 @@ struct EditorView: View {
     // الأدوات
     private func tools(_ page: ScanPage, _ doc: ScanDoc) -> [Tool] {
         var list = [
-            Tool(symbol: "rotate.right", title: "تدوير") { edit(page, in: doc) { $0.turns = ($0.turns + 1) % 4 } },
-            Tool(symbol: "signature", title: "توقيع") { signing = true },
-            Tool(symbol: "seal", title: "ختم") { pickingSeal = true },
-            Tool(symbol: "text.viewfinder", title: "قراءة النص") { readText(doc) },
-            Tool(symbol: "plus.rectangle.on.rectangle", title: "إضافة صفحة") { adding = true },
-            Tool(symbol: "list.number", title: "الصفحات") { showPages = true },
+            Tool(symbol: "ic_rotate_right", title: "تدوير") { edit(page, in: doc) { $0.turns = ($0.turns + 1) % 4 } },
+            Tool(symbol: "ic_draw", title: "توقيع") { signing = true },
+            Tool(symbol: "ic_verified", title: "ختم") { pickingSeal = true },
+            Tool(symbol: "ic_description", title: "قراءة النص") { readText(doc) },
+            Tool(symbol: "ic_add_photo_alternate", title: "إضافة صفحة") { adding = true },
+            Tool(symbol: "ic_view_agenda", title: "الصفحات") { showPages = true },
         ]
         if !page.stamps.isEmpty {
-            list.append(Tool(symbol: "eraser", title: "إزالة التوقيع") { edit(page, in: doc) { $0.stamps.removeAll() } })
+            list.append(Tool(symbol: "ic_layers_clear", title: "إزالة التوقيع") { edit(page, in: doc) { $0.stamps.removeAll() } })
         }
-        list.append(Tool(symbol: "trash", title: "حذف", destructive: true) { deletingPage = true })
+        list.append(Tool(symbol: "ic_delete", title: "حذف", destructive: true) { deletingPage = true })
         return list
     }
 
@@ -192,7 +192,7 @@ struct EditorView: View {
                     ForEach(tools(page, doc)) { tool in
                         Button(action: tool.action) {
                             VStack(spacing: 6) {
-                                Image(systemName: tool.symbol).font(.title3)
+                                Image(tool.symbol).font(.title3)
                                 Text(tool.title).font(.caption2).lineLimit(1)
                             }
                             .foregroundStyle(tool.destructive ? Color.danger : Color.text)
@@ -216,7 +216,7 @@ struct EditorView: View {
             Text("الأدوات").font(.subheadline.weight(.semibold)).foregroundStyle(Color.muted).padding(.top, 14)
             ForEach(tools(page, doc)) { tool in
                 Button(action: tool.action) {
-                    Label(tool.title, systemImage: tool.symbol)
+                    Label(tool.title, image: tool.symbol)
                         .foregroundStyle(tool.destructive ? Color.danger : Color.text)
                         .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
                 }

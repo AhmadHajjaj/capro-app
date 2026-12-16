@@ -24,7 +24,7 @@ struct HomeView: View {
                         ForEach(ScanMode.allCases) { mode in
                             Chip(title: mode.label, symbol: mode.symbol) { flow.scan(mode) }
                         }
-                        Chip(title: "استيراد", symbol: "square.and.arrow.down") { flow.importing = true }
+                        Chip(title: "استيراد", symbol: "ic_save_alt") { flow.importing = true }
                     }
                     .padding(.horizontal, 20)
                 }
@@ -57,7 +57,7 @@ struct HomeView: View {
             }
             ToolbarItem(placement: .navigationBarTrailing) {
                 ScanMenu {
-                    Image(systemName: "plus.viewfinder").font(.title3)
+                    Image("ic_document_scanner").font(.title3)
                 }
                 .accessibilityLabel("مسح جديد")
             }
@@ -85,16 +85,16 @@ struct HomeView: View {
     @ViewBuilder
     private func menu(for doc: ScanDoc) -> some View {
         ShareLink(item: PDFExport(doc: doc), preview: SharePreview(doc.title)) {
-            Label("مشاركة PDF", systemImage: "square.and.arrow.up")
+            Label("مشاركة PDF", image: "ic_ios_share")
         }
         Button {
             newName = doc.title
             renaming = doc
         } label: {
-            Label("إعادة تسمية", systemImage: "pencil")
+            Label("إعادة تسمية", image: "ic_drive_file_rename_outline")
         }
         Button(role: .destructive) { deleting = doc } label: {
-            Label("حذف", systemImage: "trash")
+            Label("حذف", image: "ic_delete")
         }
     }
 
@@ -107,7 +107,7 @@ struct HomeView: View {
                 .multilineTextAlignment(.center)
             if query.isEmpty {
                 ScanMenu {
-                    Label("مسح جديد", systemImage: "doc.viewfinder")
+                    Label("مسح جديد", image: "ic_document_scanner")
                         .font(.headline)
                         .foregroundStyle(Color.onAccent)
                         .padding(.horizontal, 28)

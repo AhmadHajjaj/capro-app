@@ -128,7 +128,7 @@ struct CameraView: View {
     }
 
     private func roundIcon(_ name: String) -> some View {
-        Image(systemName: name)
+        Image(name)
             .font(.title3)
             .foregroundStyle(.white)
             .frame(width: 40, height: 40)

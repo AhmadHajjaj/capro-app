@@ -125,8 +125,8 @@ enum ScanMode: String, CaseIterable, Identifiable {
 
     var symbol: String {
         switch self {
-        case .document: return "doc.viewfinder"
-        case .text: return "text.viewfinder"
+        case .document: return "ic_document_scanner"
+        case .text: return "ic_description"
         }
     }
 }

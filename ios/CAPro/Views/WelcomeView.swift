@@ -12,9 +12,9 @@ struct WelcomeView: View {
     }
 
     private let intro: [Intro] = [
-        Intro(id: 0, symbol: "doc.viewfinder", title: "مسح ذكي", body: "ضبط الحواف والأبعاد تلقائيا"),
-        Intro(id: 1, symbol: "signature", title: "توقيع وختم وعلامة مائية", body: "وقّع وختم مستنداتك بسهولة"),
-        Intro(id: 2, symbol: "lock", title: "خصوصية تامة", body: "كل المعالجة تتم على جهازك"),
+        Intro(id: 0, symbol: "ic_document_scanner", title: "مسح ذكي", body: "ضبط الحواف والأبعاد تلقائيا"),
+        Intro(id: 1, symbol: "ic_draw", title: "توقيع وختم وعلامة مائية", body: "وقّع وختم مستنداتك بسهولة"),
+        Intro(id: 2, symbol: "ic_lock", title: "خصوصية تامة", body: "كل المعالجة تتم على جهازك"),
     ]
 
     @State private var page = 0
@@ -43,7 +43,7 @@ struct WelcomeView: View {
                             Circle()
                                 .fill(Color.accent)
                                 .frame(width: 92, height: 92)
-                            Image(systemName: item.symbol)
+                            Image(item.symbol)
                                 .font(.system(size: 40, weight: .medium))
                                 .foregroundStyle(Color.onAccent)
                         }
@@ -84,7 +84,7 @@ struct WelcomeView: View {
                 }
             } label: {
                 HStack(spacing: 8) {
-                    if last { Image(systemName: "sparkles") }
+                    if last { Image("ic_auto_awesome") }
                     Text(last ? "ابدأ الآن" : "التالي")
                         .font(.custom("Alexandria", size: 17).weight(.semibold))
                 }

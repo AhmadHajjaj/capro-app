@@ -9,7 +9,7 @@ struct SettingsView: View {
         ScrollView {
             VStack(alignment: .leading, spacing: 10) {
                 sectionLabel("الخصوصية")
-                row(icon: "lock") {
+                row(icon: "ic_lock") {
                     Text("تفعيل البصمة").fontWeight(.semibold)
                     Spacer()
                     Toggle("", isOn: Binding(get: { settings.lock }, set: setLock))
@@ -38,7 +38,7 @@ struct SettingsView: View {
                 .card()
 
                 sectionLabel("البحث")
-                row(icon: "text.magnifyingglass") {
+                row(icon: "ic_search") {
                     VStack(alignment: .leading, spacing: 2) {
                         Text("قراءة النص تلقائيا").fontWeight(.semibold)
                         Text("للبحث داخل محتوى المستندات").font(.footnote).foregroundStyle(Color.muted)
@@ -48,7 +48,7 @@ struct SettingsView: View {
                 }
 
                 sectionLabel("الصوت")
-                row(icon: "speaker.wave.2") {
+                row(icon: "ic_volume_up") {
                     VStack(alignment: .leading, spacing: 2) {
                         Text("أصوات التطبيق").fontWeight(.semibold)
                         Text("تتوقف في الوضع الصامت").font(.footnote).foregroundStyle(Color.muted)
@@ -91,7 +91,7 @@ struct SettingsView: View {
 
     private func row<Content: View>(icon: String, @ViewBuilder content: () -> Content) -> some View {
         HStack(spacing: 14) {
-            Image(systemName: icon)
+            Image(icon)
                 .foregroundStyle(Color.accent)
                 .frame(width: 24)
             content()
@@ -127,7 +127,7 @@ struct LockView: View {
             Button {
                 Task { await unlock() }
             } label: {
-                Label("فتح", systemImage: "faceid")
+                Label("فتح", image: "ic_fingerprint")
             }
             .buttonStyle(AccentButtonStyle())
             .frame(maxWidth: 240)

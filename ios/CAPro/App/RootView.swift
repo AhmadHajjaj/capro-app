@@ -15,9 +15,9 @@ enum AppSection: String, CaseIterable, Identifiable {
 
     var symbol: String {
         switch self {
-        case .docs: "folder"
-        case .merge: "doc.on.doc"
-        case .settings: "gearshape"
+        case .docs: "ic_folder"
+        case .merge: "ic_content_copy"
+        case .settings: "ic_settings"
         }
     }
 }
@@ -36,12 +36,12 @@ struct RootView: View {
             if size == .regular {
                 NavigationSplitView {
                     List(AppSection.allCases, selection: Binding($section)) { s in
-                        Label(s.title, systemImage: s.symbol).tag(s)
+                        Label(s.title, image: s.symbol).tag(s)
                     }
                     .navigationTitle("CAPro")
                     .safeAreaInset(edge: .bottom) {
                         Button { flow.scan(.document) } label: {
-                            Label("مسح جديد", systemImage: "doc.viewfinder")
+                            Label("مسح جديد", image: "ic_document_scanner")
                         }
                         .buttonStyle(AccentButtonStyle())
                         .padding()
@@ -53,7 +53,7 @@ struct RootView: View {
                 TabView(selection: $section) {
                     ForEach(AppSection.allCases) { s in
                         NavigationStack { screen(s) }
-                            .tabItem { Label(s.title, systemImage: s.symbol) }
+                            .tabItem { Label(s.title, image: s.symbol) }
                             .tag(s)
                     }
                 }
@@ -110,12 +110,12 @@ struct ScanMenu<Label: View>: View {
         Menu {
             ForEach(ScanMode.allCases) { mode in
                 Button { flow.scan(mode) } label: {
-                    SwiftUI.Label(mode.label, systemImage: mode.symbol)
+                    SwiftUI.Label(mode.label, image: mode.symbol)
                 }
             }
             Divider()
             Button { flow.importing = true } label: {
-                SwiftUI.Label("استيراد صور أو PDF", systemImage: "square.and.arrow.down")
+                SwiftUI.Label("استيراد صور أو PDF", image: "ic_save_alt")
             }
         } label: {
             label
