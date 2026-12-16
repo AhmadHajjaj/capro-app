@@ -68,7 +68,7 @@ struct RootView: View {
         }
         .fileImporter(isPresented: $flow.importing, allowedContentTypes: [.pdf, .image], allowsMultipleSelection: true) { result in
             guard case .success(let urls) = result else { return }
-            Task { await flow.finish(urls.map(PageSource.file), mode: .document, library: library, settings: settings) }
+            Task { await flow.importFiles(urls, library: library) }
         }
         .sheet(item: $flow.opened) { doc in
             NavigationStack {

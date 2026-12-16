@@ -119,6 +119,27 @@ final class Library: ObservableObject {
         return doc
     }
 
+    // كل ملف يصير مستنداً مستقلاً، بلا فلتر، مثل Android
+    func importFile(_ url: URL) throws -> ScanDoc? {
+        let id = UUID()
+        let isPDF = url.pathExtension.lowercased() == "pdf"
+        let rels = try expand([.file(url)], into: id)
+        guard !rels.isEmpty else { return nil }
+
+        let pages = rels.map { ScanPage(original: $0, output: $0, filter: .original) }
+        let doc = ScanDoc(
+            id: id,
+            title: url.deletingPathExtension().lastPathComponent,
+            createdAt: .now,
+            pages: pages,
+            kind: isPDF ? .document : .image,
+            folder: isPDF ? .pdf : .images
+        )
+        docs.insert(doc, at: 0)
+        commit()
+        return doc
+    }
+
     // صور وملفات PDF إلى صفحات محفوظة
     func expand(_ sources: [PageSource], into id: UUID) throws -> [String] {
         var out: [String] = []

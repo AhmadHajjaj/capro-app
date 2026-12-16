@@ -49,7 +49,35 @@ struct ScanPage: Codable, Hashable, Identifiable {
 }
 
 enum DocKind: String, Codable {
-    case document, merged
+    case document, merged, image
+}
+
+// المجلدات: صور مستوردة وملفات PDF
+enum DocFolder: String, Codable, CaseIterable, Identifiable {
+    case images, pdf
+
+    var id: Self { self }
+
+    var label: String {
+        switch self {
+        case .images: return "صوري"
+        case .pdf: return "ملفات PDF"
+        }
+    }
+
+    var symbol: String {
+        switch self {
+        case .images: return "ic_image"
+        case .pdf: return "ic_picture_as_pdf"
+        }
+    }
+
+    var caption: String {
+        switch self {
+        case .images: return "مجلد الصور المستوردة"
+        case .pdf: return "مجلد المستندات وملفات PDF"
+        }
+    }
 }
 
 struct ScanDoc: Codable, Hashable, Identifiable {
@@ -58,7 +86,11 @@ struct ScanDoc: Codable, Hashable, Identifiable {
     let createdAt: Date
     var pages: [ScanPage]
     var kind: DocKind = .document
+    var folder: DocFolder?
     var text: String?
+
+    // المستندات القديمة بلا مجلد تُعد ملفات PDF
+    var docFolder: DocFolder { folder ?? .pdf }
 
     var cover: String? { pages.first?.output }
 }

@@ -27,6 +27,18 @@ final class Flow: ObservableObject {
     }
 
     // بعد الكاميرا أو الاستيراد
+    // استيراد: كل ملف مستند مستقل
+    func importFiles(_ urls: [URL], library: Library) async {
+        guard !urls.isEmpty else { return }
+        var count = 0
+        await run("جار الاستيراد") {
+            for url in urls {
+                if try library.importFile(url) != nil { count += 1 }
+            }
+        }
+        if count > 0 { Sounds.play(.success) }
+    }
+
     func finish(_ sources: [PageSource], mode: ScanMode, library: Library, settings: Settings) async {
         guard !sources.isEmpty else { return }
 

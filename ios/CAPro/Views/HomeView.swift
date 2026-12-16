@@ -31,6 +31,34 @@ struct HomeView: View {
                 }
                 .padding(.horizontal, -20)
 
+                if query.isEmpty {
+                    HStack(spacing: 12) {
+                        NavigationLink { FolderView(folder: .images) } label: {
+                            FolderCard(folder: .images, count: library.docs.filter { $0.docFolder == .images }.count)
+                        }
+                        .buttonStyle(.plain)
+                        NavigationLink { FolderView(folder: .pdf) } label: {
+                            FolderCard(folder: .pdf, count: library.docs.filter { $0.docFolder == .pdf }.count)
+                        }
+                        .buttonStyle(.plain)
+                    }
+
+                    Button { flow.importing = true } label: {
+                        Label("استيراد صور أو PDF", image: "ic_upload_file")
+                            .font(.custom("Alexandria", size: 16).weight(.semibold))
+                            .foregroundStyle(Color.text)
+                            .frame(maxWidth: .infinity, minHeight: 50)
+                            .overlay(RoundedRectangle(cornerRadius: 16, style: .continuous).stroke(Color.line))
+                    }
+                    .buttonStyle(.plain)
+
+                    if !library.docs.isEmpty {
+                        Text("آخر المستندات")
+                            .font(.custom("Alexandria", size: 15).weight(.semibold))
+                            .foregroundStyle(Color.muted)
+                    }
+                }
+
                 if results.isEmpty {
                     empty
                 } else {
@@ -121,6 +149,34 @@ struct HomeView: View {
         }
         .frame(maxWidth: .infinity)
         .padding(.top, 80)
+    }
+}
+
+// بطاقة مجلد: أيقونة واسم وعدد الملفات
+struct FolderCard: View {
+    let folder: DocFolder
+    let count: Int
+
+    var body: some View {
+        HStack(spacing: 12) {
+            Image(folder.symbol)
+                .foregroundStyle(Color.accent)
+                .frame(width: 42, height: 42)
+                .background(Color.raised, in: RoundedRectangle(cornerRadius: 12, style: .continuous))
+            VStack(alignment: .leading, spacing: 2) {
+                Text(folder.label)
+                    .font(.custom("Alexandria", size: 15).weight(.semibold))
+                    .foregroundStyle(Color.text)
+                    .lineLimit(1)
+                Text("\(count) \(count == 1 ? "ملف" : "ملفات")")
+                    .font(.footnote)
+                    .foregroundStyle(Color.muted)
+            }
+            Spacer(minLength: 0)
+        }
+        .padding(14)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .card(18)
     }
 }
 
