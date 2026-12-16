@@ -1,34 +1,28 @@
-import Vision
+import UIKit
+import SwiftyTesseract
 
-// قراءة النص العربي والإنجليزي بمحرك Apple على الجهاز
+// قراءة النص بمحرك Tesseract نفسه كما في Android
 enum TextReader {
     static func read(_ url: URL) async throws -> String {
         try await Task.detached(priority: .userInitiated) {
-            let request = VNRecognizeTextRequest()
-            request.recognitionLevel = .accurate
-            request.usesLanguageCorrection = true
-            // العربي إذا كان مدعوماً في نسخة النظام
-            let supported = (try? request.supportedRecognitionLanguages()) ?? []
-            let wanted = ["ar-SA", "ar", "en-US"].filter(supported.contains)
-            request.recognitionLanguages = wanted.isEmpty ? ["en-US"] : wanted
-
-            try VNImageRequestHandler(url: url).perform([request])
-
-            // من فوق لتحت، ومن اليمين لليسار
-            let lines = (request.results ?? [])
-                .sorted {
-                    let a = $0.boundingBox, b = $1.boundingBox
-                    if abs(a.midY - b.midY) > 0.012 { return a.midY > b.midY }
-                    return a.midX > b.midX
-                }
-                .compactMap { $0.topCandidates(1).first?.string }
-
-            return lines.joined(separator: "\n")
+            guard let image = UIImage(contentsOfFile: url.path) else { return "" }
+            let tesseract = Tesseract(languages: [.arabic, .english], dataSource: Bundle.main, engineMode: .tesseractOnly) {
+                set(Tesseract.Variable("preserve_interword_spaces"), value: "1")
+                set(Tesseract.Variable("tessedit_pageseg_mode"), value: "3")
+            }
+            let raw = try tesseract.performOCR(on: image).get()
+            return clean(raw)
         }.value
     }
 
-    static var supportsArabic: Bool {
-        let langs = (try? VNRecognizeTextRequest().supportedRecognitionLanguages()) ?? []
-        return langs.contains { $0.hasPrefix("ar") }
+    private static func clean(_ raw: String) -> String {
+        raw
+            .replacingOccurrences(of: "\r", with: "")
+            .replacingOccurrences(of: "[ \\t]+\\n", with: "\n", options: .regularExpression)
+            .replacingOccurrences(of: "\\n{3,}", with: "\n\n", options: .regularExpression)
+            .trimmingCharacters(in: .whitespacesAndNewlines)
     }
+
+    // اللغات مرفقة مع التطبيق
+    static var supportsArabic: Bool { true }
 }
