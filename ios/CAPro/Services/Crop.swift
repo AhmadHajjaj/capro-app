@@ -345,7 +345,7 @@ enum Crop {
         return buffer
     }
 
-    private static func makeImage(fromRGBA data: [UInt8], _ w: Int, _ h: Int) -> CGImage? {
+    static func makeImage(fromRGBA data: [UInt8], _ w: Int, _ h: Int) -> CGImage? {
         guard let provider = CGDataProvider(data: Data(data) as CFData) else { return nil }
         return CGImage(
             width: w, height: h, bitsPerComponent: 8, bitsPerPixel: 32, bytesPerRow: w * 4,

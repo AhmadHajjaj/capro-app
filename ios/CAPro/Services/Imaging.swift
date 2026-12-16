@@ -7,7 +7,7 @@ enum ImagingError: Error { case unreadable }
 // معالجة الصور بعيداً عن الواجهة
 enum Imaging {
     private static let context = CIContext(options: [.cacheIntermediates: false])
-    private static let maxSide: CGFloat = 2400
+    private static let maxSide: CGFloat = 2200
 
     // يرجّع مسار الناتج الجديد
     static func render(_ page: ScanPage, in doc: UUID) async throws -> String {
@@ -35,9 +35,8 @@ enum Imaging {
         default: break
         }
 
-        image = apply(page.filter, to: image)
-
-        guard let cg = context.createCGImage(image, from: image.extent) else { throw ImagingError.unreadable }
+        guard let rotated = context.createCGImage(image, from: image.extent),
+              let cg = filtered(rotated, page.filter) else { throw ImagingError.unreadable }
         var result = UIImage(cgImage: cg)
 
         if !page.stamps.isEmpty {
@@ -46,47 +45,6 @@ enum Imaging {
 
         guard let data = result.jpegData(compressionQuality: 0.9) else { throw ImagingError.unreadable }
         return try store.write(data, in: doc)
-    }
-
-    // الفلاتر
-    private static func apply(_ filter: PageFilter, to input: CIImage) -> CIImage {
-        switch filter {
-        case .original:
-            return input
-
-        case .enhanced:
-            return enhance(input)
-
-        case .gray:
-            let f = CIFilter.colorControls()
-            f.inputImage = enhance(input)
-            f.saturation = 0
-            f.contrast = 1.12
-            return f.outputImage ?? input
-
-        case .mono:
-            let gray = apply(.gray, to: input)
-            let t = CIFilter.colorThreshold()
-            t.inputImage = gray
-            t.threshold = 0.62
-            return t.outputImage ?? gray
-
-        case .vivid:
-            let f = CIFilter.colorControls()
-            f.inputImage = input
-            f.saturation = 1.45
-            f.contrast = 1.18
-            f.brightness = 0.02
-            return f.outputImage ?? input
-        }
-    }
-
-    // يشيل الظلال ويبيّض الخلفية
-    private static func enhance(_ input: CIImage) -> CIImage {
-        let f = CIFilter.documentEnhancer()
-        f.inputImage = input
-        f.amount = 1
-        return f.outputImage ?? input
     }
 
     private static func stamp(_ base: UIImage, with stamps: [Stamp]) -> UIImage {
