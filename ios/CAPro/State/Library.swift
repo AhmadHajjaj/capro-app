@@ -119,6 +119,15 @@ final class Library: ObservableObject {
         return doc
     }
 
+    // القص يستبدل الأصل، ثم تُعاد المعالجة كما في Android
+    func replaceOriginal(_ page: ScanPage, in id: UUID, data: Data) async throws {
+        let rel = try store.write(data, in: id)
+        var copy = page
+        copy.original = rel
+        copy.turns = 0
+        try await update(copy, in: id)
+    }
+
     // كل ملف يصير مستنداً مستقلاً، بلا فلتر، مثل Android
     func importFile(_ url: URL) throws -> ScanDoc? {
         let id = UUID()

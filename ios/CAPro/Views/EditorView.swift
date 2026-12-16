@@ -17,6 +17,7 @@ struct EditorView: View {
     @State private var pickingSeal = false
     @State private var watermarking = false
     @State private var sharing = false
+    @State private var cropping = false
     @State private var sealItem: PhotosPickerItem?
     @State private var pending: PendingMark?
     @State private var showPages = false
@@ -89,6 +90,14 @@ struct EditorView: View {
         }
         // التوقيع
         .sheet(isPresented: $sharing) { PDFShareSheet(doc: doc) }
+        .fullScreenCover(isPresented: $cropping) {
+            CropSheet(url: Storage.shared.url(page.original), turns: page.turns) {
+                cropping = false
+            } onDone: { data in
+                cropping = false
+                Task { await flow.run("جار قص الصفحة") { try await library.replaceOriginal(page, in: doc.id, data: data) } }
+            }
+        }
         // علامة مائية
         .sheet(isPresented: $watermarking) {
             WatermarkSheet(pageCount: doc.pages.count) { image, all in
@@ -168,6 +177,7 @@ struct EditorView: View {
     // الأدوات
     private func tools(_ page: ScanPage, _ doc: ScanDoc) -> [Tool] {
         var list = [
+            Tool(symbol: "ic_crop", title: "قص") { cropping = true },
             Tool(symbol: "ic_rotate_right", title: "تدوير") { edit(page, in: doc) { $0.turns = ($0.turns + 1) % 4 } },
             Tool(symbol: "ic_draw", title: "توقيع") { signing = true },
             Tool(symbol: "ic_verified", title: "ختم") { pickingSeal = true },
