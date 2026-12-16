@@ -83,7 +83,7 @@ struct SettingsView: View {
 
     private func sectionLabel(_ text: String) -> some View {
         Text(text)
-            .font(.subheadline.weight(.semibold))
+            .font(.custom("Alexandria", size: 15).weight(.semibold))
             .foregroundStyle(Color.muted)
             .padding(.top, 14)
             .padding(.horizontal, 4)

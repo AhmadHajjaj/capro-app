@@ -3,6 +3,7 @@
 // Ahmed A A Hajjaj
 
 import SwiftUI
+import UIKit
 
 @main
 struct CAProApp: App {
@@ -12,6 +13,23 @@ struct CAProApp: App {
 
     init() {
         Sounds.setup()
+        Self.styleTitles()
+    }
+
+    // عناوين الشاشات بخط Alexandria مثل Android
+    private static func styleTitles() {
+        func font(_ size: CGFloat, _ weight: UIFont.Weight) -> UIFont {
+            let traits: [UIFontDescriptor.TraitKey: Any] = [.weight: weight]
+            let descriptor = UIFontDescriptor(fontAttributes: [.family: "Alexandria", .traits: traits])
+            return UIFont(descriptor: descriptor, size: size)
+        }
+        let bar = UINavigationBarAppearance()
+        bar.configureWithDefaultBackground()
+        bar.titleTextAttributes = [.font: font(17, .semibold)]
+        bar.largeTitleTextAttributes = [.font: font(34, .bold)]
+        UINavigationBar.appearance().standardAppearance = bar
+        UINavigationBar.appearance().scrollEdgeAppearance = bar
+        UINavigationBar.appearance().compactAppearance = bar
     }
 
     @State private var splash = true
