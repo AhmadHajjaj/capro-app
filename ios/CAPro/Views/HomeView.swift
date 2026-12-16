@@ -9,6 +9,7 @@ struct HomeView: View {
     @State private var renaming: ScanDoc?
     @State private var newName = ""
     @State private var deleting: ScanDoc?
+    @State private var sharing: ScanDoc?
 
     private var results: [ScanDoc] {
         let q = query.trimmingCharacters(in: .whitespaces)
@@ -64,6 +65,7 @@ struct HomeView: View {
         }
         .searchable(text: $query, prompt: "ابحث في العناوين والنصوص")
         .navigationDestination(for: UUID.self) { EditorView(docID: $0) }
+        .sheet(item: $sharing) { PDFShareSheet(doc: $0) }
         .alert("اسم المستند", isPresented: Binding(get: { renaming != nil }, set: { if !$0 { renaming = nil } })) {
             TextField("الاسم", text: $newName)
             Button("حفظ") { if let doc = renaming { library.rename(doc.id, to: newName) } }
@@ -84,7 +86,7 @@ struct HomeView: View {
 
     @ViewBuilder
     private func menu(for doc: ScanDoc) -> some View {
-        ShareLink(item: PDFExport(doc: doc), preview: SharePreview(doc.title)) {
+        Button { sharing = doc } label: {
             Label("مشاركة PDF", image: "ic_ios_share")
         }
         Button {

@@ -130,3 +130,42 @@ enum ScanMode: String, CaseIterable, Identifiable {
         }
     }
 }
+
+// جودة ملف PDF، بنفس قيم Android
+enum PdfQuality: String, CaseIterable, Identifiable, Codable {
+    case high, medium, small
+
+    var id: Self { self }
+
+    var label: String {
+        switch self {
+        case .high: return "عالية"
+        case .medium: return "متوسطة"
+        case .small: return "صغيرة"
+        }
+    }
+
+    var hint: String {
+        switch self {
+        case .high: return "أوضح صورة"
+        case .medium: return "مناسبة للطباعة والبريد"
+        case .small: return "للمراسلة والمواقع الحكومية"
+        }
+    }
+
+    var maxSide: CGFloat {
+        switch self {
+        case .high: return 2200
+        case .medium: return 1600
+        case .small: return 1100
+        }
+    }
+
+    var jpeg: CGFloat {
+        switch self {
+        case .high: return 0.90
+        case .medium: return 0.80
+        case .small: return 0.62
+        }
+    }
+}

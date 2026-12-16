@@ -16,6 +16,10 @@ final class Settings: ObservableObject {
         didSet { UserDefaults.standard.set(theme.rawValue, forKey: "theme") }
     }
 
+    @Published var pdfQuality: PdfQuality {
+        didSet { UserDefaults.standard.set(pdfQuality.rawValue, forKey: "pdfQuality") }
+    }
+
     @Published var welcomed: Bool {
         didSet { UserDefaults.standard.set(welcomed, forKey: "welcomed") }
     }
@@ -39,6 +43,7 @@ final class Settings: ObservableObject {
         let defaults = UserDefaults.standard
         lock = defaults.bool(forKey: "lock")
         theme = AppTheme(rawValue: defaults.string(forKey: "theme") ?? "") ?? .dark
+        pdfQuality = PdfQuality(rawValue: defaults.string(forKey: "pdfQuality") ?? "") ?? .medium
         welcomed = defaults.bool(forKey: "welcomed")
         autoRead = defaults.object(forKey: "autoRead") as? Bool ?? true
         let soundsOn = defaults.object(forKey: "sounds") as? Bool ?? true

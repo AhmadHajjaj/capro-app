@@ -16,6 +16,7 @@ struct EditorView: View {
     @State private var signing = false
     @State private var pickingSeal = false
     @State private var watermarking = false
+    @State private var sharing = false
     @State private var sealItem: PhotosPickerItem?
     @State private var pending: PendingMark?
     @State private var showPages = false
@@ -80,13 +81,14 @@ struct EditorView: View {
                     renaming = true
                 } label: { Image("ic_drive_file_rename_outline") }
                     .accessibilityLabel("إعادة تسمية")
-                ShareLink(item: PDFExport(doc: doc), preview: SharePreview(doc.title)) {
+                Button { sharing = true } label: {
                     Image("ic_ios_share")
                 }
                 .accessibilityLabel("مشاركة PDF")
             }
         }
         // التوقيع
+        .sheet(isPresented: $sharing) { PDFShareSheet(doc: doc) }
         // علامة مائية
         .sheet(isPresented: $watermarking) {
             WatermarkSheet(pageCount: doc.pages.count) { image, all in
