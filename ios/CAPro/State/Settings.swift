@@ -16,6 +16,10 @@ final class Settings: ObservableObject {
         didSet { UserDefaults.standard.set(theme.rawValue, forKey: "theme") }
     }
 
+    @Published var welcomed: Bool {
+        didSet { UserDefaults.standard.set(welcomed, forKey: "welcomed") }
+    }
+
     @Published var autoRead: Bool {
         didSet { UserDefaults.standard.set(autoRead, forKey: "autoRead") }
     }
@@ -35,6 +39,7 @@ final class Settings: ObservableObject {
         let defaults = UserDefaults.standard
         lock = defaults.bool(forKey: "lock")
         theme = AppTheme(rawValue: defaults.string(forKey: "theme") ?? "") ?? .dark
+        welcomed = defaults.bool(forKey: "welcomed")
         autoRead = defaults.object(forKey: "autoRead") as? Bool ?? true
         let soundsOn = defaults.object(forKey: "sounds") as? Bool ?? true
         sounds = soundsOn
@@ -59,5 +64,11 @@ enum AppTheme: String, CaseIterable, Identifiable {
 
     var scheme: ColorScheme {
         self == .dark ? .dark : .light
+    }
+}
+
+extension Settings {
+    func finishWelcome() {
+        welcomed = true
     }
 }

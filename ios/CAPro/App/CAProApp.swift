@@ -14,11 +14,22 @@ struct CAProApp: App {
         Sounds.setup()
     }
 
+    @State private var splash = true
+
     var body: some Scene {
         WindowGroup {
-            LockGate {
-                RootView()
+            Group {
+                if splash {
+                    SplashView { withAnimation(.easeInOut(duration: 0.45)) { splash = false } }
+                } else if !settings.welcomed {
+                    WelcomeView { settings.finishWelcome() }
+                } else {
+                    LockGate {
+                        RootView()
+                    }
+                }
             }
+            .transition(.opacity)
             .modifier(CaptureShield())
             .environmentObject(library)
             .environmentObject(settings)
