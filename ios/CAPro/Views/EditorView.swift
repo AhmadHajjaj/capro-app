@@ -170,7 +170,7 @@ struct EditorView: View {
             Tool(symbol: "ic_draw", title: "توقيع") { signing = true },
             Tool(symbol: "ic_verified", title: "ختم") { pickingSeal = true },
             Tool(symbol: "ic_branding_watermark", title: "علامة مائية") { watermarking = true },
-            Tool(symbol: "ic_description", title: "قراءة النص") { readText(doc) },
+            Tool(symbol: "ic_text_snippet", title: "قراءة النص") { readText(doc) },
             Tool(symbol: "ic_add_photo_alternate", title: "إضافة صفحة") { adding = true },
             Tool(symbol: "ic_view_agenda", title: "الصفحات") { showPages = true },
         ]
