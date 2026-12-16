@@ -84,15 +84,7 @@ struct EditorView: View {
                     renaming = true
                 } label: { Image("ic_drive_file_rename_outline") }
                     .accessibilityLabel("إعادة تسمية")
-                if doc.docFolder == .images {
-                    ShareLink(items: doc.pages.map { Storage.shared.url($0.output) }) {
-                        Image("ic_ios_share")
-                    }
-                } else {
-                    Button { sharing = true } label: {
-                        Image("ic_ios_share")
-                    }
-                }
+                shareControl(doc)
                 .accessibilityLabel("مشاركة PDF")
             }
         }
@@ -178,6 +170,23 @@ struct EditorView: View {
                     .padding(.vertical, 5)
                     .background(Color.bg.opacity(0.85), in: Capsule())
                     .padding(.bottom, 10)
+            }
+        }
+    }
+
+    // مشاركة: الصور كما هي، وغيرها PDF بعد الخيارات
+    @ViewBuilder
+    private func shareControl(_ doc: ScanDoc) -> some View {
+        if doc.docFolder == .images {
+            let files: [URL] = doc.pages.map { Storage.shared.url($0.output) }
+            ShareLink(items: files) {
+                Image("ic_ios_share")
+            }
+        } else {
+            Button {
+                sharing = true
+            } label: {
+                Image("ic_ios_share")
             }
         }
     }
