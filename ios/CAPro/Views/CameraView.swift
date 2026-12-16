@@ -14,6 +14,12 @@ struct CameraView: View {
     @State private var shots: [UIImage] = []
     @State private var showQuality = false
     @State private var busy = false
+    @State private var cropTarget: CropTarget?
+
+    struct CropTarget: Identifiable {
+        let id = UUID()
+        let url: URL
+    }
 
     var body: some View {
         ZStack {
@@ -42,6 +48,14 @@ struct CameraView: View {
         .onDisappear { camera.stop() }
         .sheet(isPresented: $showQuality) {
             QualitySheet()
+        }
+        .fullScreenCover(item: $cropTarget) { target in
+            CropSheet(url: target.url, turns: 0) {
+                cropTarget = nil
+            } onDone: { data in
+                cropTarget = nil
+                if let image = UIImage(data: data) { onFinish([image]) }
+            }
         }
     }
 
@@ -149,10 +163,19 @@ struct CameraView: View {
         camera.capture { image in
             busy = false
             guard let image else { return }
-            if batch {
-                shots.append(image)
+            if batch && mode == .document {
+                // الدفعة تنضبط تلقائياً
+                Task {
+                    let cropped = await Task.detached(priority: .userInitiated) { Crop.autoCrop(image) }.value
+                    shots.append(cropped)
+                }
             } else {
-                onFinish([image])
+                // الصورة الواحدة تفتح القص للمراجعة
+                let url = Storage.shared.temp("shot-\(UUID().uuidString).jpg")
+                if let data = image.jpegData(compressionQuality: 0.95) {
+                    try? data.write(to: url, options: .atomic)
+                    cropTarget = CropTarget(url: url)
+                }
             }
         }
     }

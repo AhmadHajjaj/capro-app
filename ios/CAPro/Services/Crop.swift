@@ -11,6 +11,20 @@ enum Crop {
         [CGPoint(x: 0, y: 0), CGPoint(x: 1, y: 0), CGPoint(x: 1, y: 1), CGPoint(x: 0, y: 1)]
     }
 
+    // قص تلقائي لصورة الكاميرا، يرجع الصورة نفسها عند الفشل
+    static func autoCrop(_ image: UIImage) -> UIImage {
+        let format = UIGraphicsImageRendererFormat()
+        format.scale = 1
+        format.opaque = true
+        let upright = UIGraphicsImageRenderer(size: image.size, format: format).image { _ in
+            image.draw(in: CGRect(origin: .zero, size: image.size))
+        }
+        guard let cg = upright.cgImage,
+              let data = apply(cg, corners: detect(cg)),
+              let out = UIImage(data: data) else { return image }
+        return out
+    }
+
     // كشف حواف الورقة تلقائياً
     static func detect(_ image: CGImage) -> [CGPoint] {
         let scale = 320 / CGFloat(max(image.width, image.height))

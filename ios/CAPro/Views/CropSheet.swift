@@ -5,6 +5,7 @@ import UIKit
 struct CropSheet: View {
     let url: URL
     let turns: Int
+    var autoDetect = true
     var onCancel: () -> Void
     var onDone: (Data) -> Void
 
@@ -54,16 +55,20 @@ struct CropSheet: View {
 
     // الصورة بنفس تدويرها
     private func load() async {
-        let loaded = await Task.detached(priority: .userInitiated) { () -> CGImage? in
-            guard let ui = UIImage(contentsOfFile: url.path) else { return nil }
+        let path = url.path
+        let degrees = turns % 4
+        let auto = autoDetect
+        let result = await Task.detached(priority: .userInitiated) { () -> (CGImage, [CGPoint])? in
+            guard let ui = UIImage(contentsOfFile: path) else { return nil }
             let upright = CropSheet.normalized(ui)
             guard let cg = upright.cgImage else { return nil }
             let orientations: [UIImage.Orientation] = [.up, .right, .down, .left]
-            let rotated = UIImage(cgImage: cg, scale: 1, orientation: orientations[turns % 4])
-            return CropSheet.normalized(rotated).cgImage
+            let rotated = UIImage(cgImage: cg, scale: 1, orientation: orientations[degrees])
+            guard let final = CropSheet.normalized(rotated).cgImage else { return nil }
+            return (final, auto ? Crop.detect(final) : Crop.full())
         }.value
-        image = loaded
-        corners = Crop.full()
+        image = result?.0
+        corners = result?.1 ?? Crop.full()
     }
 
     private func detect() {
