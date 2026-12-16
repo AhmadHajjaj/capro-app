@@ -176,7 +176,7 @@ struct FolderCard: View {
         }
         .padding(14)
         .frame(maxWidth: .infinity, alignment: .leading)
-        .card(18)
+        .card(radius: 18)
     }
 }
 
